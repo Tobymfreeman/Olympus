@@ -591,7 +591,7 @@ small.mth{display:block;font-size:12px;color:var(--clayl);white-space:normal;mar
 #hud .hp i{transition:width .3s steps(6)}
 #hud .gold.gup{animation:goldup .42s steps(4)}
 #hud .gold.gdn{animation:golddn .42s steps(4)}
-@keyframes goldup{0%{scale:1.25}100%{scale:1}}
+@keyframes goldup{0%{scale:1.1}100%{scale:1}}
 @keyframes golddn{0%{scale:.85}100%{scale:1}}
 /* compare lines: a changed effect reads in the body font, not the wide display font */
 .cmp .fx{flex:1 1 100%;font:15px/1.3 var(--body)}
@@ -780,6 +780,17 @@ summary.down,summary:active{filter:brightness(.86)}
 .storylog .sline b{display:block;font:9px/1.6 var(--px);color:var(--clayl);letter-spacing:1px;text-transform:uppercase}
 .storylog .sline p{margin:0;font-size:16px;line-height:1.35}
 
+/* closing scenes (screens/end-scenes.js): the scene fills the screen, words under it */
+#endScene { position: fixed; inset: 0; z-index: 90; background: #05030a; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; padding: 24px 16px; cursor: pointer; }
+#endScene canvas { width: min(100%, 520px); aspect-ratio: 16 / 9; image-rendering: pixelated; image-rendering: crisp-edges; border: 2px solid #3a2a48; }
+#endScene .estext { margin: 0; max-width: 520px; min-height: 4.8em; text-align: center; color: #f4ecdc; font-size: 18px; line-height: 1.6; opacity: 0; }
+#endScene .estext.in { animation: esIn .6s ease-out forwards; }
+@keyframes esIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+#endScene .esskip { position: absolute; bottom: max(18px, env(safe-area-inset-bottom)); background: none; border: 0; color: #b8aec8; font-size: 14px; min-height: 44px; padding: 0 16px; }
+@media (prefers-reduced-motion: reduce) { #endScene .estext.in { animation: none; opacity: 1; } }
+/* the opening scene's last shot: the game's name, larger and gold */
+#endScene .estext.estitle { font-size: 26px; letter-spacing: 2px; text-transform: uppercase; color: #ffd88a; }
+
 /* the teacher (screens/teach.js): teaching pages, Welcome page, home tip line, glow */
 .teachpg .row{align-items:center;gap:10px}
 .teachpg .h{margin:0}
@@ -838,6 +849,20 @@ background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' vie
 #hud .ibtn{width:44px}
 #hud:has(.lv) .hp{min-width:0}
 #hud:has(.ibtn) .gold{min-width:calc(13px + 4ch)}
+
+#wn .stack{position:sticky;bottom:0;background:var(--ink2);padding-top:8px}
+
+/* ---------- status marks under the health bars: poisoned, burning, chilled, frozen (looks only) ---------- */
+.hpb .sm{display:flex;flex-wrap:wrap;gap:4px;margin-top:3px;min-height:0}
+.hpb.r .sm{justify-content:flex-end}
+.hpb .sm b{display:inline-block;font:9px/1 var(--px);font-weight:normal;color:#14100c;padding:3px 4px 2px;box-shadow:0 0 0 2px var(--ink);animation:smin .3s steps(3)}
+.hpb .sm .poison{background:#8ad060}
+.hpb .sm .burn{background:#ff9a4a}
+.hpb .sm .chill{background:#9fe8ff}
+.hpb .sm .frozen{background:#e8fbff}
+@keyframes smin{0%{scale:1.5}100%{scale:1}}
+#app[data-look=L2] .hpb .sm b,#app[data-look=L3] .hpb .sm b,#app[data-look=L4] .hpb .sm b,#app[data-look=L6] .hpb .sm b,#app[data-look=L8] .hpb .sm b{font-family:var(--disp);font-size:calc(9.5px*var(--fk))}
+@media (prefers-reduced-motion:reduce){.hpb .sm b{animation:none}}
 
 </style>
 <link rel="manifest" href="manifest.webmanifest">
@@ -915,7 +940,7 @@ const STYLE_X = { ajax: 4.0, achilles: 0.5, midas: 0.5, persephone: 4.0, theseus
 // How much more often a road turns up the gear of the styles it leans to
 const ROAD_FAV = { x: 2.5 };
 // A boosted gift never goes past these on one piece (chances stay chances)
-const PIECE_CAP = { firstPierce: 100, dodge: 25, ls: 25, regenPct: 8, oneShotHeal: 60, healPct: 75, springCap: 60, refirst: 40, dodgeHeal: 20, takePct: -50, hpPct: 40, venom: 40, venomAmp: 100, venomWeak: 5, venomHeal: 40, defPct: 60, defDmg: 50, arrowPct: 150, arrowCrit: 30, fateDmg: 15, cut: 10, fateCrit: 40, cutHeal: 25, fury: 50, bloodAtk: 30, killHeal: 40, critOpen: 50, growAmp: 40, spendCrit: 3, growHeal: 25, rampHit: 30, rampTaken: 30, firstGuard: 60, burn: 80, kindle: 40, chain: 40, chainPct: 100, chill: 8, shatter: 100, freeze: 20 };
+const PIECE_CAP = { firstPierce: 100, dodge: 25, ls: 25, regenPct: 8, oneShotHeal: 60, healPct: 75, springCap: 60, refirst: 40, dodgeHeal: 20, takePct: -50, hpPct: 40, venom: 40, venomAmp: 100, venomWeak: 5, venomHeal: 40, defPct: 60, defDmg: 50, fateDmg: 15, cut: 10, fateCrit: 40, cutHeal: 25, fury: 50, bloodAtk: 30, killHeal: 40, critOpen: 50, growAmp: 40, spendCrit: 3, growHeal: 25, rampHit: 30, rampTaken: 30, firstGuard: 60, burn: 80, kindle: 40, chain: 40, chainPct: 100, chill: 8, shatter: 100, freeze: 20 };
 // One place to tune how tough foes are, on top of the per-chapter growth. ch: extra knob per chapter.
 // v1.8: foes grow x1.5 a chapter (gold stays x1.3), regular foes 0.9 with chapter 1 kept as it was. Endless: x1.95 a chapter.
 const MG = Object.assign({ shipsHp: 4, shipsBack: 1.5, shipsBounce: 2, shipsBash: 3, wrathFirst: 2, wrathBoss: 1.5, wrathT: 6, wrathNew: 1, wrathStep: 0.1, mazeBack: 25, mazePct: 18, mazeBoost: 0,
@@ -927,7 +952,7 @@ const STANCES = {
   fury: { name: 'Fury', god: 'Ares', text: '+30% damage dealt, +40% damage taken, +15% gold from the fight.', mul: 1.3, take: 40, gold: 0.15 },
   shield: { name: 'Shield', god: 'Athena', text: '-50% damage taken, -15% damage dealt, -15% gold from the fight.', mul: 0.85, take: -50, gold: -0.15 },
   feint: { name: 'Feint', god: 'Hermes', text: '+15% crit chance and +10% dodge, -15% damage dealt, +5% gold from the fight.', mul: 0.85, crit: 15, dodge: 10, gold: 0.05 },
-  greedy: { name: 'Greedy', god: 'Midas', text: 'You skip your first turn and the foe hits 60% harder, for +30% gold from the fight.', take: 60, gold: 0.3, skip: 1 },
+  greedy: { name: 'Greedy', god: 'Midas', text: 'You skip your first turn and the foe hits 70% harder, for +30% gold from the fight.', take: 70, gold: 0.3, skip: 1 },
 };
 const LX = 0.25;
 const SHOP = { price: { 4: 100, 9: 300, 14: 600, 19: 1000, 24: 1500 }, buyX: 2, reroll: { 4: 50, 9: 100, 14: 200, 19: 300, 24: 400 }, rerollX: 3 };
@@ -991,7 +1016,7 @@ const TRAIN = { G: 0.5, M: 1.5, D: 3 };
 const TRAIN_KEYS = { atk: 'atk', atkPct: 'atk', hp: 'hp', hpPct: 'hp', def: 'def', defPct: 'def', crit: 'crit', critOpen: 'crit', cm: 'cm',
   dodge: 'dodge', pct: 'pct', firstPct: 'pct', t1Pct: 'pct', ls: 'ls', regenPct: 'regenPct', healPct: 'healPct', thorns: 'thorns',
   venom: 'venom', venomAmp: 'venom', venomWeak: 'venomWeak', burn: 'burn', kindle: 'burn', chain: 'chain', chainPct: 'chain', chill: 'chill', shatter: 'chill',
-  counter: 'counter', hpDmg: 'hpDmg', fury: 'pct', arrowPct: 'pct', goldDmg: 'pct', spendAtk: 'atk', spendHp: 'hp', spendDef: 'def', spendCrit: 'crit', goldHp: 'hp', goldCrit: 'crit', goldCm: 'cm' };
+  counter: 'counter', hpDmg: 'hpDmg', fury: 'pct', goldDmg: 'pct', spendAtk: 'atk', spendHp: 'hp', spendDef: 'def', spendCrit: 'crit', goldHp: 'hp', goldCrit: 'crit', goldCm: 'cm' };
 // every other gift that is a plain number trains itself on the hero (rampHit trains rampHit, and so on)
 for (const k of ['rampHit', 'rampTaken', 'stack', 'firstCrit', 'critHeal', 'hitHeal', 'killHeal', 'dodgeHeal', 'venomHeal', 'springCap', 'startHeal', 'nectarAtk',
   'extraHit', 'pierce', 'weaken', 'refirst', 'firstPierce', 'freeze', 'stun', 'tangle', 'dodgeT1', 'firstGuard', 'growHeal', 'dmgToMax', 'bloodAtk', 'oneShotHeal',
@@ -1082,7 +1107,6 @@ const STYLES = {
   prometheus: { name: 'Prometheus', title: 'the stolen fire', stat: 'burns', peak: 'any', note: 'Hits set the foe burning. Fire keeps burning and burns hotter every turn it burns, through armour.' },
   brontes: { name: 'Brontes', title: 'the thunder', stat: 'chain lightning', peak: 'any', note: 'Hits can chain to strike again, and again. Every third blow can fall as a thunderbolt.' },
   chione: { name: 'Chione', title: 'the snow', stat: 'frost', peak: 'bosses', note: 'Every hit chills the foe and slows its blows; hits can freeze it for a turn, and frozen foes shatter.' },
-  atalanta: { name: 'Atalanta', title: 'the hunt', stat: 'arrows', peak: 'any', note: 'Loose extra arrows every turn. Many small hits.' },
   atropos: { name: 'Atropos', title: 'the Fates', stat: 'foe health missing', peak: 'bosses', note: 'Hit harder the more the foe is hurt, then cut the thread.' },
   penthesilea: { name: 'Penthesilea', title: 'the fury', stat: 'health missing', peak: 'any', note: 'Give up health for damage, and hit harder the more you are hurt. Dodge to stay alive.' },
   hebe: { name: 'Hebe', title: 'youth', stat: 'healing', peak: 'late', note: 'Every heal makes you bigger for the rest of the run.' },
@@ -1210,16 +1234,6 @@ const STYLE_GEAR = {
     feet: [{ atk: 3 }, [null, null, null, 'Sandals of Medea', 'Serpent Chariot Boots'], { hpPct: -5 }],
     offhand: [{ atk: 3, hp: 10 }, [null, null, 'Cauldron of Iolcus', 'Cauldron of Medea', 'Ram\'s Head of the Fleece'], { def: -5 }],
   },
-  atalanta: {
-    weapon: [{ arrows: 1, arrowPct: 10 }, ['Hunting Bow', null, 'Bow of Meleager', 'Bow of Atalanta', 'Bow of Artemis'], { hpPct: -10 }],
-    gauntlet: [{ arrows: 1 }, [null, 'Archer\'s Bracer', 'Bracer of Calydon', 'Bracer of Atalanta', 'Bracer of Orion'], { takePct: 10 }],
-    helmet: [{ arrowPct: 15 }, [null, null, 'Cap of Arcadia', 'Hood of Atalanta', 'Moon Circlet of Selene'], { def: -5 }],
-    pendant: [{ arrowCrit: 6 }, [null, 'Boar\'s Tooth Charm', null, 'Golden Apple of Hippomenes', 'Stag Charm of Artemis'], { potionPct: -25 }],
-    chest: [{ hp: 25 }, ['Deerskin Vest', null, 'Tunic of Arcadia', 'Tunic of Atalanta', 'Cloak of the Hunting Moon'], { atkPct: -10 }],
-    legs: [{ def: 4 }, [null, 'Hunting Skirt', 'Greaves of Mount Parthenion', 'Greaves of Atalanta', 'Greaves of the Argo'], { gf: -5 }],
-    feet: [{ atk: 3 }, [null, null, null, 'Racing Sandals of Atalanta', 'Sandals of the Footrace'], { hpPct: -5 }],
-    offhand: [{ atk: 3, hp: 10 }, [null, null, 'Quiver of Meleager', 'Quiver of Atalanta', 'Quiver of Apollo'], { def: -5 }],
-  },
   atropos: {
     weapon: [{ fateDmg: 3 }, [null, 'Weaver\'s Shears', 'Shears of a Sibyl', 'Shears of Atropos', 'Sword of Thanatos'], { hpPct: -10 }],
     gauntlet: [{ cut: 2 }, ['Spinner\'s Gloves', null, 'Gloves of the Moirai Priestess', 'Hands of Atropos', 'Hands of Nyx'], { atkPct: -5 }],
@@ -1293,7 +1307,7 @@ const STYLE_GEAR = {
   chione: {
     weapon: [{ chill: 0.6 }, [null, 'Icicle Spear', 'Spear of Thrace', 'Frost Spear of Chione', 'Spear of Boreas'], { hpPct: -10 }],
     gauntlet: [{ shatter: 15 }, ['Fur Mittens', null, 'Gloves of Thrace', 'Frost Gloves of Chione', 'Hands of the North Wind'], { atkPct: -5 }],
-    helmet: [{ freeze: 1 }, [null, 'Fur Hood', 'Hood of Thrace', 'Snow Crown of Chione', 'Crown of Hyperborea'], { def: -5 }],
+    helmet: [{ freeze: 2.5 }, [null, 'Fur Hood', 'Hood of Thrace', 'Snow Crown of Chione', 'Crown of Hyperborea'], { def: -5 }],
     pendant: [{ chill: 0.4 }, [null, 'Snowflake Charm', null, 'Locket of Chione', 'Tear of Boreas'], { potionPct: -25 }],
     chest: [{ hp: 25 }, ['Sheepskin Coat', null, 'Coat of Thrace', 'Snow Mantle of Chione', 'Mantle of Boreas'], { atkPct: -10 }],
     legs: [{ def: 4 }, [null, 'Fur Leggings', 'Leggings of Thrace', 'Greaves of Chione', 'Greaves of Hyperborea'], { gf: -5 }],
@@ -1325,7 +1339,6 @@ const STYLE_FLAV = {
   persephone: ['Spring work in the fields.', 'Harvest kit from Eleusis.', 'Worn by the priestesses of the Mysteries.', 'The queen of spring\'s own.', 'From the halls below. Spring comes at a price.'],
   leonidas: ['Herding kit from the Eurotas.', 'Phalanx issue. Lock shields.', 'From the men at the Hot Gates.', 'The Spartan king\'s own.', 'Older than Sparta. It asks a price.'],
   medea: ['A herb-picker\'s kit.', 'A healer\'s tools, mostly.', 'From the court of Colchis.', 'Medea\'s own. Do not drink from it.', 'Witchcraft of the old gods, at a price.'],
-  atalanta: ['A trapper\'s kit.', 'Kit for the hunt.', 'From the hunters at Calydon.', 'Atalanta\'s own. Faster than you.', 'From the moon\'s own hunt, at a price.'],
   atropos: ['A spinner\'s kit.', 'Mourning kit.', 'From the Fates\' priests.', 'The Fate who cuts. Her own.', 'From the dark before the gods. It wants its due.'],
   penthesilea: ['Riding kit from the steppe.', 'Amazon issue.', 'From the queen\'s guard.', 'Penthesilea\'s own. Still warm.', 'From Ares\' own daughters, at a price.'],
   hebe: ['Festival clothes.', 'A cupbearer\'s kit.', 'From the feasts of Olympia.', 'Hebe\'s own. Smells of nectar.', 'Youth everlasting, at a price.'],
@@ -1462,13 +1475,13 @@ const STYLE_GEAR2 = {
     offhand: [{ chainPct: 8, hp: 6 }, [null, 'Copper Disc', 'Disc of Aetna', 'Thunder Disc of Brontes', 'Disc of the Sky-Forge'], { def: -5 }],
   },
   chione: {
-    weapon: [{ freeze: 0.6, atk: 1.9 }, ['Hunting Knife', null, 'Knife of Thrace', 'Ice Knife of Chione', 'Blade of Hyperborea'], { hpPct: -10 }],
+    weapon: [{ freeze: 1.5, atk: 1.9 }, ['Hunting Knife', null, 'Knife of Thrace', 'Ice Knife of Chione', 'Blade of Hyperborea'], { hpPct: -10 }],
     gauntlet: [{ chill: 0.3, crit: 1.5 }, [null, 'Frost Wraps', 'Wraps of Thrace', 'Ice Bracers of Chione', 'Bracers of Zetes'], { def: -5 }],
     helmet: [{ shatter: 8, hp: 4 }, ['Wool Cap', null, 'Cap of Thrace', 'Ice Helm of Chione', 'Helm of Calais'], { def: -5 }],
-    pendant: [{ freeze: 0.5, chill: 0.2 }, [null, 'Pearl of Frost', 'Charm of Thrace', 'Ice Pearl of Chione', 'Star of the North'], { potionPct: -25 }],
+    pendant: [{ freeze: 1.25, chill: 0.2 }, [null, 'Pearl of Frost', 'Charm of Thrace', 'Ice Pearl of Chione', 'Star of the North'], { potionPct: -25 }],
     chest: [{ hp: 10, chill: 0.2 }, ['Fur Cloak', null, 'Cloak of Thrace', 'Ice Cloak of Chione', 'Cloak of Oreithyia'], { atkPct: -15 }],
     legs: [{ def: 2, shatter: 6 }, [null, 'Snow Kilt', 'Kilt of Thrace', 'Frost Kilt of Chione', 'Kilt of the Rhipaean Wind'], { gf: -10 }],
-    feet: [{ atk: 2, freeze: 0.4 }, ['Snowshoes', null, 'Snowshoes of Thrace', 'Ice Boots of Chione', 'Boots of the North Wind'], { hpPct: -5 }],
+    feet: [{ atk: 2, freeze: 1 }, ['Snowshoes', null, 'Snowshoes of Thrace', 'Ice Boots of Chione', 'Boots of the North Wind'], { hpPct: -5 }],
     offhand: [{ chill: 0.3, hp: 6 }, [null, 'Frosted Buckler', 'Buckler of Thrace', 'Rime Shield of Chione', 'Shield of Eternal Winter'], { def: -5 }],
   },
   croesus: {
@@ -1548,8 +1561,6 @@ it({ name: 'Gates of Thermopylae', slot: 'chest', rar: 'D', style: 'leonidas', s
 it({ name: 'Bronze Wall of Sparta', slot: 'offhand', rar: 'D', style: 'leonidas', st: { defDmg: 50, def: 30 }, cost: { hpPct: -15, potionPct: -50 }, art: 'shield', flav: 'Hesiod spent a whole poem on it. Leonidas was his descendant.' });
 it({ name: 'Robe of Glauce', slot: 'chest', rar: 'D', style: 'medea', st: { venom: 30, venomAmp: 50 }, cost: { hpPct: -25, atkPct: -20 }, art: 'tunic', flav: 'A wedding gift, from the bride\'s rival. It burned.' });
 it({ name: 'Cauldron of Rebirth', slot: 'offhand', rar: 'D', style: 'medea', st: { venomAmp: 100, venomHeal: 30 }, cost: { hpPct: -20, potionPct: -50 }, art: 'jar', flav: 'Old rams went in. Young lambs came out. Pelias was less lucky.' });
-it({ name: 'Arrows of Heracles', slot: 'weapon', rar: 'D', style: 'atalanta', st: { arrows: 2, arrowPct: 60 }, cost: { hitPct: -50 }, art: 'bow', flav: 'Dipped in the Hydra\'s blood. Philoctetes carried them to Troy.' });
-it({ name: 'Chariot of Artemis', slot: 'feet', rar: 'D', style: 'atalanta', st: { arrows: 2 }, cost: { hpPct: -20, def: -10 }, art: 'sandal', flav: 'Pulled by four golden hinds. One got away.' });
 it({ name: 'Shears of the Fates', slot: 'weapon', rar: 'D', style: 'atropos', st: { cut: 12, fateDmg: 10 }, cost: { hpPct: -25, landMul: 1.3 }, art: 'blade', flav: 'Snip.' });
 it({ name: 'Spindle of Necessity', slot: 'pendant', rar: 'D', style: 'atropos', st: { cutHeal: 25, fateDmg: 15 }, cost: { atkPct: -25, potionPct: -50 }, art: 'pendant', flav: 'Ananke spins the world on it. She lent it, briefly.' });
 it({ name: 'Spear of Ares', slot: 'weapon', rar: 'D', style: 'penthesilea', st: { fury: 15, bloodAtk: 20 }, cost: { potionPct: -50, def: -20 }, art: 'pole', flav: 'Her father\'s spear. It wants you bleeding.' });
@@ -1596,9 +1607,9 @@ it({ name: 'Anvil of the Cyclopes', slot: 'offhand', rar: 'D', style: 'brontes',
 it({ name: 'Eye of the Cyclops', slot: 'helmet', rar: 'D', style: 'brontes', st: { chain: 25 }, cost: { crit: -15, hpPct: -15 }, art: 'helm', flav: 'One eye, round as the sun. It sees where the lightning wants to go.' });
 it({ name: 'Hammer of Arges', slot: 'weapon', rar: 'D', style: 'brontes', st: { chain: 20, bolt3: 3 }, cost: { hpPct: -20, def: -15 }, art: 'blunt', flav: 'Arges was the bright one. His hammer still flashes.' });
 it({ name: 'Bracers of Steropes', slot: 'gauntlet', rar: 'D', style: 'brontes', st: { chainPct: 60, crit: 10 }, cost: { atkPct: -15, potionPct: -30 }, art: 'bracer', flav: 'Steropes made the flash. These caught it.' });
-it({ name: 'Wings of Boreas', slot: 'feet', rar: 'D', style: 'chione', st: { freeze: 12, dodge: 10 }, cost: { hpPct: -20, atkPct: -10 }, art: 'boot', flav: 'Her father the North Wind. Where he passes, nothing moves.' });
+it({ name: 'Wings of Boreas', slot: 'feet', rar: 'D', style: 'chione', st: { freeze: 25, dodge: 10 }, cost: { hpPct: -20, atkPct: -10 }, art: 'boot', flav: 'Her father the North Wind. Where he passes, nothing moves.' });
 it({ name: 'Crown of Eternal Winter', slot: 'helmet', rar: 'D', style: 'chione', st: { chill: 4, shatter: 60 }, cost: { atkPct: -25, gf: -15 }, art: 'crown', flav: 'Snow that has not melted since the Titans.' });
-it({ name: 'Spear of Eumolpus', slot: 'weapon', rar: 'D', style: 'chione', st: { shatter: 100, freeze: 8 }, cost: { hpPct: -20, takePct: 15 }, art: 'pole', flav: 'Her son, thrown into the sea at birth. Poseidon caught him. The spear stayed cold.' });
+it({ name: 'Spear of Eumolpus', slot: 'weapon', rar: 'D', style: 'chione', st: { shatter: 100, freeze: 15 }, cost: { hpPct: -20, takePct: 15 }, art: 'pole', flav: 'Her son, thrown into the sea at birth. Poseidon caught him. The spear stayed cold.' });
 it({ name: 'Mantle of Snow', slot: 'chest', rar: 'D', style: 'chione', st: { chill: 5, hpPct: 30 }, cost: { atkPct: -30, potionPct: -30 }, art: 'cloak', flav: 'Chione\'s own snow. Foes slow just looking at it.' });
 
 // Basic gear: tied to no style.
@@ -1893,7 +1904,7 @@ Object.assign(GODS, {
   ares: { name: 'Ares', domain: 'God of war', when: 'Early', lines: ['+20 attack and +150 max health'], cost: 'He scorns haggling: shops cost 25% more', mod: { atk: 20, hp: 150, shopPct: 25 } },
   hephaestus: { name: 'Hephaestus', domain: 'God of the forge', when: 'Steady', lines: ['Every piece you wear is 15% stronger', 'His shops sell only Silver and up', 'The Forge opens at level 9, at 40% off'], cost: '-20% gold from fights', mod: { smith: 1, gf: -20 }, gearX: 15, forgeFrom: 9, forgeOff: 40 },
   dionysus: { name: 'Dionysus', domain: 'God of wine', when: 'Early', lines: ['+150 max health', 'A Nectar every 3 fights, and a small heal after each fight', 'Start with 2 Nectar and carry 1 more'], cost: 'Too relaxed: armour -30%', mod: { hp: 150, wine: 1, defPct: -30 }, startNectar: 2, belt: 1 },
-  zeus: { name: 'Zeus', domain: 'King of the gods', when: 'Steady', lines: ['A bolt opens every boss fight for 50% of its health', 'Every boss you beat heals you to full', '+10% attack'], cost: 'Hera is jealous: each minor omen brings a small curse', mod: { bossBolt: 50, atkPct: 10 } },
+  zeus: { name: 'Zeus', domain: 'King of the gods', when: 'Steady', lines: ['A bolt opens every boss fight for 50% of its health, so bosses start in their angry half', 'Every boss you beat heals you to full', '+10% attack'], cost: 'Hera is jealous: each minor omen brings a small curse', mod: { bossBolt: 50, atkPct: 10 } },
   poseidon: { name: 'Poseidon', domain: 'God of the sea', when: 'Steady', lines: ['Every 3rd turn a wave hits the foe for 4% of its max health', '+15% max health'], cost: 'Salt water: Nectar heals 30% less', mod: { wave: 4, hpPct: 15, potionPct: -30 } },
   athena: { name: 'Athena', domain: 'Goddess of war-craft', when: 'Early', lines: ['+10 armour', 'Spoils show 4 pieces, not 3'], cost: 'Calm, never reckless: crit damage -30%', mod: { def: 10, rewardChoice: 1, cm: -0.3 } },
   artemis: { name: 'Artemis', domain: 'Goddess of the hunt', when: 'Steady', lines: ['+1 arrow each turn', 'One more arrow for every 3 bosses you beat'], cost: 'You hunt alone: foes hit you 25% harder', mod: { arrows: 1, takePct: 25 }, bossX: { arrows: 0.34 } },
@@ -1913,14 +1924,13 @@ const CLASSES = {
   spartan: { name: "Spartan", style: "The shield line", pair: 'ajax', lines: [{ t: "+20 max health" }, { t: "Every hit adds 1.5% of your max health as damage" }, { t: "-3 attack", bad: 1 }], mod: { hp: 20, hpDmg: 1.5, atk: -3 } },
   myrmidon: { name: "Myrmidon", style: "The spear", pair: 'achilles', lines: [{ t: "You always strike first" }, { t: "Opening blow x1.5, +15% crit on it" }, { t: "-10% max health", bad: 1 }], mod: { alwaysFirst: 1, firstMul: 1.5, firstCrit: 15, hpPct: -10 } },
   amazon: { name: "Amazon", style: "The fury", pair: 'achilles', lines: [{ t: "+10% crit chance" }, { t: "+30% crit damage" }, { t: "-15% max health", bad: 1 }], mod: { crit: 10, cm: 0.3, hpPct: -15 } },
-  merchant: { name: "Merchant", style: "The purse", pair: 'midas', lines: [{ t: "Interest 9% instead of 5%" }, { t: "+30% gold from fights" }, { t: "-10% attack", bad: 1 }], mod: { icap: 4, gf: 30, atkPct: -10 } },
+  merchant: { name: "Merchant", style: "The purse", pair: 'midas', lines: [{ t: "Interest +4%, added to what you earn already" }, { t: "+30% gold from fights" }, { t: "-10% attack", bad: 1 }], mod: { icap: 4, gf: 30, atkPct: -10 } },
   oracle: { name: "Oracle", style: "The seer", pair: 'heracles', lines: [{ t: "+1 omen choice" }, { t: "All training x3" }, { t: "-10% max health", bad: 1 }], mod: { omenChoice: 1, trainX: 3, hpPct: -10 } },
   priestess: { name: "Priestess of Eleusis", style: "The harvest", pair: 'persephone', lines: [{ t: "Heal 10% of max health after every fight won" }, { t: "All healing +35%, spring store +50% and lands x1.3" }, { t: "-5% attack", bad: 1 }], mod: { healPct: 35, springCap: 50, springX: 1.3, killHeal: 10, atkPct: -5 } },
   skirmisher: { name: "Skirmisher", style: "The blur", pair: 'theseus', lines: [{ t: "+6% dodge, dodge cap +10%" }, { t: "Every dodge strikes back for 100% of your attack and heals 1% of max health" }, { t: "-2 attack", bad: 1 }], mod: { dodge: 6, dodgeCap: 10, counter: 100, dodgeHeal: 1, atk: -2 } },
 };
 CLASSES.hypaspist = { name: 'Hypaspist', style: 'The shield-bearer', pair: 'leonidas', lines: [{ t: '+6 armour' }, { t: 'Armour +25%' }, { t: '-5% attack', bad: 1 }], mod: { def: 6, defPct: 25, atkPct: -5 } };
 CLASSES.pharmakis = { name: 'Pharmakis', style: 'The poisoner', pair: 'medea', lines: [{ t: 'Every hit lays a dose: 6% of attack each turn' }, { t: 'Poison +30%' }, { t: '-10% max health', bad: 1 }], mod: { venom: 6, venomAmp: 30, hpPct: -10 } };
-CLASSES.huntress = { name: 'Huntress of Arcadia', style: 'The bow', pair: 'atalanta', lines: [{ t: '+1 arrow each turn' }, { t: 'Arrows +30% damage' }, { t: '-10% max health', bad: 1 }], mod: { arrows: 1, arrowPct: 30, hpPct: -10 } };
 CLASSES.psychopomp = { name: 'Psychopomp', style: 'The soul-guide', pair: 'atropos', lines: [{ t: 'Cut the thread of foes under 5% health' }, { t: '+3% damage for every 10% of health the foe is missing' }, { t: '-10% max health', bad: 1 }], mod: { cut: 5, fateDmg: 3, hpPct: -10 } };
 CLASSES.cupbearer = { name: 'Cupbearer of Olympus', style: 'The cup', pair: 'hebe', lines: [{ t: '+1 Nectar slot' }, { t: '5% of all healing becomes max health for the run' }, { t: '-5% attack', bad: 1 }], mod: { growHeal: 5, atkPct: -5 } };
 CLASSES.berserker = { name: 'Berserker of Argos', style: 'The rage', pair: 'tydeus', lines: [{ t: 'Every hit you land: +6% damage for the fight' }, { t: '+4% dodge' }, { t: '-10% max health', bad: 1 }], mod: { rampHit: 6, dodge: 4, hpPct: -10 } };
@@ -1929,7 +1939,7 @@ CLASSES.amazon.pair = 'penthesilea'; CLASSES.amazon.mod = { fury: 4, dodge: 5, h
 CLASSES.amazon.lines = [{ t: '+4% damage for every 10% of health you are missing' }, { t: '+5% dodge' }, { t: '-10% max health', bad: 1 }]; CLASSES.amazon.style = 'The fury';
 CLASSES.merchant.pair = ['midas', 'croesus'];
 // v1.9: three new classes (Cupbearer, Berserker, Squire). Chiron shares the Oracle, Croesus shares the Merchant.
-for (const k of ['hypaspist', 'huntress', 'psychopomp']) delete CLASSES[k];
+for (const k of ['hypaspist', 'psychopomp']) delete CLASSES[k];
 // v2.3: classes for the poison and element styles; the Oracle (once the trainer's class) now speeds up what your gear trains
 CLASSES.oracle.pair = ['medea', 'chione'];
 CLASSES.firebearer = { name: 'Fire-bearer', style: 'The torch', pair: 'prometheus', lines: [], mod: {} };
@@ -1954,7 +1964,7 @@ CLASSES.thracian = { name: 'Hunter of Thrace', style: 'The frost', pair: 'chione
     firebearer: { when: 'Early', lines: [{ t: 'Hits burn for 25% more next turn' }, { t: '+20 attack' }, { t: 'You carry the fire: lose 1% of max health every turn', bad: 1 }], mod: { burn: 25, atk: 20, bleed: 1 } },
     cyclops: { when: 'Late', lines: [{ t: '15% chance a hit chains to strike again' }, { t: 'Chains strike 30% harder' }, { t: 'Every fight you stay an Apprentice: x1.01 attack' }, { t: 'Shops cost 15% more', bad: 1 }], mod: { chain: 15, chainPct: 30, shopPct: 15 }, heldX: { atk: 1.01 } },
     thracian: { when: 'Steady', lines: [{ t: 'Every hit chills the foe: its blows 2% weaker for the fight' }, { t: '+5% chance a hit freezes the foe' }, { t: '-15% attack', bad: 1 }], mod: { chill: 2, freeze: 5, atkPct: -15 } },
-    merchant: { when: 'Late', lines: [{ t: 'Interest 9% instead of 5%' }, { t: '+30% gold from fights' }, { t: 'Every fight you stay a Merchant: x1.015 attack' }, { t: '-15% attack', bad: 1 }], mod: { icap: 4, gf: 30, atkPct: -15 }, heldX: { atk: 1.015 } },
+    merchant: { when: 'Late', lines: [{ t: 'Interest +4%, added to what you earn already' }, { t: '+30% gold from fights' }, { t: 'Every fight you stay a Merchant: x1.015 attack' }, { t: '-15% attack', bad: 1 }], mod: { icap: 4, gf: 30, atkPct: -15 }, heldX: { atk: 1.015 } },
   };
   for (const k in C2) Object.assign(CLASSES[k], C2[k]);
 }
@@ -1968,7 +1978,7 @@ const ROADS = {
   gold: { name: 'Road of Gold', myth: 'Midas', style: 'Wealth', lines: ['+50% gold from fights', '+1% interest'], foe: 'Gilded foes: +15% health, +50% gold', enemy: { prefix: 'Gilded', hp: 1.15, gold: 1.5 }, gear: ['midas', 'croesus'], mod: { gf: 50, icap: 1 } },
   fate: { name: 'Road of Fate', myth: 'The three Fates', style: 'Omens', lines: ['Omens offer 1 more choice', 'Omens you take are 50% stronger'], foe: 'Fated foes: +10% health and damage', enemy: { prefix: 'Fated', hp: 1.1, atk: 1.1 }, gear: ['achilles', 'theseus', 'tydeus', 'patroclus'], mod: { omenChoice: 1, omenPow: 1.5 } },
   styx: { name: 'Road of the Styx', myth: 'Hades', style: 'Life drain', lines: ['+15% life drain', '+20% max health'], foe: 'Shade foes: they drain life too', enemy: { prefix: 'Shade', ls: 15 }, gear: ['ajax', 'persephone', 'hebe'], mod: { ls: 15, hpMul: 1.2 } },
-  sea: { name: 'Road of the Sea', myth: 'Poseidon', style: 'Elements', lines: ['Fire, lightning and frost 50% stronger', '+10% chance to freeze'], foe: 'Drowned foes: they strike first', enemy: { prefix: 'Drowned', first: 1 }, gear: ['atalanta', 'penthesilea'], mod: { elem: 1.5, freeze: 10 } },
+  sea: { name: 'Road of the Sea', myth: 'Poseidon', style: 'Elements', lines: ['Fire, lightning and frost 50% stronger', '+10% chance to freeze'], foe: 'Drowned foes: they strike first', enemy: { prefix: 'Drowned', first: 1 }, gear: ['penthesilea'], mod: { elem: 1.5, freeze: 10 } },
   wisdom: { name: 'Road of Wisdom', myth: 'Athena', style: 'Lessons', lines: ['Lessons offer 1 more choice and are 50% stronger', '+1 piece after every fight'], foe: 'Cunning foes: +20 armour', enemy: { prefix: 'Cunning', def: 20 }, gear: ['leonidas'], mod: { lessonChoice: 1, lessonPow: 1.5, rewardChoice: 1 } },
 };
 // v1.9: which styles' gear each road favours (12 styles)
@@ -2015,7 +2025,7 @@ const OMEN_FX = {
 // What a worn piece must give (any one of these on its card) to count for a partner omen
 const OMEN_KEYS = {
   first: ['first', 'firstHit', 'firstMul', 'firstPct', 'firstCrit', 'firstPierce', 'firstUnblock', 'refirst', 'oneShotHeal', 'critOpen', 't1Pct', 'twinT12', 'doubleCrit'],
-  crit: ['crit', 'cm', 'critOpen', 'critHeal', 'fifthCrit', 'doubleCrit', 'goldCrit', 'goldCm', 'arrowCrit', 'fateCrit', 'spendCrit'],
+  crit: ['crit', 'cm', 'critOpen', 'critHeal', 'fifthCrit', 'doubleCrit', 'goldCrit', 'goldCm', 'fateCrit', 'spendCrit'],
   dodge: ['dodge', 'counter', 'counterX', 'counterCrit', 'counterPierce', 'dodgeHeal', 'dodgeCap', 'dodgeT1', 'goldDodge'],
   heal: ['ls', 'regen', 'regenPct', 'healPct', 'springCap', 'springX', 'growHeal', 'killHeal', 'bounce', 'hitHeal', 'startHeal', 'critHeal', 'dodgeHeal', 'cutHeal', 'venomHeal', 'potionPct'],
   rage: ['rampHit', 'rampTaken', 'rageStart', 'fury', 'bloodAtk', 'stack', 'lowHp', 'lastStand'],
@@ -2203,7 +2213,7 @@ Object.assign(OMENS, {
 });
 const PACTS = Object.keys(OMENS).filter(k => OMENS[k].pact);
 // v2.4: curse omens come as an extra card on some offers (omenOffer)
-const CURSE_OMEN = { from: 8, odds: 0.34 };
+const CURSE_OMEN = { from: 8, odds: 0.5 }; // v2.4: major steps only (Toby)
 // Hera's small curses that ride along with a minor omen when Zeus is your parent
 const HERA_CURSES = [{ def: -1 }, { atk: -1 }, { hpPct: -5 }, { gf: -10 }, { crit: -3 }];
 const OMEN_INSTANT = []; // their numbers are used when taken, not every fight
@@ -2665,7 +2675,7 @@ function baseStats() {
     hitHeal: 0, springCap: 0, springFree: 0, springX: 1, regenPct: 0, noNectar: 0, foeRegen: 0, counter: 0, counterX: 1, counterCrit: 0, counterPierce: 0,
     dodgeHeal: 0, dodgeCap: 0, landMul: 1, hitPct: 0, stun: 0, pierce: 0, alwaysFirst: 0, dodgeT1: 0, stoneOnce: 0, jarCurse: 0, bossHp: 0, bolt3: 0,
     emptyLeft: 0, twinT12: 0, missFirst: 0, charm: 0, noDisable: 0, noCurse: 0, bossBolt: 0, smith: 0, wine: 0, hebe: 0, fullHeal: 0,
-    fury: 0, bloodAtk: 0, lastStand: 0, critOpen: 0, growAmp: 0, learnHp: 0, learnAtk: 0, spendAtk: 0, spendHp: 0, spendCrit: 0, spendDef: 0, spendAmp: 0, growHeal: 0, nectarAtk: 0, rampHit: 0, rampTaken: 0, defPct: 0, defTurn: 0, defDmg: 0, venom: 0, venomAmp: 0, venomWeak: 0, venomHeal: 0, kindle: 0, chainPct: 0, chill: 0, shatter: 0, arrows: 0, arrowPct: 0, arrowCrit: 0, fateDmg: 0, cut: 0, fateCrit: 0, cutHeal: 0,
+    fury: 0, bloodAtk: 0, lastStand: 0, critOpen: 0, growAmp: 0, learnHp: 0, learnAtk: 0, spendAtk: 0, spendHp: 0, spendCrit: 0, spendDef: 0, spendAmp: 0, growHeal: 0, nectarAtk: 0, rampHit: 0, rampTaken: 0, defPct: 0, defTurn: 0, defDmg: 0, venom: 0, venomAmp: 0, venomWeak: 0, venomHeal: 0, kindle: 0, chainPct: 0, chill: 0, shatter: 0, arrows: 0, fateDmg: 0, cut: 0, fateCrit: 0, cutHeal: 0,
     freeBuy: 0, hides: 0, achChoice: 0, touch: 0, labours: 0, pome: 0, heart: 0, ambrosia: 0, ships: 0, wrath: 0, midasCurse: 0, eury: 0, queen: 0, maze: 0, amazonQ: 0, youth: 0, lyssa: 0, delphi: 0, armourAch: 0, chironGift: 0, noSteal: 0, rageStart: 0, nectarX: 0,
   };
 }
@@ -2758,9 +2768,9 @@ function addVals(s, v) {
     else s[k] = (s[k] || 0) + v[k];
   }
 }
-// The Fates make omens stronger, but never their costs
-function omenValue(k, v, pow) {
-  if (pow === 1 || isBad(k, v) || BOOL.includes(k)) return BOOL.includes(k) ? 1 : v;
+// The Fates make omens stronger, but never their costs. Curse omens are the exception (v2.4): the cost grows too
+function omenValue(k, v, pow, grow) {
+  if (pow === 1 || (isBad(k, v) && !grow) || BOOL.includes(k)) return BOOL.includes(k) ? 1 : v;
   if (MULT.includes(k)) return +(1 + (v - 1) * pow).toFixed(2);
   const x = v * pow; return Math.abs(x) < 10 ? Math.round(x * 100) / 100 : Math.round(x); // small ones (crit damage 0.3) keep their decimals
 }
@@ -2819,9 +2829,9 @@ function heroStats(run, ctx) {
   if (road) addVals(s, road.mod);
   for (const o of activeOmens(run)) {
     const om = OMENS[o.id];
-    for (const k in om.num) { const one = {}; one[k] = omenValue(k, om.num[k], o.pow || 1); addVals(s, one); }
+    for (const k in om.num) { const one = {}; one[k] = omenValue(k, om.num[k], o.pow || 1, om.curse); addVals(s, one); }
     // partner omens: their numbers count once for every worn piece of the kinds they name
-    if (om.per) { const n = Math.min(om.per.max || 99, omenPieces(run, om.per.keys, disabled)); if (n) for (const k in om.per.num) { const one = {}; one[k] = omenValue(k, om.per.num[k] * n, o.pow || 1); addVals(s, one); } }
+    if (om.per) { const n = Math.min(om.per.max || 99, omenPieces(run, om.per.keys, disabled)); if (n) for (const k in om.per.num) { const one = {}; one[k] = omenValue(k, om.per.num[k] * n, o.pow || 1, om.curse); addVals(s, one); } }
   }
   // Lessons: one stat multiplied for good (the Road of Wisdom makes them stronger while you walk it).
   // They come after the omens, so an omen that makes Lessons stronger (Teacher of Heroes) counts
@@ -2953,7 +2963,7 @@ function makeEnemy(run, level) {
     if (v.first) e.first = true; if (v.ls) e.ls += v.ls; if (v.def) e.def += v.def;
   }
   const nk = Math.max(gearCostSum(run, 'bossHp'), (heroStats(run).bossHp || 0)); // v2.4: omen downsides count too (Sisyphus), gear costs are already inside the hero's number
-  if (e.boss && nk) { e.hp *= 1 + nk / 100; e.curses.push(`Necklace of Harmonia: +${nk}% health`); }
+  if (e.boss && nk) { e.hp *= 1 + nk / 100; e.curses.push(`Your omen's price: +${nk}% health`); }
   if (e.boss && run.pandoraCurse) { e.hp *= 1.5; e.cursed = true; e.curses.push('Pandora\'s curse: +50% health'); }
   mythFoe(run, e); // myth events (no boss effect today; kept as the hook for later rejigs)
   if (e.boss && run.labourCurse) { e.hp *= 1.5; e.cursed = true; e.curses.push('The Twelfth Labour: +50% health'); }
@@ -2983,7 +2993,8 @@ function makeEnemy(run, level) {
   }
   trialFoe(run, e);
   const apples = Math.max(gearCostSum(run, 'foeHp'), (heroStats(run).foeHp || 0)); // v2.4: Apple of Discord and Oath of the Cyclopes downsides count too
-  if (apples) { e.hp *= 1 + apples / 100; e.curses.push(`Golden Apples: +${apples}% health`); }
+  if (apples) { e.hp *= 1 + apples / 100; e.curses.push(`Your omen's price: +${apples}% health`); }
+  applyShade15(run, level, e); // game/shade15.js: the shade at level 15
   applyGhost(run, level, e); // game/ghosts.js: a past hero's shade, endless only
   e.hp = Math.round(e.hp); e.atk = Math.round(e.atk * 10) / 10; e.def = Math.round(e.def);
   e.full = [risenName(e.risen), e.prefix, e.name].filter(Boolean).join(' ');
@@ -3042,6 +3053,74 @@ function applyGhost(run, level, e) {
   const k = GHOST.kinds[Math.abs(hashStr(String(g.name))) % GHOST.kinds.length];
   e.hp *= k.hp; e.atk *= k.atk; if (k.first) e.first = true; if (k.ls) e.ls += k.ls; e.goldMul *= GHOST.gold;
   e.ghost = { name: g.name, look: g.look || 'crest', gear: g.gear || {}, kind: k.id }; e.name = 'Shade of ' + g.name; e.title = k.title; e.prefix = ''; e.risen = 0;
+}
+
+// The shade at level 15 (Toby, 17 Dec): the boss at 15 is always a shade. It is the hero of your most recent run
+// (won or lost), wearing what that hero wore when it first grew strong enough to beat a level 15 boss. A first
+// run, with no past hero, meets the shade of the demigod it killed at 10. The old level 15 bosses moved to Endless.
+// Strength: always a normal level 15 boss. The shade keeps the KIND of power its hero had (crit, crit damage,
+// dodge, lifesteal, striking first), held under caps, and every bit of it is paid for: more crit means less
+// attack, more dodge or lifesteal means less health, so its total stays where the level puts it.
+// run.shadeSrc is set by the page when a run starts (screens/shade15.js): { name, look, gear, p } or null.
+// run.shadeSnap is this run's own record, taken the first time the hero could beat a test level 15 shade.
+const SHADE15 = {
+  key: 'shade15',
+  cap: { crit: 40, cm: 2, dodge: 25, ls: 15 },
+  base: { crit: 8, cm: 1.5 },   // what any foe starts with (game/foe-scaling.js)
+  firstX: 1.1,                  // striking first counts as this much more attack
+  lsX: 0.6,                     // a point of lifesteal counts as this much of a point of health
+  testSalt: 1515,
+};
+ENEMIES.shade15 = { name: 'Shade', title: 'of a past climb', boss: 1, hp: 930, atk: 10, goldMul: 3, art: 'shade',
+  note: 'A shade of a past climb. It fights the way that hero fought (crit, dodge, lifesteal, striking first), held to the strength of this level.' };
+// the old level 15 bosses go to Endless: the sea (26 to 30), inside the pit (31 to 35), the edge of the world (36 to 40)
+{
+  const old = POOLS[3].boss.filter(k => k !== SHADE15.key);
+  const to = { medusa: 6, sisters: 6, cerberus: 7, charon: 7, eurynomos: 7, phlegethon: 7, sphinx: 8 };
+  if (NF) old.forEach(k => { const p = POOLS[to[k] || 7]; if (p && !p.boss.includes(k)) p.boss.push(k); });
+  POOLS[3].boss = [SHADE15.key];
+  for (let ch = 1; ch <= NPOOL; ch++) ROSTER[ch] = POOLS[ch].foes.concat(POOLS[ch].boss);
+}
+// A hero's kind of power, as the shade will copy it
+function shadeProfile(run) {
+  const H = heroStats(run);
+  return { crit: Math.max(0, H.crit || 0), cm: H.cm || 1.5, dodge: Math.max(0, H.dodge || 0), ls: Math.max(0, H.ls || 0), first: H.first ? 1 : 0, lv: run.level };
+}
+function shadeGear(run) {
+  const out = {}; SLOTS.forEach(s => { const g = run.gear[s.id]; if (g) out[s.id] = g.fr ? { id: g.id, fr: g.fr } : { id: g.id }; }); return out;
+}
+// Reshape a level's boss numbers into this profile, at the same strength
+function shadeReshape(e, p) {
+  const C = SHADE15.cap, B = SHADE15.base;
+  const crit = Math.min(C.crit, p.crit || 0), cm = Math.max(B.cm, Math.min(C.cm, p.cm || B.cm));
+  const dodge = Math.min(C.dodge, p.dodge || 0), ls = Math.min(C.ls, p.ls || 0), first = !!p.first;
+  const off = (1 + Math.min(100, crit) / 100 * (cm - 1)) * (first ? SHADE15.firstX : 1), off0 = 1 + B.crit / 100 * (B.cm - 1);
+  const def = (1 / (1 - dodge / 100)) * (1 + ls / 100 * SHADE15.lsX);
+  e.atk *= off0 / off; e.hp /= def;
+  e.crit = crit; e.cm = cm; e.dodge = dodge; e.ls = ls; e.first = first || e.first;
+  e.shadeP = { crit: Math.round(crit), cm: Math.round(cm * 100) / 100, dodge: Math.round(dodge), ls: Math.round(ls), first: first ? 1 : 0 };
+}
+function applyShade15(run, level, e) {
+  if (e.key !== SHADE15.key) return;
+  const src = run.shadeSrc;
+  if (src && src.name && !run.shadeTest) {
+    shadeReshape(e, src.p || {});
+    e.name = 'Shade of ' + String(src.name).slice(0, 14); e.title = 'your last climb';
+    e.ghost = { name: src.name, look: src.look || 'crest', gear: src.gear || {}, kind: 'past' };
+  } else if (!run.shadeTest) {
+    const kid = foeKey(run, 10); const d = ENEMIES[kid] || {};
+    shadeReshape(e, { crit: d.crit || 8, cm: 1.5, dodge: d.dodge || 0, ls: d.ls || 0, first: d.first ? 1 : 0 });
+    e.name = 'Shade of ' + (d.name || 'the fallen'); e.title = 'the one you killed'; e.shadeKid = kid;
+  }
+  e.prefix = '';
+}
+// After every fight won on the road to 25: the first time this hero could beat a test level 15 shade, keep a record
+function shadeCheck(run, res) {
+  if (!res || !res.win || run.shadeSnap || run.level > LAST_LEVEL || run.endless) return;
+  const foes = (run.foes || []).slice(); while (foes.length < LAST_LEVEL) foes.push('minotaur'); foes[14] = SHADE15.key;
+  const t = Object.assign({}, run, { foes, shadeTest: 1, hp: heroStats(run).maxHp });
+  let win = false; try { win = simulateFight(t, 15, { salt: SHADE15.testSalt }).win; } catch (err) { win = false; }
+  if (win || run.level >= 15) run.shadeSnap = Object.assign(shadeProfile(run), { gear: shadeGear(run), at: run.level, strong: win ? 1 : 0 });
 }
 
 // Fight rules: the foe's moves and the whole fight, worked out before it is shown.
@@ -3127,7 +3206,7 @@ function simulateFight(run, level, opts) {
   let hp = Math.min(run.hp, maxHp);
   let ehp = E.hp;
   let lives = run.lives || 0, livesUsed = 0, rodUsed = false, eRevived = false;
-  let shieldUp = E.shield, blockUsed = false, firstDone = false, frozen = 0, shatterUp = false, openMiss = false;
+  let shieldUp = E.shield, blockUsed = false, firstDone = false, frozen = 0, shatterUp = false, frozenBy = 'ice', openMiss = false;
   let burnNext = 0, stackPct = (H.rageStart || 0) + (H.lyssa ? run.rage || 0 : 0), turn = 0, dealt = 0, bestHit = 0, taken = 0, healed = 0;
   let critN = 0, dodgeN = 0;
   let landed = 0, swings = 0, hitCount = 0, hitsTaken = 0, firstTaken = false, lateTaken = false, extraPct = 0, giftGold = 0;
@@ -3221,7 +3300,7 @@ function simulateFight(run, level, opts) {
     const isFirst = !arrow && (!firstDone || H.armourAch || (H.refirst > 0 && roll(Math.min(50, H.refirst), 1))); if (!arrow) { firstDone = true; swings++; }
     let p = hitParts(H, goldNow(), { stack: stackPct, low: hp < maxHp / 2, first: isFirst, t1: turn === 1, extraPct, late: turn > 1, maxHp, def: curDef() });
     if ((E.foresight || E.argus) && isFirst) { const p2 = hitParts(H, goldNow(), { stack: stackPct, low: hp < maxHp / 2, first: false, t1: turn === 1, extraPct, late: turn > 1, maxHp, def: curDef() }); const k = E.argus ? 0.5 : 0.3; p = { ...p, hit: p.hit - (p.hit - p2.hit) * k }; }
-    if (arrow) p.hit *= 0.4 * (1 + H.arrowPct / 100);
+    if (arrow) p.hit *= 0.4;
     if (H.fury) p.hit *= 1 + H.fury / 100 * Math.floor((1 - Math.max(0, hp) / Math.max(maxHp, H.furyMax || 0)) * 10);
     if (H.fateDmg) p.hit *= 1 + H.fateDmg / 100 * Math.floor((1 - Math.max(0, ehp) / E.hp) * 10);
     let through = 1;
@@ -3235,7 +3314,7 @@ function simulateFight(run, level, opts) {
     const eDodge = (1 - sap() / 100) * E.dodge + (E.shadeDodge && turn <= 2 ? E.shadeDodge : 0) + (E.evade && turn <= 3 ? E.evade : 0);
     if (eDodge && !sure && roll(eDodge, -1)) { if (isFirst) { firstDone = false; openMiss = true; } ev({ t: 'dodgeE' }); return 0; }
     hitCount++;
-    const cc = H.hides ? 0 : H.crit + (isFirst ? H.firstCrit : 0) + (arrow ? H.arrowCrit : 0) + (H.fateCrit && ehp < E.hp / 2 ? H.fateCrit : 0);
+    const cc = H.hides ? 0 : H.crit + (isFirst ? H.firstCrit : 0) + (H.fateCrit && ehp < E.hp / 2 ? H.fateCrit : 0);
     // v2.2: every full 100% of crit chance is a sure crit level, the rest a chance at one more (104%: always a crit, 4% a double)
     let crits = Math.floor(Math.max(0, cc) / 100) + (roll(cc % 100, 1) ? 1 : 0);
     if (!crits && H.fifthCrit && hitCount % 5 === 0) crits = 1;
@@ -3300,8 +3379,8 @@ function simulateFight(run, level, opts) {
     if (H.burn) burnNext += d * H.burn / 100;
     if (H.chain && ehp > 0) { let c = d * 0.5 * (1 + H.chainPct / 100); for (let j = 0; j < MG.chainMax && ehp > 0 && roll(H.chain, 1); j++) { dealE(c, 'chain'); chains++; c *= 0.75; } }
     if (H.chill && ehp > 0) chillN++;
-    if (H.freeze && ehp > 0 && roll(H.freeze * resF('frost'), 1)) { frozen = Math.max(frozen, 1); shatterUp = true; freezes++; ev({ t: 'freeze' }); }
-    if (H.stun && ehp > 0 && roll(H.stun, 1)) { frozen = Math.max(frozen, 1); shatterUp = true; ev({ t: 'freeze', kind: 'stun' }); }
+    if (H.freeze && ehp > 0 && roll(H.freeze * resF('frost'), 1)) { frozen = Math.max(frozen, 1); frozenBy = 'ice'; shatterUp = true; freezes++; ev({ t: 'freeze' }); }
+    if (H.stun && ehp > 0 && roll(H.stun, 1)) { frozen = Math.max(frozen, 1); frozenBy = 'stun'; shatterUp = true; ev({ t: 'freeze', kind: 'stun' }); }
     if (crits && E.riposte && ehp > 0 && hp > 0) enemyHit(0, 'riposte');
     return d;
   }
@@ -3427,7 +3506,7 @@ function simulateFight(run, level, opts) {
   }
   function enemyAct() {
     if (stoneLeft > 0) { stoneLeft--; ev({ t: 'frozen', kind: 'stone' }); return; }
-    if (frozen > 0 && !E.argus) { frozen--; ev({ t: 'frozen' }); return; }
+    if (frozen > 0 && !E.argus) { frozen--; ev(frozenBy === 'stun' ? { t: 'frozen', kind: 'stunned' } : { t: 'frozen' }); return; }
     frozen = 0;
     if (E.reshield && turn % E.reshield === 0) shieldUp = true; // Korybantes, Pallas: the shield goes up again and soaks the next hit
     if (E.riddle && turn % E.riddle === 0) {
@@ -4111,8 +4190,8 @@ function omenOffer(run, size) {
   // offers that style's mega in place of its pact card (or of the first card when the style has no pact)
   const mega = megaFor(run, size);
   if (mega) { const k = out.findIndex(id => OMENS[id].pact === OMENS[mega].pact); out[k >= 0 ? k : 0] = mega; }
-  // v2.4: curse omens. From level 8 about one offer in three gets a fourth card: a curse, a big gift with a cost that never lifts
-  if (run.level >= CURSE_OMEN.from && r() < CURSE_OMEN.odds) {
+  // v2.4: curse omens. From level 8 about one major offer in two gets a fourth card: a curse, a big gift with a cost that never lifts
+  if (size === 'major' && run.level >= CURSE_OMEN.from && r() < CURSE_OMEN.odds) {
     const c = shuffle(r, Object.keys(OMENS).filter(k => OMENS[k].curse && !taken.has(k) && !rep(k))).sort((a, b) => stale(a) - stale(b));
     if (c.length) out.push(c[0]);
   }
@@ -4380,6 +4459,7 @@ function applyFight(run, res) {
   const top0 = run.stats.maxGold || 0; // the purse's high before this fight (Croesus grows on a new high)
   const maxPre = heroStats(run).maxHp; // max health before this fight's gains, so the gain can be added to current health too
   trackFight(run, res);
+  shadeCheck(run, res); // game/shade15.js: remember the first time this hero could beat a level 15 shade
   run.stats.fights++; run.stats.dealt += res.dealt; run.stats.turns += res.turns;
   run.stats.bestHit = Math.max(run.stats.bestHit, res.bestHit);
   if (res.grow) run.hebeHp = (run.hebeHp || 0) + res.grow;
@@ -4496,7 +4576,7 @@ const api = {
   TRIAL, TRIALS, TRIAL_KEYS, trialOffer, takeTrial, trialN, trialHas, isTrialLevel, fatesItems, trialCards, trialRerolls,
   TUNE, LAST_LEVEL, BAG_MAX, BELT_MAX, beltMax, SELL_PCT, NECTAR_SELL, INTEREST, chMult, gearMult, chapterOf, slotOf, lvOf, mulberry, rngFor, hashStr, shuffle, weighted,
   SLOTS, SLOT_NAME, RARITY, RAR_KEYS, STYLES, ITEMS, ITEM_LIST, POTIONS, GODS, GOD_KEYS, LOCKED_GODS, CLASSES, ROADS, OMENS, HERA_CURSES, ENEMIES, POOLS, ROSTER, OBJECTIVES, RAR_TABLE, SHOP,
-  FLAT, MULT, BOOL, describe, itemLines, isBad, nice, heroStats, hitParts, firstHitOf, itemValues, activeOmens, makeEnemy, simulateFight, GHOST, ghostOf, gazeTarget, foeDisables, rollFoes, foeKey,
+  FLAT, MULT, BOOL, describe, itemLines, isBad, nice, heroStats, hitParts, firstHitOf, itemValues, activeOmens, makeEnemy, simulateFight, GHOST, ghostOf, SHADE15, shadeProfile, shadeGear, gazeTarget, foeDisables, rollFoes, foeKey,
   newRun, levelQueue, step, advance, keepHp, addGold, equip, store, equipFromBag, unequip, sellSlot, sellBag, sellItem, sellValue, canHold, slotsFor, isNectar,
   potionValue, potionPrice, drink, takeNectar, stowNectar, canDrink, sellNectar, nectarBase, rewardOffer, shopOffer, shopPrice, buyItem, rerollPrice, omenOffer, takeOmen, roadOffer, takeRoad, takeClass,
   END_G, walkOn, pieceKind, growGear, growRate, trainRate, trainTargets, TRAIN, TRAIN_KEYS, TRAIN_W, GOLD_STEP, PIECE_KIND, GROW_TRIGGER, FOE_STEPS, LV_STEP, END_STEP, GEN_X, STYLE_GEN, TROY_N, isEndless, LESSONS, lessonX, lessonOffer, takeLesson, FORGE, forgeOpen, forgeUsed, forgeResult, forgeCost, forge, pieceAt, effRar, itemName,
@@ -7419,7 +7499,7 @@ let META = { v: 1, unlocked: {}, best: {}, runs: 0, wins: 0, hist: [], seen: {},
 const LS = { run: 'ares.run.v1', meta: 'ares.meta.v1', opts: 'ares.opts.v1' };
 function lsGet(k) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : null; } catch (e) { return null; } }
 function lsSet(k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* private mode */ } }
-const VERSION = '2.31'; // count up by 0.1 for every new build (1.8.1: small fixes)
+const VERSION = '2.4'; // count up by 0.1 for every new build (1.8.1: small fixes)
 const CLOUD = { ok: false, dead: false, refs: {}, last: {}, want: {}, busy: {}, db: null, base: '' };
 function cloudPut(name, json) { if (!CLOUD.ok || CLOUD.dead) return; CLOUD.want[name] = json; pump(name); }
 async function pump(name) {
@@ -9385,7 +9465,7 @@ function settingFor(run, level) {
   const key = A.foeKey(run, level); const E = A.ENEMIES[key];
   const v = Math.floor(A.rngFor(run, 'setv', level)() * 3);
   const ch = A.chapterOf(level), g = GROUNDS[((ch - 1) % 10) + 1] || GROUNDS[1];
-  if (A.ghostOf(run, level)) return { id: 'shades', v }; // a ghost of a past hero: the Hall of Shades (look/shades-arena.js)
+  if (A.ghostOf(run, level) || key === 'shade15') return { id: 'shades', v }; // shade at 15 too (game/shade15.js) // a ghost of a past hero: the Hall of Shades (look/shades-arena.js)
   if (E.boss) return { id: ARENA[key] || g[1], v };
   const order = A.shuffle(A.rngFor(run, 'set', ch), [0, 0, 1, 1]); const at = (A.slotOf(level) - 1) % 4;
   if (order[at] === 1 && ROAD_SET[run.road]) return { id: ROAD_SET[run.road], v };
@@ -10152,11 +10232,11 @@ function ghostSprite(key) {
   if (GHOST_SPR.has(key)) return GHOST_SPR.get(key);
   let o; try { o = JSON.parse(decodeURIComponent(key)); } catch (e) { o = { l: 'crest', g: {} }; }
   const gear = {}; Object.keys(o.g || {}).forEach(sl => { const p = o.g[sl]; const it = p && A.ITEMS[p.id]; if (it) gear[sl] = { id: it.id, art: it.art, rar: gRar(p) }; });
-  const s = G.hero8(o.l || 'crest', gear); if (!s || !s.img) return s;
+  const s = o.f ? G.foe8(o.f, null, false, false) : G.hero8(o.l || 'crest', gear); if (!s || !s.img) return s;   // o.f: a foe's own art (the demigod's shade at 15)
   const w = s.img.width, h = s.img.height; const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
   const c = cv.getContext('2d'); c.imageSmoothingEnabled = false;
   const base = document.createElement('canvas'); base.width = w; base.height = h; const b = base.getContext('2d');
-  b.translate(w, 0); b.scale(-1, 1); b.drawImage(s.img, 0, 0);
+  if (!o.f) { b.translate(w, 0); b.scale(-1, 1); } b.drawImage(s.img, 0, 0);   // a hero turns to face you; a foe already does
   // pale outline: the shape pushed one pixel each way, filled pale blue, under the hero
   const ring = document.createElement('canvas'); ring.width = w; ring.height = h; const r = ring.getContext('2d');
   [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([dx, dy]) => r.drawImage(base, dx, dy));
@@ -10197,8 +10277,38 @@ function ghostSprite(key) {
 }
 // the foe key the stage draws: a ghost's look, or null for the foe's own art
 function stageFoe(e, run, level) {
+  if (!e && run && A.foeKey(run, level) === 'shade15') { try { e = A.makeEnemy(run, level); } catch (err) { e = null; } }   // game/shade15.js
+  if (e && e.shadeKid && !e.ghost) { const d = A.ENEMIES[e.shadeKid]; return 'ghost:' + encodeURIComponent(JSON.stringify({ f: (d && d.art) || e.shadeKid })); }
   const g = e && e.ghost ? e.ghost : (run && A.ghostOf(run, level));
   return g ? 'ghost:' + encodeURIComponent(JSON.stringify({ l: g.look, g: g.gear || {} })) : null;
+}
+
+/* ---------- the shade at level 15: the page side (rules in game/shade15.js) ----------
+   A new run takes the most recent past hero (won or lost) as its shade at 15. Each past run keeps its hero's
+   record in META.hist: { shade: { crit, cm, dodge, ls, first, gear, at, strong } }, taken the first time that hero
+   could beat a test level 15 shade (or at 15 if it never could). Older runs with no record give their look and the
+   gear they ended in, with a plain profile. No past hero (a first run): the shade of the demigod killed at 10. */
+function shadeSrcFor(run) {
+  const h = (META.hist || []).find(x => x && x.rid !== run.rid && x.name);
+  if (!h) return null;
+  const sh = h.shade || null;
+  return { name: String(h.name).slice(0, 14), look: h.look || (h.sum && h.sum.look) || 'crest', gear: (sh && sh.gear) || h.gear || gearFromSum(h.sum), p: sh ? { crit: sh.crit, cm: sh.cm, dodge: sh.dodge, ls: sh.ls, first: sh.first } : {} };
+}
+{
+  const newRun0 = A.newRun;
+  A.newRun = function (o) { const run = newRun0.apply(this, arguments); try { if (run && run.shadeSrc === undefined) run.shadeSrc = shadeSrcFor(run); } catch (e) { /* no shade */ } return run; };
+}
+// keep this hero's record with the past run, for the next run's shade
+{
+  const pushLog0 = pushLog;
+  pushLog = function (run, result) {
+    const out = pushLog0.apply(this, arguments);
+    try {
+      const h = (META.hist || [])[0];
+      if (run && h && h.rid === run.rid && !h.shade) { h.shade = run.shadeSnap || Object.assign(A.shadeProfile(run), { gear: A.shadeGear(run), at: run.level, strong: 0 }); saveMeta(); }
+    } catch (e) { /* keep the log */ }
+    return out;
+  };
 }
 
 // Drawing the stage each frame: backdrops, sprites, effects, health bars, banners and floating numbers.
@@ -10243,7 +10353,7 @@ function drawStage(wall) {
   const col = x => G.draw(ctx, PR.column, x, gy, C.column);
   if (sc === 'fight') {
     const hx = Math.round(W * 0.27), fx = Math.round(W * 0.73);
-    const fs = ST.foe ? lookSprite(String(ST.foe).startsWith('ghost:') ? ghostSprite(ST.foe.slice(6)) : G.foe8(ST.foe, ST.foeLook, false, look === 'L6' || look === 'L8'), look, String(ST.foe).startsWith('ghost:') ? 'hero' : 'foe', ST.risen) : null;
+    const fs = ST.foe ? lookSprite(String(ST.foe).startsWith('ghost:') ? ghostSprite(ST.foe.slice(6)) : G.foe8(ST.foe, ST.foeLook, false, look === 'L6' || look === 'L8'), look, String(ST.foe).startsWith('ghost:') && !/%22f%22/.test(ST.foe) ? 'hero' : 'foe', ST.risen) : null;
     if (!vase && !ST.set) { col(6); col(W - 6); }
     const hrim = rimFor(hs, bgKey, hx, gy, look === 'L8' ? 'L8h' : look), frim = String(ST.foe).startsWith('ghost:') ? null : rimFor(fs, bgKey, fx, gy, look);   // a shade keeps its torn edges
     actorDraw(hs, hx, gy, ST.hero, now, 1, { who: 'hero', gy, rim: hrim });
@@ -10563,7 +10673,7 @@ function nectarCard(run, o) {
   const v = A.potionValue(run); const H = A.heroStats(run);
   const el = o.tag || 'button';
   const attrs = el === 'button' ? ` data-act="sel" data-arg="${esc(o.arg)}" aria-pressed="${!!o.sel}"${o.sold ? ' disabled' : ''}` : '';
-  const what = H.touch ? 'Turns to gold when you drink it (Golden Touch)' : H.noNectar ? 'You cannot drink Nectar with your gear' : `Heals ${fmt(v)} health (${A.POTIONS.nectar.pct}% of max${H.potionPct ? `, ${H.potionPct > 0 ? '+' : ''}${fmt(H.potionPct)}%` : ''})`;
+  const what = H.touch ? 'Turns to gold when you drink it (Golden Touch)' : H.noNectar ? 'You cannot drink Nectar (a curse you took)' : `Heals ${fmt(v)} health (${A.POTIONS.nectar.pct}% of max${H.potionPct ? `, ${H.potionPct > 0 ? '+' : ''}${fmt(H.potionPct)}%` : ''})`;
   const belt = (run.belt || []).length;
   return `<${el} class="card potion${o.sel ? ' sel' : ''}${o.sold ? ' sold' : ''}"${attrs}>
 <span class="row">${iconImg('potion', P.red)}<span class="grow"><span class="nm">Nectar</span><span class="sub">Carry up to ${A.beltMax(S.run)} · drink between fights</span></span>${o.price != null && !o.sold ? priceHtml(o.price, o.poor) : ''}</span>
@@ -11046,7 +11156,7 @@ function showEvent(ev) {
       else if (k === 'vein') { addFx('burn', 420); floatText('foe', fmt(ev.d), 'crit'); sfx('crit'); ST.shake = now + 200; logLine(`The vein in its ankle opens: ${fmt(ev.d)}!`, 'big'); }
       else if (k === 'bash') { H.lunge = now; addFx('ring', 260, { on: 'foe' }); floatText('foe', fmt(ev.d), 'info'); sfx('block'); logLine(`Your shield of seven hides bashes back for ${fmt(ev.d)}.`, 'big'); }
       else if (k === 'poison') { floatText('foe', fmt(ev.d), 'info'); logLine(`Your poison eats at it for ${fmt(ev.d)}.`); }
-      else { floatText('foe', fmt(ev.d), 'info'); logLine(`It takes ${fmt(ev.d)}.`); }
+      else { floatText('foe', fmt(ev.d), 'info'); const WD = { cut: 'Your cut finishes it for', harvest: 'The harvest reaps', pass: 'Your pass strikes back for', throw: 'The thrown ships crash down for', riddle: 'Your answer wounds it for', eagle: 'The eagle tears at it for', arrow: 'Your arrow hits for' }; logLine(WD[k] ? `${WD[k]} ${fmt(ev.d)}.` : `It takes ${fmt(ev.d)}.`); }
       setBar(OV.eb, nm, ev.ehp, B.emax);
       break;
     }
@@ -11057,7 +11167,7 @@ function showEvent(ev) {
       const VERB = { charge: E.key === 'minotaur' ? 'gores you' : 'charges you', heavy: 'crushes you', slam: 'drops the sky on you', hurl: 'hurls a hill at you', zbolt: 'throws a thunderbolt at you', headbutt: 'headbutts you', fire: 'breathes fire on you', riposte: 'strikes back at your crit', swift: 'darts in again' };
       const verb = VERB[ev.kind] || (ev.crit ? 'crits you' : 'hits you');
       if (ev.kind === 'thorns') logLine(`Its spikes cut you for ${fmt(ev.d)}.`, 'ef');
-      else if (ev.kind === 'bleed') logLine(`The robe burns you for ${fmt(ev.d)}.`, 'ef');
+      else if (ev.kind === 'bleed') logLine(`Your curse bleeds you for ${fmt(ev.d)}.`, 'ef');
       else if (ev.kind === 'mirror') logLine(`The mirror shield throws ${fmt(ev.d)} back at you.`, 'ef');
       else if (ev.kind === 'fury') logLine(`The Fury punishes your healing: ${fmt(ev.d)}.`, 'ef');
       else if (ev.kind === 'poison') logLine(`Plague burns in you: ${fmt(ev.d)}.`, 'ef');
@@ -11091,6 +11201,7 @@ function showEvent(ev) {
       else if (ev.kind === 'ice') { floatText('hero', 'FROZEN', 'hurt'); logLine('You are frozen and lose the turn.', 'ef'); }
       else if (ev.kind === 'greedy') { floatText('hero', 'GREEDY', 'info'); logLine('Greedy: you count the coins and let it swing first.', 'zap'); }
       else if (ev.kind === 'stone') { F.tint = null; floatText('foe', 'STONE', 'info'); logLine(`${nm} is stone and cannot move.`, 'zap'); }
+      else if (ev.kind === 'stunned') { floatText('foe', 'STUNNED', 'info'); logLine(`${nm} is stunned and loses the turn.`, 'zap'); }
       else { F.tint = null; floatText('foe', 'THAWS', 'info'); logLine(`${nm} thaws out and loses the turn.`, 'zap'); }
       break;
     case 'steal':
@@ -11393,6 +11504,120 @@ function iconFlight(img, rk) {
 }
 window.ARES_ANIM = { ANIM, ST, MOTION };  // for tests and the preview's switches
 
+// Status marks (looks only): a small tag under a fighter's health bar while it is poisoned, burning, chilled or frozen,
+// a little effect when the status lands and when it ticks, and a few drifting motes over the fighter while it lasts.
+// Read from the fight's events and the two sides' stats; the fight itself is decided before any of this plays.
+// Switch: ANIM.status (look/fight-anim.js). Lightning jolts on the hero: ANIM.jolt.
+ANIM.status = 1; ANIM.jolt = 1;
+const SM = { hero: null, foe: null, hs: null, es: null };
+const smNew = () => ({ poison: 0, burn: 0, chill: 0, frozen: 0 });
+const SM_COL = { poison: ['#8ad060', '#3a7a2a', '#c8f0a0'], burn: [P.red, '#ff8a3a', P.G], chill: ['#7fe3ff', '#ffffff', '#4aa8d8'] };
+function smEl(who) {
+  const bar = who === 'hero' ? OV.hb : OV.eb; let el = bar.querySelector('.sm');
+  if (!el) { el = document.createElement('span'); el.className = 'sm'; const v = bar.querySelector('.v'); v.after(el); }
+  return el;
+}
+function smShow(who) {
+  const s = SM[who]; const el = smEl(who); if (!s || !ANIM.status) { el.textContent = ''; return; }
+  const tags = [];
+  if (s.frozen) tags.push(['frozen', 'FROZEN']); else if (s.chill) tags.push(['chill', 'CHILLED']);
+  if (s.burn) tags.push(['burn', 'BURNING']);
+  if (s.poison) tags.push(['poison', 'POISON' + (s.poison > 1 ? ' x' + s.poison : '')]);
+  const html = tags.map(([k, t]) => `<b class="${k}">${t}</b>`).join('');
+  if (el.innerHTML !== html) el.innerHTML = html;
+}
+// a status lands: a quick burst in its colours on that fighter
+function smLand(who, k) {
+  if (RM) return;
+  if (k === 'poison') addFx('puff', 260, { on: who, cols: SM_COL.poison, n: 8 });
+  else if (k === 'burn') addFx('burn', 360, { on: who });
+  else if (k === 'chill') addFx('ice', 360, { on: who });
+}
+function smSet(who, k, v) {
+  const s = SM[who]; if (!s) return; const was = s[k]; s[k] = v; if (!was && v) smLand(who, k); smShow(who);
+}
+{
+  const feelS = feel;
+  feel = function (ev, B) { feelS(ev, B); try { statusFeel(ev, B); } catch (e) { /* looks only */ } };
+  const drawFxS = drawFx;
+  drawFx = function (now, gy) { drawFxS(now, gy); if (ANIM.status && ST.scene === 'fight' && S.battle) { smMotes(now, 'hero'); smMotes(now, 'foe'); } };
+}
+const SM_PASSIVE = { thorns: 1, bleed: 1, mirror: 1, fury: 1, poison: 1, venom: 1, blaze: 1, arc: 1, torch: 1, swallow: 1, doom: 1 };
+function statusFeel(ev, B) {
+  const E = B.res.enemy;
+  if (ev.t === 'start' || !SM.hero || SM.b !== B) { SM.b = B; SM.hero = smNew(); SM.foe = smNew(); SM.hs = A.heroStats(S.run); SM.turn = 0; SM.burnT = { hero: -9, foe: -9 }; smShow('hero'); smShow('foe'); }
+  const Hs = SM.hs, h = SM.hero, f = SM.foe;
+  switch (ev.t) {
+    case 'turn':
+      SM.turn = ev.n;
+      // a fire that has not ticked for two turns has gone out; a frozen fighter thaws after the turn it lost
+      for (const w of ['hero', 'foe']) { if (SM[w].burn && SM.turn - SM.burnT[w] > 2) smSet(w, 'burn', 0); if (SM[w].frozen === 2) smSet(w, 'frozen', 0); }
+      break;
+    case 'dmgE':
+      if ((ev.kind === 'hit' || ev.kind === 'counter') && ev.d > 0 && ev.ehp > 0) {
+        if (Hs.venom) { f.poison++; if (f.poison === 1) smLand('foe', 'poison'); smShow('foe'); }
+        if (Hs.burn) { SM.burnT.foe = SM.turn; smSet('foe', 'burn', 1); }
+        if (Hs.chill) smSet('foe', 'chill', 1);
+      } else if (ev.kind === 'poison') { if (!f.poison) f.poison = 1; smShow('foe'); addFx('puff', 240, { on: 'foe', cols: SM_COL.poison, n: 6 }); }
+      else if (ev.kind === 'burn') { SM.burnT.foe = SM.turn; smSet('foe', 'burn', 1); }
+      if (ev.ehp <= 0) { SM.foe = smNew(); smShow('foe'); }
+      break;
+    case 'dmgH':
+      if (!SM_PASSIVE[ev.kind] && ev.d > 0 && ev.hp > 0) {
+        if (E.toxin) { h.poison = Math.min(10, h.poison + 1); if (h.poison === 1) smLand('hero', 'poison'); smShow('hero'); }
+        if (E.blaze) { SM.burnT.hero = SM.turn; smSet('hero', 'burn', 1); }
+        if (E.rime) smSet('hero', 'chill', 1);
+      } else if (ev.kind === 'venom' || ev.kind === 'poison') { if (!h.poison) h.poison = 1; smShow('hero'); }
+      else if (ev.kind === 'blaze') { SM.burnT.hero = SM.turn; smSet('hero', 'burn', 1); addFx('burn', 380, { on: 'hero' }); }
+      else if (ev.kind === 'arc' && ANIM.jolt && !RM) addFx('jolt', 220, { on: 'hero' });
+      break;
+    case 'freeze': if (ev.kind !== 'stun') smSet('foe', 'frozen', 1); break;
+    case 'frozen':
+      if (ev.kind === 'ice') { if (h.frozen) h.frozen = 2; }
+      else if (!ev.kind && f.frozen) { f.frozen = 2; }
+      break;
+    case 'gift': if (ev.kind === 'iceH') { smSet('hero', 'frozen', 1); if (E.rime) smSet('hero', 'chill', 1); } break;
+    case 'reviveE': SM.foe = smNew(); smShow('foe'); break;
+    case 'reviveH': SM.hero = smNew(); smShow('hero'); break;
+    case 'end': SM.hero = smNew(); SM.foe = smNew(); smShow('hero'); smShow('foe'); break;
+  }
+}
+// While a status lasts, a few motes drift over the fighter: green bubbles, embers, snow
+function smMotes(now, who) {
+  const s = SM[who]; if (!s || RM || S.battle && S.battle.done) return;
+  const t = hitAt(who); const w = ST.wall;
+  const kinds = []; if (s.poison) kinds.push('poison'); if (s.burn) kinds.push('burn'); if (s.chill || s.frozen) kinds.push('chill');
+  kinds.forEach((k, j) => {
+    const cols = SM_COL[k];
+    for (let i = 0; i < 3; i++) {
+      const sd = i * 0.37 + j * 0.21 + (who === 'hero' ? 0.5 : 0); const per = k === 'chill' ? 1700 : 1200; const ph = ((w / per) + sd) % 1;
+      const x = Math.round(t.x - 8 + ((sd * 7.31) % 1) * 16 + (k === 'chill' ? Math.sin(w / 400 + i) * 2 : 0));
+      const y = k === 'chill' ? Math.round(t.top + ph * t.h) : Math.round(t.top + t.h - ph * (t.h + 6));
+      if (ph > 0.85 && Math.floor(w / 60) % 2) continue;
+      ctx.fillStyle = cols[i % cols.length];
+      if (k === 'poison' && i === 0) { ctx.fillRect(x, y, 2, 2); } else ctx.fillRect(x, y, 1, 1);
+    }
+  });
+  if (s.frozen) { // a frozen fighter wears a frost rim
+    const g = 'rgba(190,240,255,.55)'; ctx.fillStyle = g; for (let i = 0; i < 6; i++) { const yy = t.top + 2 + i * Math.round(t.h / 6); ctx.fillRect(t.x - 9 + (i % 2) * 18, yy, 1, 2); }
+  }
+  ST.busy = Math.max(ST.busy, performance.now() + 200);
+}
+Object.assign(FX_DRAWN, { jolt: 1 });
+FX_START.jolt = f => { const t = hitAt(f.on); sparks(t.x, t.y, 6, [P.M, P.bone, P.G], 0, { v: 0.8 }); };
+{
+  const drawAnimFx0 = drawAnimFx;
+  drawAnimFx = function (now, gy) {
+    drawAnimFx0(now, gy);
+    for (const f of ST.fx) if (f.type === 'jolt') {
+      // a small zigzag of lightning that jumps across the hero
+      const t = hitAt(f.on); let s = (Math.floor(now / 50) * 2654435761) >>> 0; const R = () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
+      let x = t.x - 10, y = t.y - 6 + Math.floor(R() * 4); ctx.fillStyle = Math.floor(now / 40) % 2 ? P.M : '#fff8ec';
+      while (x < t.x + 10) { const ny = y + Math.floor(R() * 7) - 3; for (let i = 0; i < 3; i++) ctx.fillRect(x + i, Math.round(y + (ny - y) * i / 3), 1, 1); x += 3; y = ny; }
+    }
+  };
+}
+
 /* ---------- screens ---------- */
 const previews = {};
 function heroPreview(look) {
@@ -11441,7 +11666,7 @@ function vOmen(size) {
     : big ? 'Two pacts and one general omen. A pact is the plan for the rest of your run: a gift with no cap and a plague you must build around. You can only ever hold one.'
     : `A sign that shapes the rest of the run.${A.hasPact(run) ? ' You hold a pact, so no more are offered. When the great signs run out, the gods send lesser ones.' : ' Pacts carry a plague, and you can only ever hold one.'}`;
   let html = `<h2 class="h">${size === 'minor' ? 'A minor omen' : big ? 'Choose what your run becomes' : 'A major omen'}</h2><p class="lead">${lead2}${pow > 1 ? ' The Fates make it 50% stronger.' : ''}</p>`;
-  if (run.god === 'zeus' && size === 'minor') html += `<p class="tiny bad">Hera is watching: whichever omen you take brings a small curse with it.</p>`;
+  if (run.god === 'zeus' && size === 'minor') html += `<p class="tiny bad">Hera is watching: the omen you take brings a small curse with it.</p>`;
   if (!ids.length) return { html: html + '<p class="lead">The sky is quiet.</p>', bar: '<button class="btn primary wide" data-act="onward">Onward</button>' };
   const who = o => o.curse ? 'A curse: its cost never lifts' : o.mega ? 'Mega omen. Replaces your pact' : o.pact ? 'A pact: you can only ever hold one' : o.general ? 'Helps any gear' : '';
   html += ids.map(id => {
@@ -11713,8 +11938,13 @@ function whyFell(pre, res) {
   tries.sort((a, b) => b.p - a.p);
   const tips = tries.filter(t => t.p >= base + 0.2).slice(0, 2).map(t => ({ say: t.say, p: Math.round(t.p * 10) }));
   const short = res.dealt < E.hp * 0.5; // you never got it below half health
+  // how much of what hurt you was the foe's own fire, venom or lightning
+  let tot = 0; const el = { blaze: 0, venom: 0, arc: 0 };
+  for (const e of (res.log || [])) if (e.t === 'dmgH') { tot += e.d || 0; if (el[e.kind] !== undefined) el[e.kind] += e.d || 0; }
+  const top = Object.keys(el).sort((a, b) => el[b] - el[a])[0];
+  const elem = tot > 0 && el[top] / tot >= 0.25 ? { blaze: 'fire', venom: 'venom', arc: 'lightning' }[top] : null;
   return {
-    foe: E.full, quirk: E.quirkName || null, quirkText: E.quirkText || null, turns: res.turns,
+    elem, foe: E.full, quirk: E.quirkName || null, quirkText: E.quirkText || null, turns: res.turns,
     base: Math.round(base * 10), tips,
     need: short ? 'damage' : 'health',
     left: Math.max(0, Math.round((1 - res.dealt / Math.max(1, E.hp)) * 100)),
@@ -11729,7 +11959,7 @@ function whyHtml(w) {
   const tips = w.tips.length ? `<ul class="whyt">${w.tips.map(t => `<li>${esc(t.say[0].toUpperCase() + t.say.slice(1))}: you win ${t.p} times in 10.</li>`).join('')}</ul>` : '<p class="tiny">No single swap from your kit would have saved this one. The build needed to be stronger earlier.</p>';
   return `<div class="card static why"><span class="nm">Why you fell</span>
 <span class="sub">${esc(w.foe)}${w.quirk ? ' · ' + esc(w.quirk) : ''} · ${w.turns} turn${w.turns === 1 ? '' : 's'}</span>
-${w.quirkText ? `<p class="tiny">Its quirk: ${esc(w.quirkText)}</p>` : ''}<p>${esc(need)}</p>${w.turns >= 40 ? '<p>The fight ran to its 40th turn, where it ends. From turn 21 foes hit 25% harder with every turn, so a long fight is a lost one.</p>' : ''}<p>${esc(odds)}</p>${tips}</div>`;
+${w.quirkText ? `<p class="tiny">Its quirk: ${esc(w.quirkText)}</p>` : ''}<p>${esc(need)}</p>${w.elem ? `<p>A good part of the damage was its ${w.elem}. Gear that guards against it, or a faster kill, would help.</p>` : ''}${w.turns >= 40 ? '<p>The fight ran to its 40th turn, where it ends. From turn 21 foes hit 25% harder with every turn, so a long fight is a lost one.</p>' : ''}<p>${esc(odds)}</p>${tips}</div>`;
 }
 
 /* ---------- v1.8: the end of a run, its summary, and the share card ---------- */
@@ -12043,7 +12273,7 @@ ${WEB_BUILD ? webRow() : '<div class="claude-row"><claude-share></claude-share><
 }
 function sheetHowto() {
   return `<h2 class="h">How it works</h2>
-<h3 class="h3">The run</h3><p>Twenty-five levels in five chapters, from the hills of Crete to the summit of Olympus. A boss ends each chapter: the Minotaur, a demigod, a monster of the underworld, a Titan, and at the top a god. Every chapter has the same five steps:</p>
+<h3 class="h3">The run</h3><p>Twenty-five levels in five chapters, from the hills of Crete to the summit of Olympus. A boss ends each chapter: a beast of the hills, a demigod, the shade of your last hero, a Titan, and at the top a god. Every chapter has the same five steps:</p>
 <ol class="steps"><li>Fight.</li><li>Pick or change your class, then fight.</li><li>A minor omen and a Lesson, then fight.</li><li>The agora (the shop), then fight.</li><li>Boss, its chest, a major omen and a new road.</li></ol>
 <h3 class="h3">Your parent</h3><p>Pick one of twelve gods before you start. Every god is also a villain: you meet one at level 25, but never your own parent. Each gives a gift and a cost for the whole run.</p>
 <h3 class="h3">Many ways to win</h3><p>Gear pulls in many directions, and rarity only makes a piece bigger. Read what a piece does and pick what works with the rest of your kit, not what shines.</p>
@@ -12051,11 +12281,11 @@ function sheetHowto() {
 <p>No set bonuses: every piece works on its own, and you can mix them. Common and plain pieces are strong at once and never train you. Gold, Mythic and Divine pieces train you each time you do what their card says: the numbers they give grow on you, for the whole run and without limit, and you keep them when the piece comes off. A few living Divines grow themselves with every win. Mythic pieces carry one small cost. Divine pieces, only from boss chests, carry the biggest gifts and the biggest costs.</p>
 <h3 class="h3">Classes</h3><p>Pick a class at level 2 and change it once a chapter. Each one suits a way of fighting, and the one that suits your gear is marked.</p>
 <h3 class="h3">Lessons</h3><p>After the minor omen at levels 3, 8, 13, 18 and 23 a god teaches you: pick 1 of 3 Lessons, each a straight multiplier for the rest of the run, such as attack x1.25 or gold x1.3. The Road of Wisdom gives 4 to pick from and makes them 50% stronger.</p>
-<h3 class="h3">Battle stance</h3><p>Before each fight pick a stance. The safer the stance, the less gold the fight pays. Balanced is plain. Shield takes 50% less and hits 15% softer, for 15% less gold. Feint adds 15% crit and 10% dodge for 15% less damage, and 5% more gold. Fury hits 30% harder and takes 40% more, for 15% more gold. Greedy skips your first turn and the foe hits 60% harder, for 30% more gold.</p>
+<h3 class="h3">Battle stance</h3><p>Before each fight pick a stance. The safer the stance, the less gold the fight pays. Balanced is plain. Shield takes 50% less and hits 15% softer, for 15% less gold. Feint adds 15% crit and 10% dodge for 15% less damage, and 5% more gold. Fury hits 30% harder and takes 40% more, for 15% more gold. Greedy skips your first turn and the foe hits 70% harder, for 30% more gold.</p>
 <h3 class="h3">Foes</h3><p>Every foe has a quirk you see before the fight, and its next move shows over its head. Every level is a little harder than the last and each chapter is a big step up, on the foes' own curve: they never look at how strong you are. A good build wins easily, a weak one falls hard. Before a fight that could go either way the Fates waver, and before one you would likely lose they frown.</p>
 <h3 class="h3">Spoils</h3><p>Every win drops 3 random pieces. Wear, store or sell each one. Sometimes one is a Nectar: it goes on your belt by itself (up to ${A.beltMax(S.run)}), and sells only when the belt is full. Drink them between fights. After a boss you also open its chest and pick 1 of 3.</p>
 <h3 class="h3">The agora and the Forge</h3><p>Every piece costs the same, and each one you buy doubles the price of the next. A reroll starts at 50 gold at level 4 and rises each chapter, and every reroll in the same visit costs 3 times the last. From level 14 the agora has a Forge: merge two pieces of the same rarity into one piece a rarity higher, twice a visit (the second costs half as much again). Hephaestus's children can forge sooner and for less. The agora picks most of its pieces to suit the gear you wear.</p>
-<h3 class="h3">Omens</h3><p>Pick 1 of 3. Minor omens are small gifts. Major omens include pacts: a gift with no cap and a plague you must plan around. Only one pact per run. An omen that would only repeat what you already hold is not offered, and omens you passed over wait behind fresh ones. Beat the god at level 25 once and mega omens open: from level 10, wear 5 or more pieces that pull the same way and a major omen may offer a mega omen. A mega is a pact pushed to the limit, with a heavy plague. Taking one replaces your pact. From level 8 some offers bring a fourth card, a curse omen: a big gift with a cost that never lifts. Taking it uses your pick.</p>
+<h3 class="h3">Omens</h3><p>Pick 1 of 3. Minor omens are small gifts. Major omens include pacts: a gift with no cap and a plague you must plan around. Only one pact per run. An omen that would only repeat what you already hold is not offered, and omens you passed over wait behind fresh ones. Beat the god at level 25 once and mega omens open: from level 10, wear 5 or more pieces that pull the same way and a major omen may offer a mega omen. A mega is a pact pushed to the limit, with a heavy plague. Taking one replaces your pact. From level 8 some major offers bring a fourth card, a curse omen: a big gift with a cost that never lifts. Taking it uses your pick.</p>
 <h3 class="h3">The maths</h3><p class="mono">Hit = attack x (1 + bonus%) x multipliers</p><p>Crits, extra strikes, burn, lightning and life drain stack on top. Crit chance past 100% is not wasted: every hit crits, and the rest is the chance of a second crit on the same hit. Armour cuts damage: 100 armour halves it. After each win you get gold and ${A.INTEREST}% interest on the gold you hold. Turn on Show the maths in Settings to see every hit's sum in the fight log.</p>
 <h3 class="h3">Endless</h3><p>Beat the god at level 25 and you can take your crown or walk on. Endless has no cap: new lands open past level 25, then the chapters repeat as Risen foes, and every chapter is a bigger step up than the last, every boss chest holds a Divine piece, a god returns every 25 levels, and from level 51 every foe has two quirks.</p>
 <h3 class="h3">Fire, poison, lightning and frost</h3><p>Some gear burns, poisons, chains lightning or freezes. Poison weakens a foe's attack, armour and dodge, and eats at it every turn. Fire adds damage the longer a fight goes. Lightning can strike twice. A frozen foe loses its turn and takes more damage from your next blow. Some foes do the same to you.</p>
@@ -12914,12 +13144,14 @@ const HL = {
 }
 
 /* ---------- story mode: every line of "A Plea to Olympus" (words only, no rules) ----------
-   Monsters broke out of the cracked pit (Tartarus) and the hero's home town is overrun. The gods swore to stay out of
-   mortal wars, but the council can be convinced, so the hero climbs to ask. Level 5 is the first true monster. At 10 the
-   hero meets {kid}, another child of the gods, asks them along, and it ends in a fight. Their parent (the god at 25,
-   picked by rollFoes) swears vengeance and bars the council's gate. Beating a god makes the hero a god, but a god's
-   death cracks the world wider, which is why Endless grows stronger. At 25: go home and save them (the run ends) or
-   go on and save everything (Endless).
+   Monsters broke out of the cracked pit (Tartarus) and the hero's home town is overrun. At the altar the hero's parent
+   says the gods swore an oath to stay out of mortal wars, but a mortal who reaches the gate of Olympus will so impress
+   the gods that they grant the wish. Level 5 is the first true monster. At 10 the hero asks {kid}, another child of the
+   gods, for help, and each one turns on the hero for its own reason. Their parent (the god at 25, picked by rollFoes)
+   vows: you will die on the road, and if you reach the gate I will kill you myself. Level 15 is a shade (game/shade15.js):
+   your last hero, or on a first run the demigod you killed. At 20 a Titan offers a deal and the hero can only refuse.
+   Beating the god makes the hero a god, and the god's death cracks the world wider, which is why Endless grows
+   stronger. At 25: go home and save them (the run ends) or go on into Endless.
    Slots: {name} the hero, {parent} parent god, {kid} the level 10 boss, {god} the god at 25, {titan} the level 20 Titan,
    {lv} a level, {killer} what ended the last run. A line that starts with ~ is spoken by the Fates.
    Rules (tools/storycheck.js): at most 18 words a line, no dashes, no play style names, no digits outside {lv}.
@@ -12987,8 +13219,8 @@ const STORY_FATES = {
     'The first real beast of the pit. Win, and the council might hear of you.',
   ],
   ally: [
-    ['On the road you meet {kid}, another child of the gods, walking the same way.', 'You ask {kid} to come with you to the council. For a while, {kid} does.'],
-    ['{kid} is camped by the road, also bound for Olympus.', 'You share a fire and ask {kid} to walk with you. {kid} says yes. For now.'],
+    ['On the road you meet {kid}, a child of the gods, strong enough to save your town.', 'You ask {kid} for help. {kid} looks at how far you have come, and draws.'],
+    ['{kid} is camped by the road, bound for Olympus too.', 'You ask for help with your town. {kid} goes quiet, then reaches for a weapon.'],
   ],
   godfall: [
     'A god is dead. The world tilts. Far below, the pit splits wider.',
@@ -13001,7 +13233,7 @@ const STORY_FATES = {
 // swears vengeance. refuse / hear: after the Titan's deal. gate: before the god at 25. end: after it. walk: going on. fell.
 const STORY_PARENT = {
   ares: {
-    start: ['I swore to stay out of mortal wars. But the council can be convinced. Go and convince them.', 'The council is stubborn, not deaf. Hit first, then make them listen.', 'Your town fed me for years. Climb to the council. They can be talked round.'],
+    start: ['I swore to stay out of mortal wars. But reach Olympus, and the gods will grant your wish.', 'I cannot fight for you. Climb all the way to the gate, and they will have to listen.', 'No mortal has reached the gate in a thousand years. Do it, and any wish is yours.'],
     champ: ['{god} has sworn to kill you. Nobody walks away from a god\'s oath. Walk anyway.', 'You did not start that fight. {god} will not care. Be ready.'],
     refuse: ['Never trust a Titan. They always want the sky back.', 'Good. We beat them once. You can beat this one.'],
     hear: ['You listened. Fine. Now hit him anyway.', 'Hearing is free. Hit him before it costs something.'],
@@ -13011,7 +13243,7 @@ const STORY_PARENT = {
     fell: ['Get up. The town is still waiting.', 'That one hurt. Good. Remember it.', 'Fall forwards next time.'],
   },
   zeus: {
-    start: ['I made the oath, so I cannot break it. But the council can be convinced.', 'The council stopped listening to prayers. Climb up and make them listen.', 'Win enough, and even the council will have to hear you. I will see to it.'],
+    start: ['I made the oath, so I cannot break it. Reach my gate, and the gods grant your wish.', 'Climb to Olympus. Impress the gods, and even I must grant what you ask.', 'Stand before every god at the gate, and your wish is yours. I will see to it.'],
     champ: ['{god} has sworn you as an enemy. Even I cannot undo a god\'s oath.', 'The council will not hear a god\'s enemy. Only {god} matters now.'],
     refuse: ['Wise. Titans keep promises the way storms keep still.', 'Good. It took me ten years to put them down there.'],
     hear: ['You listened to a Titan? Bold. Now finish him.', 'Do not tell your aunts you heard him out. Strike.'],
@@ -13021,27 +13253,27 @@ const STORY_PARENT = {
     fell: ['I will remember this one. Get up.', 'Thunder does not stop at the first hill.', 'Rise. Olympus can wait. Your town cannot.'],
   },
   hades: {
-    start: ['The pit is under my house. The council can be convinced to close it. Go.', 'The council fears what is in the pit. Use that. Convince them.', 'The dead are complaining about the noise. Go up and make the council listen.'],
+    start: ['The oath binds even me. Reach the gate of Olympus, and the gods will grant your wish.', 'I cannot leave my house. You can climb. Get to the gate, and ask.', 'Make it to Olympus alive. The gods will be so impressed they grant your wish.'],
     champ: ['{god} has sworn on the Styx to kill you. That is the worst oath there is.', 'You have made a god your enemy. I know how that ends. Usually.'],
     refuse: ['Good. I hear Titans through my floor every night. They never stop asking.', 'Leave him in the dark. He is used to it.'],
     hear: ['You listened to him. So do I, every night. It gets old.', 'Now you know what he sounds like. Silence him.'],
     gate: ['I have greeted every mortal who ever fought a god. All of them.', 'Last door. I am not ready to see you at mine.'],
-    end: ['A god is dead, and a new one lives. You, child. I am stunned.', 'You are not coming to my house. Not ever, now. Choose.'],
+    end: ['A god is dead, and a new one lives. You, child. I am stunned.', 'You are a god now. You are not coming to my house. Not ever. Choose.'],
     walk: ['The new crack runs under my house too. Go, close every one.'],
     fell: ['Not yet. Back up you go.', 'I am sending you back. Do not make a habit of it.', 'My door is shut to you. Try again.'],
   },
   hecate: {
-    start: ['I keep the crossroads, and every road from your town leads up. The council can be convinced.', 'Take a torch. The council sits in the dark too. Light it and make them listen.', 'Three roads, one climb. Walk it, and the council will have to hear you.'],
+    start: ['The oath binds my torch. Every road leads up. Reach the gate, and your wish is granted.', 'Take a torch and climb. Impress the gods at the gate, and they will help.', 'Three roads, one climb. Reach Olympus, and the gods will grant your wish.'],
     champ: ['{god} has sworn to kill you. I have seen that oath before. It can be broken.', 'A god\'s oath is a curse. I know curses. Keep walking.'],
     refuse: ['Good. A Titan\'s bargain is a trap with a nice door.', 'You saw the snare. I taught you well.'],
     hear: ['You heard him out. Now you know his voice. Use it against him.', 'Listening is a kind of magic. Now break his spell.'],
     gate: ['Every road I can see ends at that gate. Choose the one where you live.', 'I cannot cross that line. You can. Burn it down.'],
-    end: ['A god has fallen and a new one stands. My child, I lit the way for this.', 'You hold a key now, {name}. Home, or onward?'],
+    end: ['A god has fallen and a new one stands. My child, I lit the way for this.', 'You are a god now, {name}, and you hold a key. Home, or onward?'],
     walk: ['The pit is wider now. Take the torch down with you and close it.'],
     fell: ['Not this road. Try another.', 'The torch is still lit. Get up.', 'I have seen you rise before. Rise.'],
   },
   hephaestus: {
-    start: ['The oath binds my hands. But oaths can be argued. Go and argue.', 'I cannot fix the pit. The council could. Convince them.', 'I made you gear. Bring it to the council and make them listen.'],
+    start: ['My hands are bound by the oath. Reach the gate, and the gods will grant your wish.', 'I cannot mend your town. Climb to Olympus, impress them, and they will.', 'I made you gear. Wear it all the way to the gate, and ask the gods there.'],
     champ: ['{god} swore to melt you down. I have seen that oath kept.', 'You broke the child of {god}. Now {god} wants to break you.'],
     refuse: ['Good. Titans never pay for repairs.', 'Right answer. Titans break things for fun.'],
     hear: ['You heard him out. Now hammer him out.', 'Polite of you. Now hit him where the plates join.'],
@@ -13051,7 +13283,7 @@ const STORY_PARENT = {
     fell: ['Dented, not broken. Back to the anvil.', 'We will fix that. Again.', 'Everything I make gets broken once. Get up.'],
   },
   dionysus: {
-    start: ['Your town poured me wine every spring. The council can be charmed. Go charm them.', 'The council is stuffy, not stubborn. Win them over.', 'I cannot fight. I can cheer. The council can be convinced. Go!'],
+    start: ['I cannot leave the party, oath and all. Reach Olympus, and the gods will grant your wish.', 'Climb to the gate! Impress the gods, and they will give you anything.', 'Get to Olympus. The gods love a show. Give them one, and ask.'],
     champ: ['{god} has sworn to kill you. They are not joking. Nobody is joking.', 'You made a god your enemy. Not fun. Not fun at all.'],
     refuse: ['Good. Never drink with a Titan. They never pay.', 'No deal. Sensible. Boring, but sensible.'],
     hear: ['Oh, you listened? Brave. Now pour him out.', 'Fun chat. Now end it.'],
@@ -13061,7 +13293,7 @@ const STORY_PARENT = {
     fell: ['Bad night. Everyone has one. Up you get.', 'Take a sip. Try again.', 'The party is not over. Get up.'],
   },
   hermes: {
-    start: ['Oaths are oaths, but the council can be talked round. I should know. Run.', 'There is only one road up to the council. Run it, and make them listen.', 'Deliver one message to the council: help. They can be convinced. Mostly.'],
+    start: ['Oaths are oaths. But reach the gate of Olympus, and the gods will grant your wish.', 'I cannot carry you. Run the whole road to the gate, and the gods will listen.', 'Make it to Olympus. Nobody has in a thousand years. They will grant you anything.'],
     champ: ['Bad news: {god} has sworn to kill you. Worse news: they mean it.', 'Every god knows by now. {god} wants you dead. Run faster.'],
     refuse: ['No deals with Titans. Their prices are terrible.', 'Good. I traded with him once. Lost a sandal.'],
     hear: ['He talks almost as much as I do. Almost. Hit him.', 'Heard him out? Now see him out.'],
@@ -13071,37 +13303,37 @@ const STORY_PARENT = {
     fell: ['Lost in the post. Try again.', 'Quick, up, before anyone saw.', 'A detour. Same road, again.'],
   },
   athena: {
-    start: ['The council ignores prayers. It cannot ignore you at the door. They can be convinced.', 'Every council has a weak point. Find it. Convince them.', 'Ask the gods in person. Win the right to be heard, and they will listen.'],
+    start: ['The oath binds us. But a mortal who reaches the gate earns a wish. Earn it.', 'Climb to Olympus. Impress the gods at the gate, and they must grant your wish.', 'I cannot help you. The road can. Reach the gate, and ask.'],
     champ: ['{god} has sworn you as an enemy. The council will not hear you now.', 'You did not choose this fight. {god} will not see it that way.'],
     refuse: ['Correct. His offer had three traps in it.', 'A wise no. Titans set free are worse than any pit.'],
     hear: ['Listening is fine. Agreeing would not be. Strike.', 'Now you know his mind. Use it against him.'],
     gate: ['I have run this fight a hundred ways. You lose every one. Fight anyway.', 'No plan beats a god. Be better than a plan.'],
-    end: ['You are a god now. I did not plan for this. Nobody did.', 'Well fought. The council must hear you now. Choose well.'],
+    end: ['You are a god now. I did not plan for this. Nobody did.', 'Well fought, god. The council must hear you now. Choose well.'],
     walk: ['Your fight cracked the world. Go and mend it, town by town.'],
     fell: ['Learn the pattern. Again.', 'A loss is a lesson that hurts. Get up.', 'Think, then climb.'],
   },
   hera: {
-    start: ['The council will not listen to a mortal. It can be convinced by my child.', 'The council bends, if you push hard enough. Push.', 'My child does not hide in temples. Go and make the council listen.'],
+    start: ['The oath binds even a queen. Reach the gate, and the gods will grant your wish.', 'Climb to Olympus, my child. Impress them all, and they will grant anything.', 'Stand at the gate before every god. Then ask. They will not dare refuse.'],
     champ: ['{god} swore to end you. Nobody threatens my child but me.', 'You have a god for an enemy now. Good. Now you matter.'],
     refuse: ['Good. A queen does not bargain with prisoners.', 'Of course you refused. You are mine.'],
     hear: ['You listened to that? Never again. Strike.', 'Hear him, then forget him.'],
     gate: ['No mortal has ever beaten a god. My child is not just any mortal.', 'Kneel to no one at the gate. Even if you lose.'],
-    end: ['You are a god. Of course you are. You are mine.', 'The council is speechless. I adore it. Now choose.'],
+    end: ['You are a god. Of course you are. You are mine.', 'A god, and mine. The council is speechless. I adore it. Now choose.'],
     walk: ['Go and save every world. Make sure they all know whose child you are.'],
     fell: ['Get up. My children do not stay down.', 'Again. Properly.', 'That was not you. Try again.'],
   },
   apollo: {
-    start: ['I dreamed the council changed its mind. Dreams can be right. Make this one right.', 'The council can be convinced. I have seen it. Go and sing to them.', 'Sing as you walk. The council loves a song. They can be won.'],
+    start: ['I swore the oath with the rest. But reach the gate, and the gods will grant your wish.', 'I see you at the gate of Olympus. Get there, and your wish is granted.', 'Climb, and sing as you go. Reach Olympus, and the gods will listen.'],
     champ: ['{god} has sworn to kill you. I have seen how that ends. I will not say.', 'A god\'s vengeance. I see it in every version. Be careful.'],
     refuse: ['I saw you saying no. You did it beautifully.', 'Good. His future is dark. Very dark.'],
     hear: ['I knew you would listen. I also know you will win.', 'Curious, are we? Fine. Now end him.'],
     gate: ['I looked ahead. I do not see you coming back. Prove me wrong.', 'Every version of this fight ends badly. Write a new one.'],
-    end: ['I never saw this. Not once. You are a god, child.', 'A perfect ending, or a beginning. Your town is safe. Choose.'],
+    end: ['I never saw this. Not once. You are a god, child.', 'A god now, and your town is safe. An ending, or a beginning? Choose.'],
     walk: ['Light the dark below, {name}. Every world needs the sun.'],
     fell: ['That was not the ending I saw. Try again.', 'Not this version. Next.', 'Rise. The song is not done.'],
   },
   artemis: {
-    start: ['My forests are full of things from the pit. The council can be convinced. Clear the road.', 'Walk quietly to the council. They listen to those who earn it.', 'Hunt your way up. The council will hear a good hunter.'],
+    start: ['The oath holds my bow. Reach the gate of Olympus, and the gods will grant your wish.', 'Hunt your way up. Reach the gate, and the gods will give you what you ask.', 'I cannot hunt for you. Climb to Olympus, and ask the gods yourself.'],
     champ: ['{god} is hunting you now. Gods do not stop hunting.', 'You made a god your enemy. Sleep with one eye open.'],
     refuse: ['Good. Never trust a beast that talks.', 'No. Titans eat their young. Really.'],
     hear: ['You let him talk. Now finish the hunt.', 'You listened. Fine. Now draw.'],
@@ -13111,7 +13343,7 @@ const STORY_PARENT = {
     fell: ['Missed. Nock another.', 'The hunt goes on.', 'Get up. Quietly.'],
   },
   poseidon: {
-    start: ['The sea brought monsters to your harbour. The council can be convinced. Go.', 'Waves wear down rock. Go and wear down the council.', 'Climb to the council and make waves. They will listen.'],
+    start: ['The oath holds back my sea. Reach the gate, and the gods will grant your wish.', 'Climb to Olympus. Impress the gods there, and they will save your harbour.', 'Make it to the gate, and ask. No god can refuse a mortal who climbs that far.'],
     champ: ['{god} has sworn to drown you. Gods keep that kind of oath.', 'You have a god for an enemy now. Ride the storm.'],
     refuse: ['Good. Titans have no manners. None at all.', 'Right. Let him rot under the tide.'],
     hear: ['You listened? The sea listens too, then drowns. Go.', 'Done talking. Now crash into him.'],
@@ -13138,81 +13370,81 @@ const STORY_SPECIAL = {
 // champ: two lines of vengeance when their child falls at 10. gate: before the fight (you cannot win). final: you are a god now. back: in Endless.
 const STORY_GOD = {
   apollo: {
-    champ: [['You killed {kid}. I have seen your death now. It is mine to give.', 'Climb to the gate, {name}. In every version I see, you die there.'], ['{kid} was my child. My light. You put it out.', 'I swear by the sun, you will not see another after the gate.']],
-    gate: ['I have seen this fight a thousand ways. In every one, you lose.', 'No mortal has ever beaten a god. You will not be the first.'],
-    final: ['I never saw this. Not once. You... are one of us now.', 'The light passes to you. A new god, born from a killing.'],
+    champ: [['You killed {kid}, my light. You will die on the road for it.', 'And if you reach my gate, I will kill you myself.'], ['{kid} was my child. My light. You put it out.', 'I swear by the sun, you will not see another after the gate.']],
+    gate: ['I told you, {name}. I will kill you myself.', 'I have seen this fight a thousand ways. In every one, you lose.', 'No mortal has ever beaten a god. You will not be the first.'],
+    final: ['I saw a thousand ways this ends. Not this one. Not you.', 'Take the light, then. It burns. You will learn.'],
     back: ['The sun rises again, and so do I. Shall we?', 'I have seen this rematch. It is closer than you think.'],
   },
   zeus: {
-    champ: [['{kid} was my blood. The council will not hear you now. I will.', 'I swear by my thunder, you will die at the gate.'], ['You killed my child, so you will take their place as my champion.', 'Climb in their armour. Then at the gate, I will kill you anyway.']],
-    gate: ['I am the king of the gods. You are a killer with a sword. You lose.', 'Kneel, and it will be quick. Stand, and you still lose.'],
-    final: ['Impossible. A mortal does not kill a god. Unless they are one.', 'The thunder is yours now. Godhood. It does not feel like a gift.'],
+    champ: [['{kid} was my blood. The road will kill you for this.', 'If it does not, I will. At the gate. Myself.'], ['You killed my child, so you will take their place as my champion.', 'Climb in their armour. Then at the gate, I will kill you anyway.']],
+    gate: ['I told you, {name}. I will kill you myself.', 'I am the king of the gods. You are a killer with a sword. You lose.', 'Kneel, and it will be quick. Stand, and you still lose.'],
+    final: ['Impossible. A mortal does not kill a god. Unless they are one.', 'The thunder is yours. Godhood. It will not feel like a gift.'],
     back: ['The king returns. Kneel, or fight.', 'Thunder does not forget a debt.'],
   },
   poseidon: {
-    champ: [['{kid} was my child. The sea will drown you for this.', 'Climb, little killer. I will be waiting at the top.'], ['You took {kid} from me.', 'Every wave from here to the gate is my promise. You will die.']],
-    gate: ['You cannot fight the sea. Nobody can. You will drown here.', 'Every harbour I ever drowned thought it had a chance.'],
-    final: ['The sea lets me go. It chooses you. You are a god now.', 'A god falls. A god rises. The tide will never be the same.'],
+    champ: [['You killed {kid}. The road will drown you.', 'And if you make it to the gate, I will drown you myself.'], ['You took {kid} from me.', 'Every wave from here to the gate is my promise. You will die.']],
+    gate: ['I told you, {name}. I will kill you myself.', 'You cannot fight the sea. Nobody can. You will drown here.', 'Every harbour I ever drowned thought it had a chance.'],
+    final: ['The sea lets me go. It never let go of anything before.', 'You won. The tide remembers who drowned it.'],
     back: ['The tide always comes back.', 'A new storm, the same old god.'],
   },
   artemis: {
-    champ: [['{kid} was mine. Now you are my quarry.', 'Run all the way to the gate. I never miss twice.'], ['You killed {kid}. I will hunt you to the top of the world.', 'And there I will take my shot.']],
-    gate: ['I have never missed a kill that mattered. You will not be the first.', 'The deer always thinks it can run. Then I draw.'],
-    final: ['Missed. For the first time. You are no mortal any more.', 'Take my bow. A god should have one.'],
+    champ: [['{kid} was mine. Every beast on the road will hunt you now.', 'If they miss, I will not. I will be at the gate.'], ['You killed {kid}. I will hunt you to the top of the world.', 'And there I will take my shot.']],
+    gate: ['I told you, {name}. I will kill you myself.', 'I have never missed a kill that mattered. You will not be the first.', 'The deer always thinks it can run. Then I draw.'],
+    final: ['Missed. For the first time. Of all the days to miss.', 'Take my bow, then. You will need it more than I will.'],
     back: ['Back on my trail? Bold.', 'The hunt never really ends.'],
   },
   hecate: {
-    champ: [['{kid} was my child. Every crossroads now leads to my door.', 'Walk on, {name}. Every road you choose ends with me.'], ['You cut the thread of {kid}.', 'I will cut yours at the gate. I swear it by all three faces.']],
-    gate: ['Every road I see ends with you dead at my feet.', 'Three faces, and not one of them sees you winning.'],
-    final: ['Every road... ends with you a god. I did not see it.', 'My key passes to you, new god. Lock the pit, if you can.'],
+    champ: [['You killed {kid}. Every road ahead is cursed for you.', 'And if you reach the gate anyway, I will end you myself.'], ['You cut the thread of {kid}.', 'I will cut yours at the gate. I swear it by all three faces.']],
+    gate: ['I told you, {name}. I will kill you myself.', 'Every road I see ends with you dead at my feet.', 'Three faces, and not one of them sees you winning.'],
+    final: ['I watched every road. I never watched this one.', 'My key is yours, new god. Lock the pit, if you can.'],
     back: ['The crossroads again. Choose well.', 'Magic has a long memory.'],
   },
   athena: {
-    champ: [['{kid} was mine. I have already planned your death.', 'Climb, if you like. Every step brings you closer to it.'], ['You killed {kid}, so you will be my champion in their place.', 'Serve me well, all the way to the gate. Then I end you myself.']],
-    gate: ['I planned this fight before you were born. You lose.', 'Wisdom says run. You never listen. So you lose.'],
-    final: ['I planned for everything except this. You are a god now.', 'Wise or not, you are one of us. The council must hear you.'],
+    champ: [['You killed {kid}. I have planned your death on the road.', 'If the plan fails, I will kill you myself at the gate.'], ['You killed {kid}, so you will be my champion in their place.', 'Serve me well, all the way to the gate. Then I end you myself.']],
+    gate: ['I told you, {name}. I will kill you myself.', 'I planned this fight before you were born. You lose.', 'Wisdom says run. You never listen. So you lose.'],
+    final: ['I planned for everything except this. Except you.', 'Wise or not, you are one of us now. I wish you were not.'],
     back: ['A rematch. I have notes.', 'The test is never quite over.'],
   },
   thanatos: {
-    champ: [['You took {kid} before their time. I will take you before yours.', 'Death keeps a list, {name}. You are at the top of it now.'], ['{kid} was mine. Now you are too.', 'Climb, if you want. I will be at the gate. I always am.']],
-    gate: ['Nobody beats death. Not heroes, not kings, not you.', 'This is the day I wrote down for you. It is today.'],
-    final: ['Death... dies? Then you are more than mortal now.', 'I take everyone. You took me. That makes you a god.'],
+    champ: [['You took {kid}. You will die on the road, as all mortals do.', 'If you cheat that, I will meet you at the gate myself.'], ['{kid} was mine. Now you are too.', 'Climb, if you want. I will be at the gate. I always am.']],
+    gate: ['I told you, {name}. I will kill you myself.', 'Nobody beats death. Not heroes, not kings, not you.', 'This is the day I wrote down for you. It is today.'],
+    final: ['Death... dies? Then nobody is safe. Not even you.', 'I take everyone. You took me. Remember that when your turn comes.'],
     back: ['I said I would wait.', 'Later has arrived.'],
   },
   hera: {
-    champ: [['You killed {kid}. A queen never forgives.', 'I swear you will die at my gate, and nobody will sing of you.'], ['Insolent child. {kid} was mine.', 'Climb. Every step up is a step closer to my vengeance.']],
-    gate: ['I am the queen of the gods. You are a mortal with blood on your hands.', 'Bow and die, or stand and die. Your choice.'],
+    champ: [['You killed {kid}. The road will be your grave.', 'And if it is not, I will dig it myself at my gate.'], ['Insolent child. {kid} was mine.', 'Climb. Every step up is a step closer to my vengeance.']],
+    gate: ['I told you, {name}. I will kill you myself.', 'I am the queen of the gods. You are a mortal with blood on your hands.', 'Bow and die, or stand and die. Your choice.'],
     final: ['A mortal, crowned in my blood. You are a god now. I hate it.', 'The council will bow to you. I never will. I cannot.'],
     back: ['I hold grudges beautifully.', 'The queen returns. Curtsy.'],
   },
   ares: {
-    champ: [['You killed {kid}. My blood. You will die for this.', 'Climb, little killer. I will tear you apart at the gate.'], ['{kid} fell to you. Now you fall to me.', 'Not here. At the gate, where everyone can watch.']],
-    gate: ['I am war itself. You cannot beat war. Nobody ever has.', 'This is for {kid}. You have no chance.'],
-    final: ['Ha. You beat war itself. That makes you a god, killer.', 'Good fight. The best. You are one of us now.'],
+    champ: [['You killed {kid}, my blood. You will die on the road.', 'And if you make it here, I will kill you myself.'], ['{kid} fell to you. Now you fall to me.', 'Not here. At the gate, where everyone can watch.']],
+    gate: ['I told you, {name}. I will kill you myself.', 'I am war itself. You cannot beat war. Nobody ever has.', 'This is for {kid}. You have no chance.'],
+    final: ['Hnh. You beat war itself. Fine. That makes you a god, killer. Enjoy it while it lasts.', 'A good blow. I hate that it was good. You are one of us now.'],
     back: ['Round two. I have been looking forward to this.', 'War always comes back.'],
   },
   hades: {
-    champ: [['{kid} walks among my dead now. Soon you will join them.', 'I swear it on the river Styx. Even gods fear that oath.'], ['You killed {kid}, so guard the pit in their place.', 'When you reach my gate, I will drag you under myself.']],
-    gate: ['Every mortal ends in my house. You arrive today.', 'I have counted every soul that ever lived. Not one beat me.'],
-    final: ['My own house will not have me. You are a god now. Close the pit.', 'The dead are cheering. For a new god.'],
+    champ: [['{kid} walks with my dead now. The road will send you to join them.', 'If it fails, I will drag you under myself at the gate.'], ['You killed {kid}, so guard the pit in their place.', 'When you reach my gate, I will drag you under myself.']],
+    gate: ['I told you, {name}. I will kill you myself.', 'Every mortal ends in my house. You arrive today.', 'I have counted every soul that ever lived. Not one beat me.'],
+    final: ['My own house will not have me. Close the pit, god. I cannot.', 'The dead whisper your name now. Mine they have already forgotten.'],
     back: ['Everyone comes back to me.', 'Did you miss the dark?'],
   },
   hephaestus: {
-    champ: [['I made {kid} to last. You broke them. I will break you.', 'Come up to the gate. My hammer is waiting.'], ['You broke {kid}, so you take their place. My champion.', 'Then I test you on my anvil until you crack.']],
-    gate: ['I forged the thunderbolts. You think your sword will do?', 'Everything breaks under my hammer. Everything.'],
-    final: ['You did not break. You are not mortal metal any more.', 'Godhood, hammered out of you. Use it well.'],
+    champ: [['You broke {kid}. The road will break you.', 'And if it does not, my hammer will. At the gate.'], ['You broke {kid}, so you take their place. My champion.', 'Then I test you on my anvil until you crack.']],
+    gate: ['I told you, {name}. I will kill you myself.', 'I forged the thunderbolts. You think your sword will do?', 'Everything breaks under my hammer. Everything.'],
+    final: ['You did not break. I did. Remember who made your sword.', 'Godhood, hammered out of me and into you. Use it well.'],
     back: ['Back on the anvil.', 'Let us test the joins again.'],
   },
   dionysus: {
-    champ: [['You killed {kid}. The party is over. For you, for good.', 'Climb to the gate. I will be sober. You will not like it.'], ['{kid} was my child. No more jokes.', 'I swear by every vine, the gate will be your grave.']],
-    gate: ['I have driven kings mad and armies wild. You are nothing.', 'Last round, {name}. You lose this one.'],
-    final: ['The party ends... and you are a god. Drink to that.', 'Ha... a god. Of what, I wonder.'],
+    champ: [['You killed {kid}. No more parties. You will die on the road.', 'And if you reach my gate, I will kill you myself. Sober.'], ['{kid} was my child. No more jokes.', 'I swear by every vine, the gate will be your grave.']],
+    gate: ['I told you, {name}. I will kill you myself.', 'I have driven kings mad and armies wild. You are nothing.', 'Last round, {name}. You lose this one.'],
+    final: ['The party ends... and I am not invited to the next one.', 'A god... of what, I wonder. Not of mercy.'],
     back: ['The party never ends.', 'Another round, champion?'],
   },
   hermes: {
-    champ: [['{kid} was my child. I will run your death up to the gate myself.', 'Every god will know by nightfall. None will help you now.'], ['You killed {kid}.', 'Run, {name}. However fast you are, I will be waiting at the gate.']],
-    gate: ['I am faster than thought. You will never land a blow.', 'I have carried a thousand souls to Hades. Yours is next.'],
-    final: ['Caught. Nobody catches me. Only a god could.', 'Message for the council: there is a new god.'],
+    champ: [['You killed {kid}. Every road ahead now leads to your death.', 'And if you outrun it, I will be at the gate.'], ['You killed {kid}.', 'Run, {name}. However fast you are, I will be waiting at the gate.']],
+    gate: ['I told you, {name}. I will kill you myself.', 'I am faster than thought. You will never land a blow.', 'I have carried a thousand souls to Hades. Yours is next.'],
+    final: ['Caught. Nobody catches me. Nobody ever did.', 'One last message for the council... I lost.'],
     back: ['Did you miss me? Everyone does.', 'Quick rematch?'],
   },
 };
@@ -13220,44 +13452,45 @@ const STORY_GOD = {
 // The Titan at 20. offer: the deal. fall: after you refused. heard: after you heard him out.
 const STORY_TITAN = {
   atlas: { offer: ['Free me, and I will hold the pit shut instead of the sky.', 'I have held the sky for ages. Let me hold your crack shut. Just unchain me.'], fall: ['Fine. Back to the sky. Someone has to.', 'Heavier, every time I lose.'], heard: ['You listened. That is more than the gods ever did.', 'Remember my offer, up there.'] },
-  cronus: { offer: ['Free me, and I close the pit with one swing. Your town lives. The gods, less so.', 'The gods are my children. I swallowed them once. Help me finish the meal.'], fall: ['Time is patient, child. It will wait for you too.', 'You beat me. Time beats everyone.'], heard: ['You listened. Remember that, up there.', 'My offer stands. Forever is a long time.'] },
+  cronus: { offer: ['Free me, and I close your pit with one swing. Your town lives. Everything else, less so.', 'The gods are my children. I swallowed them once. Help me finish the meal.'], fall: ['Time is patient, child. It will wait for you too.', 'You beat me. Time beats everyone.'], heard: ['You listened. Remember that, up there.', 'My offer stands. Forever is a long time.'] },
   prometheus: { offer: ['I helped mortals once and paid with my liver. Free me, and I help yours.', 'I can see what is coming. Free me, and I will tell you.'], fall: ['I am still on your side, you know. I always was.', 'The eagle will be pleased.'], heard: ['You listened. Mortals always did. That is why I liked you.', 'Go on. Save them. I would have.'] },
   hyperion: { offer: ['Free us, and the light comes back to your town. Our light, not theirs.', 'The sun was mine before it was Apollo\'s. Help me take it back.'], fall: ['Even the sun sets.', 'Dimmer. But not out.'], heard: ['You heard me. The light remembers.', 'Dawn will come for you, child.'] },
   oceanus: { offer: ['Free me, and I wash every monster back into the pit. And a few gods.', 'Every river runs to me. I could drown the crack. Just say yes.'], fall: ['The river goes round. Back to the edge.', 'Water always finds a way back.'], heard: ['You listened. The rivers will remember.', 'My offer flows on.'] },
   iapetus: { offer: ['My sons hold up the sky and steal fire. Free me. We do better work.', 'Unchain me, and my spear closes the pit. The gods never could.'], fall: ['My sons will hear of this.', 'A good thrust, child. Mine was better.'], heard: ['You listened. My sons never do.', 'Ask yourself who really helps mortals.'] },
+  astraeus: { offer: ['Free me, and my stars lead every monster home to the pit. Your town lives.', 'I fathered the winds. Unchain me, and they will blow your crack shut.'], fall: ['The stars go out, one by one.', 'Dusk comes for everyone. Even you.'], heard: ['You listened. The stars will remember.', 'My winds will carry your name.'] },
 };
 
 // Bosses. meet: on the getting-ready screen (at 10: why the friend on the road turns on you). fall: on the spoils.
 const STORY_BOSS = {
   minotaur: { meet: ['The maze has a crack in it now. I have been out walking.', 'Your first monster? Lucky you. You have to get out of my house first.', 'Hungry. Always hungry. You look like a meal with legs.'], fall: ['~The children sent into the maze walk home.', '~The farms below the maze will sleep tonight.', 'The walls... all the same...'] },
   procrustes: { meet: ['Travellers welcome. Lie down. Let us see if you fit.', 'The monsters from the pit stopped by. They did not fit either.', 'One size fits all. I make sure of it.'], fall: ['~The travellers on his road walk on, the right size.', '~Nobody will be stretched on this road again.', 'Too short... too long... gone.'] },
-  asclepius: { meet: ['I would heal your town if I could. The council forbids it. Draw.', 'We walked well together. Then the council ordered me to stop you.'], fall: ['I could have healed them all. The council said no.', 'Even I cannot mend this.'] },
-  perseus: { meet: ['Two heroes, one road, one glory. I will not share it. Draw.', 'You walked with me. You also outshone me. That ends now.'], fall: ['I should have looked.', 'My shield... I polished it for nothing.'] },
-  orion: { meet: ['I hunt monsters. The council says you are one now. Sorry, friend.', 'Good road, good company. Bad orders. Draw your blade.'], fall: ['Lost count...', 'Put me among the stars, then.'] },
-  twins: { meet: ['You walked with us both. Now you fight us both. Orders.', 'One of us liked you. The other one won the argument.'], fall: ['Brother... hold on...', 'We guessed wrong.'] },
-  callisto: { meet: ['You came too near my cubs. Friend or not, I bite.', 'We shared a fire. Then you stepped near my den.'], fall: ['Back to the stars...', 'My cubs... tell them...'] },
-  circe: { meet: ['You were good company. Pigs are better company. Hold still.', 'I asked you to stay on my island. You said no. Nobody says no.'], fall: ['Not a pig... how rude...', 'My island will be so quiet now.'] },
-  erichthonius: { meet: ['My chariot has one seat. I thought you knew that.', 'We rode together. Now I am riding over you.'], fall: ['My chariot... the wheels came off...', 'Athena will be so cross.'] },
-  sisyphus: { meet: ['The council promised me no more boulder if I stop you. Sorry, friend.', 'I liked the walk. I like freedom more.'], fall: ['Back to the boulder, then.', 'This time... I stay down.'] },
-  argusB: { meet: ['I watched you for the gods all along. Now they say stop you.', 'A hundred eyes, and every one saw you would beat them. I cannot allow it.'], fall: ['All my eyes... closing...', 'I never saw it coming. Any of it.'] },
-  phobos: { meet: ['Father is war. War does not walk with friends. Fear us.', 'You were brave beside us. We hate brave. Fight.'], fall: ['We... are afraid...', 'Father will not like this.'] },
-  melinoe: { meet: ['I dreamed you would kill me. Better to strike first.', 'We walked together by night. By day, I see what you are.'], fall: ['Just a dream... just...', 'Sleep well, child. You earned it.'] },
-  periphetes: { meet: ['You walked my road. Now you pay my toll. Everybody pays.', 'A friend? I have a club. That is my only friend.'], fall: ['Somebody... take my club...', 'Bronze bends. Who knew.'] },
-  agave: { meet: ['The music changed. I do not know you any more. Dance.', 'Friend, foe, the wine cannot tell. Neither can I.'], fall: ['The music stopped...', 'Who... was I dancing with?'] },
-  autolycus: { meet: ['I walked with you to steal your purse. You noticed. Awkward.', 'Nothing personal, friend. The council pays better than you.'], fall: ['Fine. Keep your purse.', 'Stolen... my last breath.'] },
-  aristaeus: { meet: ['You trod on the hive. My bees will not forgive it. Neither can I.', 'The council says you bring the monsters. My bees believe them.'], fall: ['Look after... the bees...', 'The hive goes quiet...'] },
-  minos: { meet: ['I judged you on the road. Guilty. Of being better than me.', 'Friendship is not a law I keep. Stand for judgement.'], fall: ['Judgement... overturned.', 'Even judges fall.'] },
-  amycus: { meet: ['Walk with me, you said. Box me first, I said. Gloves up.', 'I never travel with anyone I have not beaten.'], fall: ['Lost on points.', 'Knocked... out...'] },
-  actaeon: { meet: ['A goddess cursed me. The antlers want a fight. I am sorry.', 'I called you friend. Then the hounds smelled you.'], fall: ['Free... at last...', 'Tell Artemis I am sorry.'] },
-  arachne: { meet: ['We walked together. You have been in my web the whole time.', 'I wove our road together. Now I cut the thread.'], fall: ['The web... unravels...', 'A loose thread. How embarrassing.'] },
-  iris: { meet: ['The council sent a message. It says: stop you. Sorry, friend.', 'I carried your plea up. The answer came back as an order.'], fall: ['Message... undelivered...', 'The rainbow fades.'] },
-  cycnus: { meet: ['My father wants your bones for his temple. Nothing personal.', 'You walked with me. Now you can stand in my wall.'], fall: ['It... cut...', 'Father... I was not ready...'] },
-  macaria: { meet: ['I came to bring you a gentle end. I am sorry I liked you.', 'Death walks with everyone for a while. My while is over.'], fall: ['A gentle end... for me...', 'So that is what it feels like.'] },
-  cabeiri: { meet: ['We forged you a blade on the road. Now we test it.', 'Two smiths, one order from the council. Hold still.'], fall: ['The forge... cools...', 'Brother, the fire is out.'] },
-  silenus: { meet: ['I said I would walk with you. I said a lot of things. Hic.', 'Too much wine, too many words. Now we fight, I think.'], fall: ['I will... just lie here...', 'Wise of you. Very wise. Hic.'] },
-  pan: { meet: ['You laughed at my pipes. Nobody laughs at my pipes.', 'Good friend. Bad company. Panic time.'], fall: ['Ah. Quiet, at last.', 'Play something nice at my... ah.'] },
-  hypnos: { meet: ['I walked with you half asleep. Now I am awake, and on orders.', 'Shh. The council says you sleep here. For good.'], fall: ['Finally... some rest...', 'Tell my brother... I am late...'] },
-  pasiphae: { meet: ['My curse needs a hero. Friend or not, you will do.', 'I was kind on the road. Queens are allowed to change their minds.'], fall: ['My curses... come home...', 'Crete will hear of this.'] },
+  asclepius: { meet: ['I could heal your town. But a farm child at the gate makes me useless. Draw.', 'You came all this way to ask me? Then you came too far.'], fall: ['I could have healed them all. I chose the gate instead.', 'Even I cannot mend this.'] },
+  perseus: { meet: ['Help you? And let you take the glory at the gate? Never.', 'Nobody reaches Olympus before me. Not even a hero who asks nicely.'], fall: ['I should have looked.', 'My shield... I polished it for nothing.'] },
+  orion: { meet: ['You ask a hunter for help? I only help myself to trophies.', 'Your town is not my hunt. You are.'], fall: ['Lost count...', 'Put me among the stars, then.'] },
+  twins: { meet: ['One of us wanted to help you. The other one won.', 'Two sons of Zeus, one answer: no. And you came too far to let go.'], fall: ['Brother... hold on...', 'We guessed wrong.'] },
+  callisto: { meet: ['Help you? You walked right past my cubs to ask. Wrong road.', 'I cannot leave my cubs for your town. And you cannot pass.'], fall: ['Back to the stars...', 'My cubs... tell them...'] },
+  circe: { meet: ['I will help. Stay on my island forever. No? Then pigs.', 'Help your town? I have a better idea. Stay. Or squeal.'], fall: ['Not a pig... how rude...', 'My island will be so quiet now.'] },
+  erichthonius: { meet: ['Help a stranger reach the gate before me? Not in my chariot.', 'Athena raised me for glory. Your plea is in my way.'], fall: ['My chariot... the wheels came off...', 'Athena will be so cross.'] },
+  sisyphus: { meet: ['I would help, but the gods promised me freedom if I stop you.', 'Help you climb? I know all about climbing. It never ends well.'], fall: ['Back to the boulder, then.', 'This time... I stay down.'] },
+  argusB: { meet: ['I am the gods\' watchman. A mortal asking for help is a threat.', 'A hundred eyes, and all of them saw how far you came. Too far.'], fall: ['All my eyes... closing...', 'I never saw it coming. Any of it.'] },
+  phobos: { meet: ['Help? We are Fear and Terror. We feed on towns like yours.', 'You came this far without fear. We cannot allow that.'], fall: ['We... are afraid...', 'Father will not like this.'] },
+  melinoe: { meet: ['I dreamed of you reaching the gate. It was a nightmare. For me.', 'Help you? I bring bad dreams, child. Here is yours.'], fall: ['Just a dream... just...', 'Sleep well, child. You earned it.'] },
+  periphetes: { meet: ['Help is a toll road. You cannot pay it.', 'You want my club for your town? Take it. From me.'], fall: ['Somebody... take my club...', 'Bronze bends. Who knew.'] },
+  agave: { meet: ['Help? The wine says no. The dance says fight.', 'You came all this way sober. How rude. Dance with me.'], fall: ['The music stopped...', 'Who... was I dancing with?'] },
+  autolycus: { meet: ['Help you? Sure. Hand me your purse first. Ah, you noticed.', 'I help myself, friend. Your gear will do nicely.'], fall: ['Fine. Keep your purse.', 'Stolen... my last breath.'] },
+  aristaeus: { meet: ['My bees heard you came from the crack. They think you brought it.', 'Help your town? My hives come first. Buzz off, or be stung.'], fall: ['Look after... the bees...', 'The hive goes quiet...'] },
+  minos: { meet: ['You ask a judge for help? I find you guilty of ambition.', 'A mortal at the gods\' gate would shame us all. Judgement: no.'], fall: ['Judgement... overturned.', 'Even judges fall.'] },
+  amycus: { meet: ['Nobody passes my ring without a fight. Help comes after. Maybe.', 'Want my help? Beat me first. Nobody ever has.'], fall: ['Lost on points.', 'Knocked... out...'] },
+  actaeon: { meet: ['Help? I can barely help myself. The antlers want your blood.', 'The goddess cursed me for looking. You came too close. Run.'], fall: ['Free... at last...', 'Tell Artemis I am sorry.'] },
+  arachne: { meet: ['I will help. Step into my web and tell me all about it.', 'You came far. Every step was on my thread.'], fall: ['The web... unravels...', 'A loose thread. How embarrassing.'] },
+  iris: { meet: ['I carried your plea to the gods. Their answer: stop you.', 'Help? I bring messages. This one says you go no further.'], fall: ['Message... undelivered...', 'The rainbow fades.'] },
+  cycnus: { meet: ['My father wants a temple of skulls. You came just in time.', 'Help you? I am building something. You will be a fine brick.'], fall: ['It... cut...', 'Father... I was not ready...'] },
+  macaria: { meet: ['I bring good deaths. Asking for help was a brave one.', 'You came so far. Let me give you a gentle end instead.'], fall: ['A gentle end... for me...', 'So that is what it feels like.'] },
+  cabeiri: { meet: ['We forge chains for the gods. You look like a job for us.', 'Help? We hammer. You are the next thing on the anvil.'], fall: ['The forge... cools...', 'Brother, the fire is out.'] },
+  silenus: { meet: ['Help? Hic. Wisdom says never help a hero. They win. Then what?', 'You came all this way to ask a drunk? Brave. Foolish. Fight.'], fall: ['I will... just lie here...', 'Wise of you. Very wise. Hic.'] },
+  pan: { meet: ['Help your town? Panic is the only help I give.', 'You walked into my wild to ask for help. Wrong wild.'], fall: ['Ah. Quiet, at last.', 'Play something nice at my... ah.'] },
+  hypnos: { meet: ['Shh. You have come so far. Sleep, and the gods will never know.', 'Help? I can help you rest. For good.'], fall: ['Finally... some rest...', 'Tell my brother... I am late...'] },
+  pasiphae: { meet: ['Help? I am a queen with a curse. You can carry it.', 'You came far to ask a witch for help. Witches charge.'], fall: ['My curses... come home...', 'Crete will hear of this.'] },
   medusa: { meet: ['Statues line this road. Every one of them asked for help.', 'Look at me, hero. Just once.'], fall: ['~The statues on her road start to crack, and breathe.', 'Do not... look... at me...'] },
   cerberus: { meet: ['Three heads, one job. Nothing gets out. Something got out. We are cross.', 'Woof. Woof. Woof. That is three noes.'], fall: ['Good boy. Sleepy boy.', '~The great dog rolls over. The gate of the dead holds.'] },
   sphinx: { meet: ['A riddle for your plea. What climbs all day and never reaches the top?', 'Answer me, or join the bones.'], fall: ['That... was the answer.', '~Thebes can walk its roads again.'] },
@@ -13282,6 +13515,13 @@ const STORY_BOSS = {
   damasen: { meet: ['Raised by Strife. Raised for this.', 'Trees make good clubs. You make a good target.'], fall: ['Strife... wins nothing...'] },
   typhon: { meet: ['A god died, and the world split open. Thank you, little god.', 'Father of monsters. You have met the family.'], fall: ['~The father of monsters falls. Somewhere, a town sleeps.'] },
   echidna: { meet: ['My children only wanted out. Was that so wrong?', 'Mother of monsters. You killed so many of mine.'], fall: ['~The mother of monsters is still. Her children stop running.'] },
+  shade15: { meet: ['I died on this road too. My curse is that I cannot let you pass.', 'I tried the same thing. I cannot let you pass.', 'We walked this road before. It ended here. Turn back.'], fall: ['~The shade thins out like breath on a cold morning.', 'Go on, then. Do better than I did.'] },
+  shade15kid: { meet: ['You killed me on this road. Now I cannot let you pass.', 'My curse is to guard this road. You of all people cannot pass.'], fall: ['~The shade of {kid} fades. The road is open.', 'Go on, then. Finish what neither of us could.'] },
+  phlegethon: { meet: ['The new crack let my river loose. Swim, little god.', 'Fire flows down here now. You opened the way.'], fall: ['~The river of fire sinks back below the rock.'] },
+};
+// The hero's own words (the Titan's deal at 20: the only answer is no)
+const STORY_HERO = {
+  refuse: ['No deals. Not with you.', 'My town lives because I climb, not because you walk free.', 'I came to ask the gods, not to free their prisoners.'],
 };
 // Buttons and names the story uses on screens
 const STORY_UI = {
@@ -13359,7 +13599,8 @@ function storyMoments(run) {
   }
   if (st === 'win' && !run.endless) {
     const g = bossAt(run, 25); const G = STORY_GOD[g];
-    add('final', [{ lines: [G ? L(storyName(g), G.final, 'final') : null, L(pn, P.end, 'pend'), L(fates, F.godfall, 'godfall')] }]);
+    // the god is dead, so the god says nothing (Toby 17 Dec: "if he's dead he's dead"); STORY_GOD[g].final is kept as unused data
+    add('final', [{ lines: [L(pn, P.end, 'pend'), L(fates, F.godfall, 'godfall')] }]);
   }
   if (run.endless && lv === A.LAST_LEVEL) add('walk', [{ lines: [L(pn, P.walk, 'pwalk'), L(fates, F.walk, 'walk')] }]);
   if (lv > A.LAST_LEVEL && lv <= 50) { const c = Math.ceil(lv / 5); if (F.deep[c] && lv >= c * 5 - 4) add('d' + c, [{ lines: [L(fates, F.deep[c], 'deep' + c)] }]); }
@@ -13368,6 +13609,9 @@ function storyMoments(run) {
   return out.filter(m => m.pages.some(p => p.lines.length));
 }
 // The no-tap line on a boss screen: the boss as you get ready, and as it falls on the spoils
+// the shade at 15 (game/shade15.js): a past hero's lines, or the killed demigod's
+function shadeLines(run, lv, k) { if (k !== 'shade15') return null; let e = null; try { e = A.makeEnemy(run, lv); } catch (err) { return STORY_BOSS.shade15; } return e && e.shadeKid ? STORY_BOSS.shade15kid : STORY_BOSS.shade15; }
+function shadeName(run, lv, nm) { if (nm !== 'Shade') return nm; try { return A.makeEnemy(run, lv).name; } catch (err) { return nm; } }
 function storyQuote(run) {
   if (!run || run.dead || S.battle) return null;
   const st = A.step(run); const lv = run.level; if (lv % 5) return null;
@@ -13377,13 +13621,15 @@ function storyQuote(run) {
     if (!endless && (lv === 20 || lv === A.LAST_LEVEL)) return null; // the Titan and the gate have their own cards
     if (endless && god) return storyLine(run, nm, storyPick(run, god.back, 'back' + lv));
     if (endless && lv > 50) return null;
-    const B = STORY_BOSS[k]; return B ? storyLine(run, nm, storyPick(run, B.meet, 'meet' + lv)) : null;
+    const B = shadeLines(run, lv, k) || STORY_BOSS[k]; return B ? storyLine(run, shadeName(run, lv, nm), storyPick(run, B.meet, 'meet' + lv)) : null;
   }
   if (st === 'reward' || st === 'chest' || st === 'omenMajor' || st === 'road') {
     if (st !== 'reward') return null;
-    if (!endless && lv === 20) { const T = STORY_TITAN[k]; if (!T) return null; return storyLine(run, nm, storyPick(run, storyRun(run).titan === 'hear' ? T.heard : T.fall, 'tfall')); }
+    if (!endless && lv === 20) { const T = STORY_TITAN[k]; if (!T) return null; return storyLine(run, nm, storyPick(run, T.fall, 'tfall')); }
     if (endless && (god || lv > 50)) return null;
-    const B = STORY_BOSS[k]; return B ? storyLine(run, nm, storyPick(run, B.fall, 'fall' + lv)) : null;
+    // a dead boss does not talk: only the Fates' narration (lines starting with ~) shows after the kill. Titans are only beaten, so they keep theirs.
+    const B = shadeLines(run, lv, k) || STORY_BOSS[k]; const told = B ? (B.fall || []).filter(x => x[0] === '~') : [];
+    return told.length ? storyLine(run, shadeName(run, lv, nm), storyPick(run, told, 'fall' + lv)) : null;
   }
   return null;
 }
@@ -13422,7 +13668,7 @@ function sheetStory() {
   const t = S.sheet; const pg = t.story[t.i]; const more = t.i < t.story.length - 1;
   const lines = pg.lines.map(([who, s]) => `<div class="sline"><b>${esc(who)}</b><p>${esc(s)}</p></div>`).join('');
   const choice = pg.choice === 'titan'
-    ? `<button class="btn primary" data-act="storyTitan" data-arg="refuse">${STORY_UI.refuse}</button><button class="btn" data-act="storyTitan" data-arg="hear">${STORY_UI.hear}</button>`
+    ? `<button class="btn primary" data-act="storyTitan" data-arg="refuse">${STORY_UI.refuse}</button>`
     : `<button class="btn primary" data-act="storyNext">${STORY_UI.go}</button>`;
   return `<div class="storycard"><i class="skey" aria-hidden="true"></i>${lines}<i class="skey" aria-hidden="true"></i></div>
 <div class="stack">${choice}${pg.choice ? '' : `<button class="btn small storyskip" data-act="storySkip">${STORY_UI.skip}</button>`}</div>`;
@@ -13482,7 +13728,7 @@ function storyRows() {
     const pick = storyPick(run, STORY_FATES.home, 'home'); const f = STORY_UI.fates;
     const lines = [storyLine(run, f, pick[0]), storyLine(run, f, pick[1])];
     if (storyRun(run).titan === 'hear') lines.push(storyLine(run, f, storyPick(run, STORY_FATES.heard, 'heard')));
-    storyOpen([{ id: 'home', pages: [{ lines }] }]); STORY.done = () => crown0(); renderSheet();
+    storyOpen([{ id: 'home', pages: [{ lines }] }]); STORY.done = () => (typeof playEndScene === 'function' ? playEndScene('home', crown0) : crown0()); renderSheet(); // screens/end-scenes.js
   };
   const close0 = ACT.closeSheet;
   ACT.closeSheet = function () {
@@ -13530,10 +13776,8 @@ Object.assign(ACT, {
   storySkip() { storyClose(true); },
   storyTitan(v) {
     if (!isStorySheet() || !S.run) return; const run = S.run; const R = storyRun(run);
-    R.titan = v === 'hear' ? 'hear' : 'refuse';
-    const P = parentOf(run); const pn = parentName(run); const t = bossAt(run, 20);
-    const lines = [storyLine(run, pn, storyPick(run, R.titan === 'hear' ? P.hear : P.refuse, 'ptitan'))];
-    const sp = STORY_SPECIAL[run.god + '|' + t]; if (sp) lines.push(storyLine(run, pn, sp));
+    R.titan = 'refuse'; // Toby 17 Dec: the hero can only refuse, and says so himself (no parent telling him)
+    const lines = [storyLine(run, run.name || 'You', storyPick(run, STORY_HERO.refuse, 'hrefuse'))];
     const t0 = S.sheet; const pages = t0.story.slice(0, t0.i + 1).concat([{ id: 'titan', lines: lines.filter(Boolean) }]).concat(t0.story.slice(t0.i + 1).filter(p => !p.choice));
     S.sheet = Object.assign({}, t0, { story: pages, i: t0.i + 1 }); storyLog(run, lines);
     try { saveRun(); } catch (e) { /* ignore */ }
@@ -13544,6 +13788,278 @@ Object.assign(ACT, {
 // for tests: every moment due now, the quote on this screen, and a way to open any moment
 window.ARES_STORY = { text: { STORY_FATES, STORY_PARENT, STORY_GOD, STORY_TITAN, STORY_BOSS }, on: storyOn, moments: () => (S.run ? storyMoments(S.run) : []), quote: () => (S.run ? storyQuote(S.run) : null), pending: storyPending,
   show(lines, choice) { S.sheet = { story: [{ id: 'test', lines, choice }], i: 0, key: S.key }; renderSheet(); } };
+
+/* ---------- closing scenes (Toby, 17 Dec): a short animated scene in the game's pixel style when a won run ends ----------
+   "home": after the Go home card, before the run ends (the god's power closes the crack, the temple doors open).
+   "on": when you go on into Endless (the world splits wider, the deep wakes). Words only, no voice. Tap to skip.
+   Only while the story is on (screens/story.js storyOn). Test robots skip it unless window.ARES_SCENE_TEST is set.
+   Drawn on a 128 x 72 canvas, the size of a battle backdrop, scaled up with hard pixels. Looks only. */
+const END_SCENES = {
+  home: [
+    { s: 3.6, draw: 'summit', text: 'A new god stands at the gate of Olympus.' },
+    { s: 3.6, draw: 'valley', text: 'Far below, the crack under your valley closes.' },
+    { s: 4, draw: 'temple', text: 'Your town walks out into the sun.' },
+  ],
+  on: [
+    { s: 4, draw: 'split', text: 'A god has fallen, and the world splits wider.' },
+    { s: 4.4, draw: 'deep', text: 'Everything below is waking. Go on, and save everything.' },
+  ],
+};
+const ES_W = 128, ES_H = 72;
+function esRng(s) { s = (s * 9973 + 17) >>> 0; return () => { s = (s * 1103515245 + 12345) & 0x7fffffff; return s / 0x7fffffff; }; }
+function esMix(a, b, t) { const p = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)); const x = p(a), y = p(b); return '#' + x.map((v, i) => Math.round(v + (y[i] - v) * Math.max(0, Math.min(1, t))).toString(16).padStart(2, '0')).join(''); }
+function esKit(c) {
+  const R = (x, y, w, h, col) => { c.fillStyle = col; c.fillRect(Math.round(x), Math.round(y), Math.max(1, Math.round(w)), Math.max(1, Math.round(h))); };
+  const P = (x, y, col) => R(x, y, 1, 1, col);
+  const sky = (top, bot, h) => { for (let y = 0; y < h; y++) { const t = y / h; R(0, y, ES_W, 1, esMix(top, bot, t)); if (y % 2 === 0 && y > 2) for (let x = (y / 2) % 2; x < ES_W; x += 4) P(x, y, esMix(top, bot, t + 0.06)); } };
+  const stars = (n, seed, maxY, a) => { const r = esRng(seed); for (let i = 0; i < n; i++) { const x = r() * ES_W, y = r() * maxY; if (r() < a) P(x, y, r() < 0.3 ? '#fff6d8' : '#a89cc8'); } };
+  const ridge = (base, amp, col, seed) => { const r = esRng(seed); let h = base; for (let x = 0; x < ES_W; x++) { h += (r() - 0.5) * amp; h = Math.max(base - amp * 2, Math.min(base + amp, h)); R(x, h, 1, ES_H - h, col); } };
+  const circ = (cx, cy, rd, col) => { for (let y = -rd; y <= rd; y++) { const w = Math.round(Math.sqrt(rd * rd - y * y)); R(cx - w, cy + y, w * 2 + 1, 1, col); } };
+  const person = (x, y, col) => { R(x + 1, y - 7, 2, 2, col); R(x, y - 5, 4, 3, col); R(x, y - 2, 1, 2, col); R(x + 3, y - 2, 1, 2, col); };
+  const column = (x, top, bot, m, s) => { R(x - 1, top, 6, 2, m); R(x, top + 2, 4, bot - top - 4, m); R(x + 3, top + 2, 1, bot - top - 4, s); R(x - 1, bot - 2, 6, 2, m); };
+  return { R, P, sky, stars, ridge, circ, person, column };
+}
+// the hero, in the gear they finished in, standing with feet at (x, y)
+function esHero(c, run, x, y, flip, maxH) {
+  let s = null; try { const gear = {}; A.SLOTS.forEach(sl => { const g = run.gear[sl.id]; const it = g && A.ITEMS[g.id]; if (it) gear[sl.id] = { id: it.id, art: it.art, rar: gRar(g) }; }); s = G.hero8(run.look || 'crest', gear); } catch (e) { s = null; }
+  if (!s || !s.img) return;
+  const k = Math.min(1, (maxH || 34) / s.img.height); const w = s.img.width * k, h = s.img.height * k;
+  c.save(); c.imageSmoothingEnabled = false;
+  if (flip) { c.translate(Math.round(x + w / 2), 0); c.scale(-1, 1); c.drawImage(s.img, 0, Math.round(y - (s.foot || s.img.height) * k), w, h); }
+  else c.drawImage(s.img, Math.round(x - w / 2), Math.round(y - (s.foot || s.img.height) * k), w, h);
+  c.restore();
+}
+const ES_DRAW = {
+  // a new god at the gate: dawn breaking, light rising off the hero
+  summit(c, t, run, calm) {
+    const K = esKit(c); K.sky(esMix('#120a24', '#3a1a3a', t), esMix('#3a1a3a', '#e8905a', t), 52); K.stars(40, 3, 30, 1 - t);
+    K.circ(98, 60 - t * 14, 9, esMix('#c8603a', '#ffd88a', t)); K.circ(98, 60 - t * 14, 6, esMix('#e8905a', '#fff2c8', t));
+    K.ridge(48, 2, '#2a1a32', 7); K.R(0, 52, ES_W, 20, '#d8d0c4'); for (let x = 0; x < ES_W; x += 8) K.R(x, 52, 1, 20, '#b8ae9e'); K.R(0, 52, ES_W, 1, '#f4ecdc');
+    K.column(10, 14, 52, '#e8e0d4', '#a89e90'); K.column(26, 14, 52, '#e8e0d4', '#a89e90'); K.R(6, 10, 30, 4, '#c8a04a'); K.R(8, 8, 26, 2, '#e8c86a');
+    esHero(c, run, 64, 56);
+    const r = esRng(11); for (let i = 0; i < 26; i++) { const ph = (r() + t * (calm ? 0.3 : 1.2)) % 1; K.P(56 + r() * 16, 54 - ph * 40, ph < 0.7 ? '#ffe08a' : '#fff6d8'); }
+  },
+  // the valley: the crack in the hills glows, then closes as the light comes down
+  valley(c, t, run) {
+    const K = esKit(c); K.sky(esMix('#1a1030', '#5a3a5a', t), esMix('#4a2a4a', '#f0b070', t), 40); K.stars(30, 5, 24, 1 - t);
+    K.ridge(30, 2, '#3a2a48', 21); K.ridge(38, 2.5, '#2a2a3a', 22); K.R(0, 44, ES_W, 28, esMix('#1e2a22', '#3a5a2a', t));
+    const r = esRng(31); for (let i = 0; i < 8; i++) { const x = 40 + i * 6, h = 4 + Math.floor(r() * 3); K.R(x, 42 - h, 5, h, '#c8b89a'); K.R(x, 41 - h, 5, 1, '#a04a3a'); }
+    K.R(62, 30, 6, 12, '#e8e0d4'); K.R(60, 28, 10, 2, '#c8b89a');
+    const open = Math.max(0, 1 - t * 1.25); const rc = esRng(41); let x = 0, y = 58;
+    while (x < ES_W) { const nx = x + 3 + rc() * 4, ny = 54 + rc() * 10; const w = Math.max(0, Math.round(3 * open)); if (w) { K.R(x, Math.min(y, ny) - w / 2, nx - x, w, '#0a0408'); K.R(x, Math.min(y, ny) - w / 2 - 1, nx - x, 1, esMix('#f0603a', '#ffd06a', 1 - open)); } x = nx; y = ny; }
+    if (t > 0.2) { const b = Math.min(1, (t - 0.2) * 2); for (let i = 0; i < 6; i++) K.R(52 + i * 4, 0, 2, 72 * b, 'rgba(255,230,170,0.18)'); }
+  },
+  // the temple: the doors swing open and the town walks out into the sun
+  temple(c, t, run) {
+    const K = esKit(c); K.sky('#f0a868', '#ffe6b0', 52); K.circ(108, 14, 7, '#fff2c8');
+    K.R(0, 52, ES_W, 20, '#4a6a2a'); K.R(0, 52, ES_W, 1, '#6a8a3a');
+    K.R(24, 20, 72, 32, '#d8d0c4'); for (let i = 0; i < 6; i++) K.column(26 + i * 13, 22, 50, '#e8e0d4', '#a89e90');
+    for (let i = 0; i < 18; i++) K.R(24 + i * 2, 20 - i, 72 - i * 4, 1, i % 2 ? '#c8b89a' : '#d8ccb4');
+    K.R(20, 50, 80, 2, '#b8ae9e'); K.R(16, 52, 88, 2, '#a89e8e');
+    const open = Math.min(1, t * 1.8); K.R(52, 30, 16, 20, '#ffd88a'); const dw = Math.round(8 * (1 - open)); K.R(52, 30, dw, 20, '#5a3a22'); K.R(68 - dw, 30, dw, 20, '#5a3a22');
+    if (t > 0.3) { const n = Math.floor((t - 0.3) * 14); const cols = ['#5a2a2a', '#2a3a5a', '#5a4a2a', '#3a2a4a']; for (let i = 0; i < n; i++) { const ph = (t - 0.3) * 1.4 - i * 0.08; if (ph <= 0) continue; const side = i % 2 ? 1 : -1; K.person(58 + side * ph * 50, 54 + (i % 3), cols[i % 4]); } }
+    esHero(c, run, 104, 56, true);
+  },
+  // going on: the land below splits along a new, wider crack
+  split(c, t, run, calm) {
+    const K = esKit(c); K.sky('#0a0614', '#3a1424', 40); K.stars(50, 7, 30, 1);
+    K.ridge(34, 2, '#24142a', 51); K.R(0, 40, ES_W, 32, '#1a1220');
+    const len = Math.min(1, t * 1.3) * ES_W; const rc = esRng(77); let x = 0, y = 52;
+    while (x < len) { const nx = x + 2 + rc() * 3, ny = 46 + rc() * 14; K.R(x, Math.min(y, ny) - 1, nx - x, 3, '#000000'); K.R(x, Math.min(y, ny) - 2, nx - x, 1, '#e0402a'); K.P(x, Math.min(y, ny) + 2, '#ff8a3a'); x = nx; y = ny; }
+    if (!calm && t > 0.4 && t < 0.6) c.translate((Math.random() - 0.5) * 2, 0);
+    esHero(c, run, 20, 46);
+  },
+  // the deep wakes: eyes open in the dark, and the hero walks in
+  deep(c, t, run) {
+    const K = esKit(c); K.R(0, 0, ES_W, ES_H, '#05030a'); K.R(0, 50, ES_W, 22, '#120a16'); K.R(0, 50, ES_W, 1, '#3a1a2a');
+    const r = esRng(91); const n = Math.floor(t * 22);
+    for (let i = 0; i < n; i++) { const x = 40 + r() * 84, y = 8 + r() * 38; const col = r() < 0.5 ? '#ffd04a' : '#e0402a'; K.P(x, y, col); K.P(x + 2, y, col); }
+    esHero(c, run, 14 + t * 34, 58);
+  },
+};
+let ES_NOW = null;
+function playEndScene(kind, done, runIn) {
+  const shots = END_SCENES[kind]; const run = runIn || S.run;
+  if (!shots || !run || (navigator.webdriver && !window.ARES_SCENE_TEST) || window.ARES_SCENE_SKIP) { done(); return; }
+  if (ES_NOW) ES_NOW.finish(false);
+  const el = document.createElement('div'); el.id = 'endScene'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Scene');
+  el.innerHTML = `<canvas width="${ES_W}" height="${ES_H}"></canvas><p class="estext"></p><button class="esskip" data-es="skip">Tap to skip</button>`;
+  document.body.appendChild(el);
+  const cv = el.querySelector('canvas'), c = cv.getContext('2d'), tx = el.querySelector('.estext');
+  const total = shots.reduce((a, s) => a + s.s, 0); const calm = !!(S.opts && S.opts.calm); let t0 = null, last = -1, ended = false;
+  const finish = run2 => { if (ended) return; ended = true; ES_NOW = null; el.remove(); if (run2 !== false) done(); };
+  ES_NOW = { finish, kind };
+  el.addEventListener('click', () => finish());
+  const frame = now => {
+    if (ended) return; if (t0 == null) t0 = now; const sec = (now - t0) / 1000;
+    if (sec >= total + 0.4) { finish(); return; }
+    let at = 0, i = 0; while (i < shots.length - 1 && sec >= at + shots[i].s) { at += shots[i].s; i++; }
+    const sh = shots[i], t = Math.min(1, (sec - at) / sh.s);
+    c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, ES_W, ES_H); ES_DRAW[sh.draw](c, t, run, calm);
+    const fade = Math.min(1, t * sh.s / 0.35, (1 - t) * sh.s / 0.35); c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = `rgba(0,0,0,${(1 - fade).toFixed(2)})`; c.fillRect(0, 0, ES_W, ES_H);
+    if (i !== last) { tx.textContent = typeof sh.text === 'function' ? sh.text(run) : sh.text ? storySlots(run, sh.text) : ''; tx.classList.toggle('estitle', !!sh.title); last = i; tx.classList.remove('in'); void tx.offsetWidth; tx.classList.add('in'); }
+    requestAnimationFrame(frame);
+  };
+  requestAnimationFrame(frame);
+}
+// draw one moment of a scene into a canvas (for tests and the captures sheet)
+function drawEndScene(c, draw, t, run) { c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, ES_W, ES_H); ES_DRAW[draw](c, t, run || S.run, true); }
+{
+  const walkOn0 = ACT.walkOn;
+  ACT.walkOn = function () { const args = arguments; if (!storyOn() || !S.run || !S.run.won || S.run.endless) { walkOn0.apply(this, args); return; } playEndScene('on', () => walkOn0.apply(this, args)); };
+}
+window.ARES_SCENES = { play: playEndScene, draw: drawEndScene, list: END_SCENES, now: () => ES_NOW && ES_NOW.kind };
+
+/* ---------- opening scene (Toby, 17 Dec): the story before the first level, in the game's pixel style ----------
+   Seven shots, about 40 s, words on screen only, tap to skip. Plays once, before the first story card of the first
+   run with the story on; Settings has a Watch button to see it again. Uses the closing scene player and pixel kit
+   in screens/end-scenes.js (must load after it). The hero is the player's own look in plain gear (spear and
+   hoplon); the parent is the run's god. Looks only. */
+const INTRO_GEAR = { weapon: 'doryspear', offhand: 'hoplon' };
+const introParent = run => (A.GODS[run.god] || A.GODS.ares);
+const introCall = run => (/^Goddess/.test(introParent(run).domain || '') ? 'Mother' : 'Father');
+END_SCENES.intro = [
+  { s: 5, draw: 'home', text: 'Our valley was quiet once.' },
+  { s: 4, draw: 'crack', text: 'Then the ground split open.' },
+  { s: 7, draw: 'gate', text: 'There were too many.' },
+  { s: 4, draw: 'hide', text: '' },
+  { s: 5, draw: 'altar', text: run => `"${introCall(run)}, if you're my ${introCall(run).toLowerCase()}, please help us."` },
+  { s: 4.5, draw: 'fire', text: run => `${introParent(run).name}: "I can't. We swore an oath to stay out of mortal wars."` },
+  { s: 4.5, draw: 'fire2', text: run => `"But reach Olympus, all the way to the gate, and the gods will be so impressed they'll grant your wish."` },
+  { s: 5.5, draw: 'dawn', text: 'The Road to Olympus', title: 1 },
+];
+// a sprite scaled to height h with its feet at (x, y)
+function esSprite(c, s, x, y, h, o) {
+  if (!s || !s.img) return; o = o || {}; const k = h / s.img.height; const w = s.img.width * k;
+  c.save(); c.imageSmoothingEnabled = false; if (o.alpha != null) c.globalAlpha = o.alpha;
+  const top = Math.round(y - (s.foot || s.img.height) * k);
+  if (o.flip) { c.translate(Math.round(x + w / 2), 0); c.scale(-1, 1); c.drawImage(s.img, 0, top, w, h); }
+  else c.drawImage(s.img, Math.round(x - w / 2), top, w, h);
+  c.restore();
+}
+const ES_HS = 24; // the hero's height in the opening (smaller than the closing scenes: the town is in shot)
+const esFoe = art => { try { return G.foe8(art, 0, false, true); } catch (e) { return null; } };
+function introRun() {
+  const r = S.run || {}; const gear = {};
+  for (const sl in INTRO_GEAR) if (A.ITEMS[INTRO_GEAR[sl]]) gear[sl] = { id: INTRO_GEAR[sl], lv: 1 };
+  const look = r.look || (S.setup && S.setup.look) || (META.lastLook) || 'crest';
+  return { gear, look, god: r.god || (S.setup && S.setup.god) || 'ares', name: r.name || 'hero', seed: 'intro' };
+}
+// olive tree and a small house, for the valley shots
+function esOlive(K, x, y, dark) { K.R(x, y - 6, 1, 6, dark ? '#2a1a14' : '#4a3222'); K.circ(x, y - 8, 3, dark ? '#1e2a1e' : '#4a6a3a'); K.P(x - 1, y - 10, dark ? '#2a3a2a' : '#6a8a4a'); }
+function esHouse(K, x, y, w, h, lit, wall) { K.R(x, y - h, w, h, wall || '#c8b89a'); K.R(x - 1, y - h - 1, w + 2, 1, '#a04a3a'); K.R(x, y - h - 2, w, 1, '#8a3a2a'); if (lit) K.R(x + Math.floor(w / 2) - 1, y - h + 2, 2, 2, lit); }
+Object.assign(ES_DRAW, {
+  // 1. the valley at dusk: olive trees, the town, the hero by the door
+  home(c, t, run) {
+    const K = esKit(c); K.sky('#2a1a3a', '#e8905a', 46); K.circ(30, 38 + t * 4, 6, '#ffcf8a'); K.stars(14, 2, 16, 0.6);
+    K.ridge(34, 1.5, '#4a2e48', 3); K.ridge(40, 1.5, '#3a2e3a', 4); K.R(0, 46, ES_W, 26, '#3a4a2a'); K.R(0, 46, ES_W, 1, '#5a6a3a');
+    [6, 14, 22, 104, 114, 122].forEach((x, i) => esOlive(K, x, 50 + (i % 2) * 2));
+    esHouse(K, 40, 48, 8, 6, '#ffd06a'); esHouse(K, 50, 48, 7, 5); esHouse(K, 60, 48, 9, 7, '#ffd06a'); esHouse(K, 72, 48, 7, 5, '#ffd06a'); esHouse(K, 82, 48, 8, 6);
+    K.R(64, 30, 5, 11, '#e8e0d4'); K.R(62, 28, 9, 2, '#c8b89a');
+    const r = esRng(5); for (let i = 0; i < 3; i++) { const ph = (t * 0.6 + i * 0.33) % 1; K.P(44 + i * 18, 40 - ph * 12, 'rgba(220,210,200,0.5)'); }
+    esHero(c, run, 96, 62, false, ES_HS);
+  },
+  // 2. the ground shakes and a glowing crack runs across the hills; shapes climb out
+  crack(c, t, run, calm) {
+    if (!calm) c.translate(Math.round((Math.random() - 0.5) * 2 * Math.min(1, t * 3)), Math.round((Math.random() - 0.5) * 1.5 * Math.min(1, t * 3)));
+    const K = esKit(c); K.sky(esMix('#2a1a3a', '#1a0a18', t), esMix('#e8905a', '#6a2a2a', t), 46);
+    K.ridge(34, 1.5, '#4a2e48', 3); K.ridge(40, 1.5, '#3a2e3a', 4); K.R(0, 46, ES_W, 26, '#2e3a22');
+    esHouse(K, 40, 48, 8, 6); esHouse(K, 50, 48, 7, 5); esHouse(K, 60, 48, 9, 7); esHouse(K, 72, 48, 7, 5); esHouse(K, 82, 48, 8, 6);
+    const len = Math.min(1, t * 1.6) * ES_W; const rc = esRng(13); let x = 0, y = 40; const pts = [];
+    while (x < len) { const nx = x + 2 + rc() * 4, ny = 36 + rc() * 8; const w = 1 + Math.round(t * 2); K.R(x, Math.min(y, ny) - 1, nx - x, w, '#0a0408'); K.R(x, Math.min(y, ny) - 2, nx - x, 1, '#ff6a2a'); K.P(x, Math.min(y, ny) + w, '#ffb04a'); pts.push([x, Math.min(y, ny)]); x = nx; y = ny; }
+    const sm = esRng(17); for (let i = 0; i < 16; i++) { const ph = (sm() + t) % 1; K.P(sm() * len, 36 - ph * 20, 'rgba(120,90,100,0.6)'); }
+    if (t > 0.45) { const n = Math.floor((t - 0.45) * 18); const r = esRng(23); for (let i = 0; i < n && pts.length; i++) { const p = pts[Math.floor(r() * pts.length)]; const up = Math.min(1, (t - 0.45 - i * 0.03) * 4); if (up <= 0) continue; K.R(p[0], p[1] - 3 * up, 2, 3 * up, '#0a0408'); K.P(p[0], p[1] - 3 * up, '#ff4a2a'); K.P(p[0] + 1, p[1] - 3 * up, '#ff4a2a'); } }
+  },
+  // 3. the town gate: the hero fights boars and harpies, wins a few, and is knocked back
+  gate(c, t, run, calm) {
+    const K = esKit(c); K.sky('#1a0a18', '#5a2a2a', 58); K.stars(20, 9, 20, 0.7); K.ridge(46, 1.2, '#2a1424', 9);
+    K.R(0, 18, 30, 40, '#8a7a64'); for (let y = 20; y < 58; y += 4) K.R(0, y, 30, 1, '#6a5a48'); K.R(30, 18, 3, 40, '#6a5a48'); K.R(0, 14, 34, 4, '#a89878');
+    for (let x = 0; x < 34; x += 6) K.R(x, 10, 4, 4, '#a89878');
+    K.R(0, 58, ES_W, 14, '#3a2a22'); K.R(0, 58, ES_W, 1, '#5a4a32');
+    const boar = esFoe('boar'), harpy = esFoe('harpy');
+    // the hero holds the gate: lunges at each wave, then the last wave throws him back against the wall
+    const knock = t > 0.78 ? Math.min(1, (t - 0.78) * 6) : 0;
+    const lunge = t < 0.78 ? Math.max(0, Math.sin(t * Math.PI * 9)) : 0;
+    const hx = 44 + lunge * 6 - knock * 10; const hy = 66;
+    // waves of foes coming in from the right; the ones he hits fall away
+    const waves = [[0.0, 'boar'], [0.12, 'harpy'], [0.24, 'boar'], [0.36, 'harpy'], [0.48, 'boar'], [0.56, 'harpy'], [0.62, 'boar'], [0.68, 'harpy'], [0.72, 'boar'], [0.76, 'harpy']];
+    waves.forEach(([at, kind], i) => {
+      const life = t - at; if (life < 0) return; const fly = kind === 'harpy'; const lane = i % 3;
+      const reach = hx + 16 + lane * 9; const walk = Math.min(1, life * 5); let x = ES_W + 16 - (ES_W + 16 - reach) * walk; let y = fly ? 40 + lane * 4 + Math.sin(t * 40 + i) * 1.5 : 66 - lane;
+      const beaten = i < 5 && life > 0.18; if (beaten) { const f = Math.min(1, (life - 0.18) * 5); x += f * 26; y -= fly ? f * 10 : 0; if (f >= 1) return; esSprite(c, fly ? harpy : boar, x, y, fly ? 20 : 22, { alpha: 1 - f }); return; }
+      esSprite(c, fly ? harpy : boar, x, y, fly ? 20 : 22);
+    });
+    esHero(c, run, hx, hy, false, 28);
+    if (lunge > 0.85 && !calm) { K.P(hx + 13, hy - 16, '#fff6d8'); K.P(hx + 14, hy - 17, '#ffd06a'); K.P(hx + 12, hy - 15, '#ffd06a'); K.P(hx + 15, hy - 15, '#ffd06a'); }
+    if (knock > 0 && knock < 0.5 && !calm) { c.fillStyle = 'rgba(255,240,220,0.25)'; c.fillRect(0, 0, ES_W, ES_H); }
+  },
+  // 4. inside the temple: the town huddled, the doors barred, claws on the roof
+  hide(c, t, run, calm) {
+    const thud = Math.floor(t * 6) % 2 === 0 && (t * 6) % 1 < 0.15; if (thud && !calm) c.translate(0, 1);
+    const K = esKit(c); K.R(0, 0, ES_W, ES_H, '#140c10'); K.R(0, 0, ES_W, 8, '#0a0608');
+    for (let i = 0; i < 5; i++) K.column(8 + i * 28, 8, 56, '#4a3e36', '#2a2220');
+    K.R(0, 56, ES_W, 16, '#2a2018'); K.R(0, 56, ES_W, 1, '#3a2e22');
+    K.R(56, 26, 18, 30, '#3a2414'); K.R(64, 26, 1, 30, '#1a0e08'); K.R(52, 38, 26, 3, '#6a4a2a'); K.R(52, 38, 26, 1, '#8a6a3a');
+    const fl = 0.75 + Math.sin(t * 30) * 0.1 * (calm ? 0 : 1); K.circ(24, 50, 3, `rgba(255,170,80,${(0.5 * fl).toFixed(2)})`); K.R(23, 50, 3, 6, '#5a3a22'); K.P(24, 48, '#ffd06a');
+    const cols = ['#5a2a2a', '#2a3a5a', '#5a4a2a', '#3a2a4a', '#4a3a2a'];
+    for (let i = 0; i < 11; i++) K.person(14 + i * (i < 5 ? 7 : 8) + (i >= 5 ? 44 : 0) - (i >= 5 ? 0 : 0), 62 + (i % 2), cols[i % 5]);
+    const r = esRng(61); for (let i = 0; i < 8; i++) { const x = 10 + r() * 108; const ph = (t * 2 + r()) % 1; K.P(x, 8 + ph * 48, 'rgba(160,140,120,0.7)'); }
+    if (Math.floor(t * 6) % 2 === 0) for (let i = 0; i < 3; i++) K.R(30 + i * 30 + Math.floor(t * 6) * 4, 7, 1, 2, '#c8b8a8');
+  },
+  // 5. the altar on the hill at night, the hero kneeling
+  altar(c, t, run, calm) {
+    const K = esKit(c); K.sky('#060414', '#1e1430', 72); K.stars(60, 33, 44, 1); K.circ(108, 12, 5, '#d8d0e8'); K.circ(110, 11, 4, '#1e1430');
+    K.ridge(54, 1.2, '#0e0a18', 35);
+    const hill = x => (x < 24 || x > 108) ? 99 : x < 40 ? 46 + (40 - x) : x > 92 ? 46 + (x - 92) : 46;
+    K.R(66, 36, 16, 10, '#6a6270'); K.R(64, 34, 20, 2, '#8a8290'); K.R(66, 44, 16, 2, '#5a5260');
+    const fl = calm ? 0 : Math.round(Math.sin(t * 40) * 0.6); K.R(70, 30 + fl, 8, 4, '#e0602a'); K.R(71, 28 + fl, 6, 2, '#ffa04a'); K.P(74, 27 + fl, '#ffe08a');
+    K.circ(74, 32, 14, 'rgba(255,140,60,0.08)'); K.circ(74, 32, 8, 'rgba(255,140,60,0.08)');
+    esHero(c, run, 52, 52, false, ES_HS);
+    for (let x = 0; x < ES_W; x++) { const h = hill(x); if (h < ES_H) K.R(x, h, 1, ES_H - h, '#1a1422'); }
+    K.R(40, 46, 52, 1, '#2a2232');
+  },
+  // 6. the fire roars up and the parent stands in it
+  fire(c, t, run, calm) { introFire(c, Math.min(1, t * 1.4), run, calm, t); },
+  fire2(c, t, run, calm) { introFire(c, 1, run, calm, t + 1); },
+  // 7. dawn: the hero walks out of the valley while the town watches from the temple steps
+  dawn(c, t, run) {
+    const K = esKit(c); K.sky(esMix('#3a2a4a', '#f0a868', t), esMix('#f0a868', '#ffe6b0', t), 46); K.circ(100, 46 - t * 10, 7, '#fff2c8');
+    K.ridge(36, 1.5, '#6a4a5a', 3); K.ridge(42, 1.5, '#4a3a4a', 4); K.R(0, 50, ES_W, 22, '#4a6a2a'); K.R(0, 50, ES_W, 1, '#6a8a3a');
+    K.R(8, 26, 34, 24, '#d8d0c4'); for (let i = 0; i < 4; i++) K.column(10 + i * 8, 28, 48, '#e8e0d4', '#a89e90');
+    for (let i = 0; i < 8; i++) K.R(8 + i * 2, 26 - i, 34 - i * 4, 1, i % 2 ? '#c8b89a' : '#d8ccb4');
+    K.R(4, 48, 42, 2, '#b8ae9e'); K.R(2, 50, 46, 2, '#a89e8e');
+    const cols = ['#5a2a2a', '#2a3a5a', '#5a4a2a', '#3a2a4a'];
+    for (let i = 0; i < 7; i++) K.person(6 + i * 6, 50 - (i % 2) * 2, cols[i % 4]);
+    K.R(48, 60, ES_W - 48, 3, '#8a7a54');
+    esHero(c, run, 56 + t * 62, 64, false, ES_HS);
+  },
+});
+function introFire(c, rise, run, calm, tt) {
+  const K = esKit(c); K.sky('#0a0410', '#2a0e14', 72); K.stars(40, 33, 40, 1 - rise * 0.6); K.ridge(54, 1.2, '#140a12', 35);
+  K.R(0, 58, ES_W, 14, '#1a1218'); K.R(0, 58, ES_W, 1, '#2a2028'); K.R(54, 50, 22, 8, '#6a6270'); K.R(52, 48, 26, 2, '#8a8290');
+  const H = 6 + rise * 44; const r = esRng(71);
+  for (let i = 0; i < 60; i++) { const fx = 54 + r() * 22, ph = (r() + tt * (calm ? 0.4 : 1.6)) % 1; const y = 48 - ph * H; const col = ph < 0.3 ? '#ffe08a' : ph < 0.6 ? '#ff8a3a' : '#c0302a'; K.R(fx + Math.sin(ph * 6 + i) * 2, y, 2, 3, col); }
+  c.fillStyle = `rgba(255,120,50,${(0.18 * rise).toFixed(2)})`; c.fillRect(0, 0, ES_W, ES_H);
+  const god = run.god || 'ares'; const e = A.ENEMIES[god]; const s = e && esFoe(e.art || god);
+  const a = Math.max(0, Math.min(1, (rise - 0.4) * 2));
+  if (s) esSprite(c, s, 65, 47, 38, { alpha: a, flip: true }); else if (a > 0) { c.globalAlpha = a; K.person(62, 46, '#ffe08a'); c.globalAlpha = 1; }
+  const r2 = esRng(73); for (let i = 0; i < 14; i++) { const fx = 54 + r2() * 22, ph = (r2() + tt * (calm ? 0.4 : 1.6)) % 1; if (ph > 0.35) continue; K.R(fx, 48 - ph * 10, 2, 2, ph < 0.15 ? '#ffe08a' : '#ff8a3a'); }
+  esHero(c, run, 30, 64, false, ES_HS);
+}
+// first run with the story on: the opening plays before the first story card (the card waits under it)
+{
+  const render0 = render;
+  render = function () {
+    const run = S.run;
+    const due = run && S.view === 'run' && !S.battle && run.level === 1 && !run.endless && storyOn() && typeof storyRun === 'function' && !storyRun(run).shown.start && !storyMeta().seen.intro && !ES_NOW;
+    if (due && !(navigator.webdriver && !window.ARES_SCENE_TEST) && !window.ARES_SCENE_SKIP) { storyMeta().seen.intro = 1; try { saveMeta(); } catch (e) { /* private tab */ } playEndScene('intro', () => {}, introRun()); }
+    render0();
+  };
+  const rows0 = storyRows;
+  storyRows = function () { return `<div class="opt"><span>Opening scene<br><small class="tiny">The story before the road</small></span><div class="seg"><button class="segb" data-act="watchIntro">Watch</button></div></div>` + rows0(); };
+  ACT.watchIntro = () => playEndScene('intro', () => {}, introRun());
+}
+window.ARES_SCENES.intro = () => introRun();
 
 /* ---------- teaching pages and home tips: words only ----------
    Edit freely: every page and tip lives here and nothing else reads the wording.
@@ -13561,6 +14077,8 @@ const TEACH_PAGES = {
   health: { t: 'Your health', icon: 'potion', p: ['Your health does not refill between fights.', 'Drink a Nectar, wear more health, or pick a safer stance for the next fight.'] },
   stance: { t: 'Battle stance', icon: 'shield', glow: '.stances', p: ['Your stance changes this one fight. Safer stances take less damage and pay less gold; risky ones pay more.', 'Balanced is fine while you learn.'] },
   cls: { t: 'Classes', icon: 'helm', p: ['A class is a way of fighting. The one that suits your gear is marked.', 'You can change it once a chapter, and a new class replaces the old one.'] },
+  curse: { t: 'Curse omens', icon: 'eye', p: ['A curse omen is a fourth card with a big gift and a cost that never lifts.', 'Take it only if you can live with the cost.'] },
+  foeElem: { t: 'Fire, venom and frost', icon: 'eye', p: ['This foe burns, poisons, shocks or freezes you.', 'Those hits come on top of its blows. Kill it fast, or carry healing.'] },
   omen: { t: 'Omens', icon: 'eye', p: ['Omens are gifts from the gods that last the whole run.', 'Pick 1 of 3. Read the red line too: the best ones ask something back.'] },
   lesson: { t: 'Lessons', icon: 'lyre', p: ['A god teaches you something. Each Lesson makes one thing stronger for the rest of the run.'] },
   shop: { t: 'The agora', icon: 'coin', p: ['This is the market. The Fates bless the stalls. Buy one, or pay to see new ones.', 'Each piece you buy costs more than the last, so buy what you need.', 'Gold you keep earns a little interest after every win.'] },
@@ -13915,7 +14433,7 @@ function infoFor(el) {
   else if (c('#hud .turnh')) add('stage');
   else if (c('[data-act="speed"],[data-act="skip"]')) add('speed');
   else if (c('#stage')) add('stage');
-  else if (c('.foeline')) { add(run && run.level % 5 === 0 ? 'boss' : 'foe', 'foe'); }
+  else if (c('.foeline')) { add(run && run.level % 5 === 0 ? 'boss' : 'foe', 'foe'); try { const fe = run && A.makeEnemy(run, run.level); if (fe && (fe.toxin || fe.blaze || fe.arc || fe.frost || fe.rime)) add('foeElem'); } catch (x) {} }
   else if (c('.plan')) add('plan');
   else if (c('.frown')) add('frown');
   else if (c('.stances,.stb,.steff')) add('stance');
@@ -13928,7 +14446,7 @@ function infoFor(el) {
   else if (c('[data-act="sel"]') && st) {
     const a = c('[data-act="sel"]').dataset.arg || '';
     if (/^i\d+$/.test(a) && off.items) piece(off.items[+a.slice(1)]);
-    else if (st === 'omenMajor') { const o = A.OMENS[a]; add(o && o.mega ? 'mega' : 'major'); }
+    else if (st === 'omenMajor') { const o = A.OMENS[a]; add(o && o.curse ? 'curse' : o && o.mega ? 'mega' : 'major'); }
     else add(STEP_INFO[st]);
   }
   if (!ids.length) add(S.battle ? 'stage' : run && run.dead ? 'fell' : STEP_INFO[st] || 'screen');
@@ -13980,6 +14498,14 @@ window.ARES_INFO = { infoFor, mode: infoMode, show(ids) { S.sheet = { info: ids 
    Shown once per version, on the title screen, never on a first-ever launch (the Welcome page covers that). Skippable.
    Every release adds its own list to WHATS_NEW and bumps VERSION (notes/CONTRIBUTING.md). Test robots skip it unless window.ARES_WHATSNEW_TEST. */
 const WHATS_NEW = {
+  '2.4': [
+    'A story frames the road: an opening scene, new lines all the way, and two endings.',
+    'At level 15 you meet the shade of your last hero. The old level 15 bosses now wait in Endless.',
+    '41 new omens. At big omen steps a fourth card may offer a curse: a big gift and a cost that never lifts.',
+    'Frost works at last, and more omen costs bite. Frost gear freezes more often.',
+    'Poison, burn and chill now show as marks on you and the foe.',
+    'Greedy hits a little harder.',
+  ],
   '2.31': [
     'Frost finally works: after a freeze or stun, your next blow lands extra hard.',
     'Ten new foes of fire, poison, lightning and frost, and two new bosses.',
@@ -13988,15 +14514,13 @@ const WHATS_NEW = {
     'Omen costs that did nothing now bite: Apple of Discord, Oath of the Cyclopes and Sisyphus.',
     'Poison shows up in the fight log. A long fight warns you at turn 21, and a loss at turn 40 says why.',
     'The Eagle of Zeus omen no longer heals you to full after every boss.',
-    'Prizes are less kind to a build you have not planned: lower rarity in the first three chapters, and no hidden help until after level 25.',
-    'The Greedy stance now makes the foe hit 60% harder.',
-    'Help and Codex text brought up to date.',
+    'Prizes are less kind to a build you have not planned: rarity starts lower.',
+    'The Greedy stance costs more.',
   ],
   '2.3': [
     'Your gear now trains you. Gold, Mythic and Divine pieces make you a little stronger every time they pay off, and you keep it when you take them off.',
     'A new set of living Divines grows by itself with every fight you win.',
     'Four new ways to fight: poison, fire, lightning and frost, with their own gear, Divines, omens and classes. A twelfth parent god, Hecate, joins.',
-    'The old Heracles and Chiron gear is gone.',
     'Myth events: strange figures wait along the road. Choose carefully.',
     'Endless trials: every curse now comes with its own blessing, and there is a new curse.',
     'The Titan at level 20 is the hardest fight of its stretch. The foes after it start gentler and climb back.',
@@ -14006,7 +14530,6 @@ const WHATS_NEW = {
     'Sharper, easier-to-read text. Your run summary now sits on the end screen.',
   ],
 };
-WHATS_NEW['2.31'] = WHATS_NEW['2.31'].concat(WHATS_NEW['2.3']); // 2.31 shows its own lines and then the 2.3 ones, so nobody misses them
 const WHATS_NEW_WEB = ['Friends version: your run logs are sent to the maker to help fix the game. You can turn that off in Settings.'];
 function whatsNewList() {
   const l = WHATS_NEW[VERSION]; if (!l) return null;
