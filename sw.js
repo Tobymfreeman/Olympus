@@ -1,7 +1,7 @@
 // The Road to Olympus: offline copy for the web app. The build writes a new BUILD id each time,
 // so a new version replaces the old copy. Opening the game asks the web first (4 seconds at most),
 // then falls back to the copy on the phone, so it plays with no signal.
-const CACHE = 'olympus-58617a7fa6';
+const CACHE = 'olympus-518bd04b32';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
