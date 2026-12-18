@@ -190,6 +190,7 @@ button.card:active:not(:disabled){transform:translateY(1px)}
 .blog .l.big{color:var(--G)}
 .blog .l.zap{color:var(--M)}
 .blog .l.end{font:10px/1.6 var(--px);color:var(--G);padding:8px 0}
+.blog .l.fate{font:10px/1.6 var(--px);color:var(--G);padding:4px 0 8px}
 
 /* buttons */
 #bar{flex:0 0 auto;display:flex;gap:10px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:var(--ink2);box-shadow:inset 0 3px 0 var(--clayd)}
@@ -210,6 +211,7 @@ button.card:active:not(:disabled){transform:translateY(1px)}
 #toast{position:absolute;left:12px;right:12px;bottom:calc(80px + env(safe-area-inset-bottom));cursor:pointer;z-index:30;background:var(--bone);color:var(--on);font:10px/1.6 var(--px);padding:10px 12px;box-shadow:0 0 0 3px var(--ink),5px 5px 0 2px rgba(0,0,0,.45);animation:pop .22s steps(3)}
 #toast[hidden]{display:none}
 #toast.unlock{background:var(--M)}
+#toast.fate{background:var(--M)}
 #toast.gold{background:var(--G)}
 #toast.bad{background:var(--bad)}
 
@@ -936,31 +938,31 @@ const RARITY = {
 // Midas earners pay a set amount per rarity (chapter 1 value; grows with the gear curve)
 const MIDAS_GK = { C: 6, B: 8, S: 10, G: 12, M: 16 };
 // Style power: one knob per style on its pieces' gifts (costs never change). Tuned with the style-locked bots.
-const STYLE_X = { ajax: 4.0, achilles: 0.5, midas: 0.5, persephone: 4.0, theseus: 4.0, penthesilea: 2.83, hebe: 2.9, tydeus: 3.16, croesus: 0.5, patroclus: 1.79, medea: 3, prometheus: 3, brontes: 3, chione: 3 }; // v2.3: Heracles and Chiron gone; the four new styles start at 3 (balance pass) // v2.2: lands only on a style piece's own style numbers; most of a style's power now comes from growth. Midas, Croesus and Achilles low: their numbers already swing hard
+const STYLE_X = { ajax: 4.0, achilles: 0.5, midas: 1.2, persephone: 4.0, theseus: 4.0, penthesilea: 2.83, hebe: 2.9, tydeus: 3.16, croesus: 1.2, patroclus: 1.79, medea: 3, prometheus: 3, brontes: 3, chione: 3 }; // v2.3: Heracles and Chiron gone; the four new styles start at 3 (balance pass) // v2.2: lands only on a style piece's own style numbers; most of a style's power now comes from growth. Midas, Croesus and Achilles low: their numbers already swing hard
 // How much more often a road turns up the gear of the styles it leans to
-const ROAD_FAV = { x: 2.5 };
+const ROAD_FAV = { x: 4 }; // v2.5: was 2.5; the road you choose is your way to steer what turns up
 // A boosted gift never goes past these on one piece (chances stay chances)
 const PIECE_CAP = { firstPierce: 100, dodge: 25, ls: 25, regenPct: 8, oneShotHeal: 60, healPct: 75, springCap: 60, refirst: 40, dodgeHeal: 20, takePct: -50, hpPct: 40, venom: 40, venomAmp: 100, venomWeak: 5, venomHeal: 40, defPct: 60, defDmg: 50, fateDmg: 15, cut: 10, fateCrit: 40, cutHeal: 25, fury: 50, bloodAtk: 30, killHeal: 40, critOpen: 50, growAmp: 40, spendCrit: 3, growHeal: 25, rampHit: 30, rampTaken: 30, firstGuard: 60, burn: 80, kindle: 40, chain: 40, chainPct: 100, chill: 8, shatter: 100, freeze: 20 };
 // One place to tune how tough foes are, on top of the per-chapter growth. ch: extra knob per chapter.
 // v1.8: foes grow x1.5 a chapter (gold stays x1.3), regular foes 0.9 with chapter 1 kept as it was. Endless: x1.95 a chapter.
 const MG = Object.assign({ shipsHp: 4, shipsBack: 1.5, shipsBounce: 2, shipsBash: 3, wrathFirst: 2, wrathBoss: 1.5, wrathT: 6, wrathNew: 1, wrathStep: 0.1, mazeBack: 25, mazePct: 18, mazeBoost: 0,
-  curseX: 5, curseGold: 0, euryTrain: 4, euryGrow: 1.04, queenX: 2, queenRegen: 2, amazonPer: 1, youthAtk: 0.75, delphiX: 5, chironX: 4, chironGear: 0.85, sapMax: 75, kindleBase: 10, chillMax: 60, chainMax: 4 }, ENV.MG ? JSON.parse(ENV.MG) : {});
-const TUNE = { growth: 1.5, hp: 0.34, atk: 0.34, bossHp: 0.227, bossAtk: 0.227, ch: [0.57, 1.4, 2.35, 3.1, 4.3], bossCh1: 0.85, endG: END_G };
+  curseX: 5, curseGold: 0, euryTrain: 4, euryGrow: 1.04, queenX: 2, queenRegen: 2, amazonPer: 1, youthAtk: 0.75, delphiX: 5, chironX: 4, chironGear: 0.85, sapMax: 75, kindleBase: 10, chillMax: 60, chainMax: 4, brittle: 1 }, ENV.MG ? JSON.parse(ENV.MG) : {});
+const TUNE = { growth: 1.5, hp: 0.34, atk: 0.34, bossHp: 0.26, bossAtk: 0.26, ch: [0.7, 1.4, 2.35, 3.1, 4.3], bossCh1: 0.85, endG: END_G };
 /* ---------- Battle Stance (v1.8) ---------- */
 const STANCES = {
   balanced: { name: 'Balanced', god: '', text: 'No change.' },
   fury: { name: 'Fury', god: 'Ares', text: '+30% damage dealt, +40% damage taken, +15% gold from the fight.', mul: 1.3, take: 40, gold: 0.15 },
-  shield: { name: 'Shield', god: 'Athena', text: '-50% damage taken, -15% damage dealt, -15% gold from the fight.', mul: 0.85, take: -50, gold: -0.15 },
+  shield: { name: 'Shield', god: 'Athena', text: '-40% damage taken, -20% damage dealt, -20% gold from the fight.', mul: 0.8, take: -40, gold: -0.2 },
   feint: { name: 'Feint', god: 'Hermes', text: '+15% crit chance and +10% dodge, -15% damage dealt, +5% gold from the fight.', mul: 0.85, crit: 15, dodge: 10, gold: 0.05 },
-  greedy: { name: 'Greedy', god: 'Midas', text: 'You skip your first turn and the foe hits 70% harder, for +30% gold from the fight.', take: 70, gold: 0.3, skip: 1 },
+  greedy: { name: 'Greedy', god: 'Midas', text: 'You skip your first turn and the foe hits twice as hard, for +30% gold from the fight.', take: 100, gold: 0.3, skip: 1 },
 };
 const LX = 0.25;
-const SHOP = { price: { 4: 100, 9: 300, 14: 600, 19: 1000, 24: 1500 }, buyX: 2, reroll: { 4: 50, 9: 100, 14: 200, 19: 300, 24: 400 }, rerollX: 3 };
-const FORGE = { cost: { B: 100, S: 250, G: 700, M: 2500 }, step: 1.5, from: 14, smithFrom: 9, smithOff: 25, perVisit: 2, again: 1.5 }; // v2.3 (Toby 17 Dec: more chances to hit the Forge): opens at 14, two merges a visit, the second costs half as much again
+const SHOP = { price: { 1: 30, 6: 65, 11: 115, 16: 180, 21: 270 }, buyX: 2, reroll: { 1: 15, 6: 30, 11: 60, 16: 90, 21: 135 }, rerollX: 3 }; // v2.5 (Toby 18 Dec: the shop is the way to good gear): a piece costs about two fights of pay in every chapter (was 100 to 1,500)
+const FORGE = { cost: { B: 40, S: 90, G: 240, M: 800 }, step: 1.5, from: 14, smithFrom: 9, smithOff: 25, perVisit: 2, again: 1.5 }; // v2.3 (Toby 17 Dec: more chances to hit the Forge): opens at 14, two merges a visit, the second costs half as much again
 // Rarity by chapter (index 0 is chapter 1). Spoils: the pieces every fight hands you. Divine only in boss chests.
 const RAR_TABLE = {
-  spoils: [{ C: 55, B: 38, S: 7 }, { B: 50, S: 43, G: 7 }, { S: 55, G: 41, M: 4 }, { G: 70, M: 30 }, { G: 50, M: 50 }], // v2.4: lower in chapters 1 to 3, same from chapter 4
-  shop: [{ B: 35, S: 45, G: 20 }, { S: 50, G: 45, M: 5 }, { S: 25, G: 55, M: 20 }, { G: 55, M: 45 }, { G: 40, M: 60 }],
+  spoils: [{ C: 70, B: 20, S: 7.5, G: 2, M: 0.5 }, { C: 50, B: 30, S: 14, G: 5, M: 1 }, { C: 30, B: 32, S: 25, G: 11, M: 2 }, { C: 12, B: 20, S: 33, G: 31, M: 4 }, { C: 2.5, B: 5, S: 20, G: 65, M: 7.5 }], // v2.5: Toby's odds (18 Dec): levels 1 to 5 and 21 to 25 are his, the three chapters between slide evenly
+  shop: [{ C: 25, B: 45, S: 22, G: 7, M: 1 }, { C: 10, B: 35, S: 35, G: 17, M: 3 }, { B: 20, S: 40, G: 32, M: 8 }, { S: 25, G: 55, M: 20 }, { S: 5, G: 60, M: 35 }], // v2.5: about one rarity step better than free spoils (Toby: better, but not by too much)
   forge: [{ S: 60, G: 35, M: 5 }, { S: 50, G: 45, M: 5 }, { S: 45, G: 50, M: 5 }, { S: 40, G: 55, M: 5 }, { S: 35, G: 60, M: 5 }],
   // the chest after each boss: pick 1 of 3
   chest: [{ S: 20, G: 55, M: 25 }, { G: 45, M: 55 }, { G: 15, M: 85 }, { M: 100 }, { M: 100 }],
@@ -968,7 +970,7 @@ const RAR_TABLE = {
   chestM: [{ M: 100 }],
   // the better spot: the first of the spoils after every fight (Toby, 16 Dec). Mythic 10% to level 10, 15% to 15,
   // 20% to 20, 30% to 25, 40% for endless past 25 (the sixth entry)
-  spoilsTop: [{ S: 65, G: 28, M: 7 }, { S: 65, G: 28, M: 7 }, { S: 45, G: 42, M: 13 }, { S: 35, G: 45, M: 20 }, { G: 70, M: 30 }, { G: 60, M: 40 }],
+  spoilsTop: [{ C: 70, B: 20, S: 7.5, G: 2, M: 0.5 }, { C: 50, B: 30, S: 14, G: 5, M: 1 }, { C: 30, B: 32, S: 25, G: 11, M: 2 }, { C: 12, B: 20, S: 33, G: 31, M: 4 }, { C: 2.5, B: 5, S: 20, G: 65, M: 7.5 }, { G: 60, M: 40 }],
 };
 // Plain gear: this share of every piece drawn is plain gear (no style); the rest is style, basic and heroes' gear
 const PLAIN_SHARE = +(ENV.PLAINSHARE || 0.3);
@@ -1010,7 +1012,7 @@ const GROW_SPEND = 60;
    Gold, Mythic and Divine pieces train the hero: each time a worn piece's trigger fires in a fight won (twice on a boss),
    every stat the piece gives grows on the hero by TRAIN[rarity] percent, times that stat's weight. It compounds and is kept for
    the run, even after the piece comes off. Common, Bronze, Silver, plain and basic gear never train: they are the crutches. */
-const TRAIN = { G: 0.5, M: 1.5, D: 3 };
+const TRAIN = { G: 0.8, M: 2.2, D: 4 };
 // Which hero stat a piece's number trains, and how strongly (strong stats grow slower). Not listed: never trained (bounce back,
 // chances to skip a foe's turn, gold lines, switches).
 const TRAIN_KEYS = { atk: 'atk', atkPct: 'atk', hp: 'hp', hpPct: 'hp', def: 'def', defPct: 'def', crit: 'crit', critOpen: 'crit', cm: 'cm',
@@ -1028,12 +1030,12 @@ const TRAIN_W = { atk: 1, hp: 1, def: 1, pct: 1, crit: 0.5, cm: 0.5, dodge: 0.3,
 // Living Divines (the only pieces that grow themselves): PIECE_KIND.living, a win (twice on a boss), compounding, on every gift
 // How many style pieces' plain numbers (attack, health, armour) count against plain gear's, and the style's own gifts (STYLE_X) on top
 const GEN_X = 1;
-const STYLE_GEN = { ajax: 1.3, achilles: 1.0, midas: 1.0, persephone: 1.86, theseus: 1.4, penthesilea: 1.0, hebe: 1.36, tydeus: 1, croesus: 1.0, patroclus: 1.0, medea: 1, prometheus: 1, brontes: 1, chione: 1 }; // v2.2: a style piece's plain numbers (attack, health, armour) count GEN_X times this
+const STYLE_GEN = { ajax: 1.3, achilles: 1.0, midas: 1.0, persephone: 1.86, theseus: 1.4, penthesilea: 1.0, hebe: 1.36, tydeus: 1, croesus: 1.0, patroclus: 1.0, medea: 1, prometheus: 1.8, brontes: 1.9, chione: 1.7 }; // v2.5 (Toby 18 Dec: the element builds must be usable): fire, lightning and frost pieces carry more attack, health and armour // v2.2: a style piece's plain numbers (attack, health, armour) count GEN_X times this
 const GEN_KEYS = ['atk', 'hp', 'def', 'atkPct', 'hpPct'];
 // Foes: each chapter of the 25-level run is this many times the one before (the last repeats), and each level inside a chapter
 // is LV_STEP times the one before. Endless: the chapter jump starts at END_STEP.from, rises by END_STEP.up each chapter, up to END_STEP.max.
-const FOE_STEPS = [2.2, 2.3, 2.9, 3.4]; // with TUNE 0.34: chapters 1 and 2 tougher than the first pass, chapter 5 a little easier (pays for the gods and classes rework) (pays for the gods and classes rework)
-const LV_STEP = 1.04;
+const FOE_STEPS = [3.4, 2.5, 3.0, 3.1]; // v2.5 rebalance (was 2.2, 2.3, 2.9, 3.4): a hard step into chapter 2, then an even climb
+const LV_STEP = 1.15; // v2.5 rebalance (was 1.04): every level is a real step, so each one tests the build
 const CH5_RAMP = 0.4; // v2.3 (Toby 17 Dec): the Titan at 20 is the peak; chapter 5's ordinary foes start this fraction of the old step and climb back to full by level 25
 const END_STEP = { from: 3, up: 0, max: 3 }; // v2.3: endless foes x3 a chapter, steady (was x4 rising to x10)
 // Spoils of Troy: how many of the gods' Divines its chest shows (pick one)
@@ -1045,7 +1047,14 @@ const MULTIPLES = { bounce: { key: 'bounceMul', x: 1.5 }, hpDmg: { key: 'hpDmgMu
 const AMBROSIA_PCT = 4;
 // v2.2 curated shop (Toby 17 Dec: "mainly the equipment you need"). Of the three pieces, the first is picked for your leading gear (chance own),
 // the second fills your weakest slot with a piece that pairs with it (chance gap); the third is a free roll. CURATE=0 turns it off for bots.
-const SHOP_CURATE = { on: +(ENV.CURATE == null ? 1 : ENV.CURATE), own: 0.85, gap: 0.85 };
+const SHOP_CURATE = { on: +(ENV.CURATE == null ? 1 : ENV.CURATE), own: 1, gap: 0.85 }; // v2.5: the first stall always holds a piece for the gear you lead with (was 85%)
+/* ---------- v2.5 rebalance: build shapes (Toby 17 Dec: some builds better early, others late) ----------
+   A style's shape sets how strong its pieces start (x, on every gift, never on costs) and how fast they train the hero (train,
+   times TRAIN). Early styles start strong and train slowly, late styles start low and train fast. Never shown to the player. */
+const SHAPES = Object.assign({ early: { x: 1.15, train: 0.6 }, middle: { x: 1, train: 1 }, late: { x: 0.85, train: 1.6 } }, ENV.SHAPES ? JSON.parse(ENV.SHAPES) : {});
+const STYLE_SHAPE = { ajax: 'early', achilles: 'early', theseus: 'early', penthesilea: 'early', medea: 'middle', prometheus: 'middle', brontes: 'middle', chione: 'middle',
+  tydeus: 'middle', patroclus: 'middle', midas: 'late', croesus: 'late', hebe: 'late', persephone: 'late' };
+const shapeOf = st => SHAPES[STYLE_SHAPE[st]] || SHAPES.middle;
 
 // Chapters, seeded randomness, the gear slots and rarity keys.
 const chMult = ch => Math.pow(CH_STEP, Math.max(0, ch - 1));
@@ -1794,7 +1803,7 @@ const TXT = {
   first: () => 'You strike first', block: () => 'Blocks the first enemy hit of each fight',
   chain: v => `${v}% chance a hit chains to strike again (half a hit; chains can chain)`, burn: v => `Hits burn for ${v}% more next turn; fire keeps burning`,
   kindle: v => `Burns grow ${v}% hotter every turn they keep burning`, chainPct: v => `Chain lightning ${sg(v)}% damage`,
-  chill: v => `Every hit chills the foe: its blows ${v}% weaker for the fight`, shatter: v => `Frozen foes take ${sg(v)}% damage`,
+  chill: v => `Every hit chills the foe: its blows ${v}% weaker and yours ${v}% harder for the fight`, shatter: v => `Frozen foes take ${sg(v)}% damage`,
   venom: v => `Every hit lays a dose of poison: ${v}% of attack each turn`, venomAmp: v => `Poison ${sg(v)}%`,
   venomWeak: v => `Each dose of poison saps the foe ${sg(v)}% more`, venomHeal: v => `Heal ${v}% of the poison you deal`,
   freeze: v => `${v}% chance a hit freezes the foe for a turn`, ls: v => `${v}% life drain`, regen: v => `Heal ${nn(v)} every turn`,
@@ -1901,9 +1910,9 @@ for (const k of ['thanatos']) delete GODS[k];
 // Early gods give flat numbers: big at level 1, worth less and less as gear grows (Toby, 17 Dec: no fading timers, no taking it away).
 // Late gods grow with bossX / nectarX (compounding for the run, per boss beaten or Nectar drunk; see timeMods in hero-stats.js) and cost more.
 Object.assign(GODS, {
-  ares: { name: 'Ares', domain: 'God of war', when: 'Early', lines: ['+20 attack and +150 max health'], cost: 'He scorns haggling: shops cost 25% more', mod: { atk: 20, hp: 150, shopPct: 25 } },
+  ares: { name: 'Ares', domain: 'God of war', when: 'Early', lines: ['+6 attack and +50 max health'], cost: 'He scorns haggling: shops cost 25% more', mod: { atk: 6, hp: 50, shopPct: 25 } },
   hephaestus: { name: 'Hephaestus', domain: 'God of the forge', when: 'Steady', lines: ['Every piece you wear is 15% stronger', 'His shops sell only Silver and up', 'The Forge opens at level 9, at 40% off'], cost: '-20% gold from fights', mod: { smith: 1, gf: -20 }, gearX: 15, forgeFrom: 9, forgeOff: 40 },
-  dionysus: { name: 'Dionysus', domain: 'God of wine', when: 'Early', lines: ['+150 max health', 'A Nectar every 3 fights, and a small heal after each fight', 'Start with 2 Nectar and carry 1 more'], cost: 'Too relaxed: armour -30%', mod: { hp: 150, wine: 1, defPct: -30 }, startNectar: 2, belt: 1 },
+  dionysus: { name: 'Dionysus', domain: 'God of wine', when: 'Early', lines: ['+60 max health', 'A Nectar every 3 fights, and a small heal after each fight', 'Start with 2 Nectar and carry 1 more'], cost: 'Too relaxed: armour -30%', mod: { hp: 60, wine: 1, defPct: -30 }, startNectar: 2, belt: 1 },
   zeus: { name: 'Zeus', domain: 'King of the gods', when: 'Steady', lines: ['A bolt opens every boss fight for 50% of its health, so bosses start in their angry half', 'Every boss you beat heals you to full', '+10% attack'], cost: 'Hera is jealous: each minor omen brings a small curse', mod: { bossBolt: 50, atkPct: 10 } },
   poseidon: { name: 'Poseidon', domain: 'God of the sea', when: 'Steady', lines: ['Every 3rd turn a wave hits the foe for 4% of its max health', '+15% max health'], cost: 'Salt water: Nectar heals 30% less', mod: { wave: 4, hpPct: 15, potionPct: -30 } },
   athena: { name: 'Athena', domain: 'Goddess of war-craft', when: 'Early', lines: ['+10 armour', 'Spoils show 4 pieces, not 3'], cost: 'Calm, never reckless: crit damage -30%', mod: { def: 10, rewardChoice: 1, cm: -0.3 } },
@@ -1949,10 +1958,10 @@ CLASSES.thracian = { name: 'Hunter of Thrace', style: 'The frost', pair: 'chione
 // Late classes grow for every fight you keep them (heldX, compounding); changing class starts that count again.
 {
   const C2 = {
-    myrmidon: { when: 'Early', lines: [{ t: 'You always strike first, and your opening blow goes through all armour' }, { t: 'Opening blow x2, +20% crit on it; 20% chance a later swing opens again' }, { t: '+25 attack' }, { t: 'No time for a shield: armour -50%', bad: 1 }],
-      mod: { alwaysFirst: 1, firstMul: 2, firstCrit: 20, firstPierce: 100, refirst: 20, defPct: -50, atk: 25 } },
-    skirmisher: { when: 'Early', lines: [{ t: '+10% dodge, dodge cap +15%' }, { t: 'Every dodge strikes back for 150% of your attack and heals 1% of max health' }, { t: '+200 max health' }, { t: 'Light kit: healing -25%', bad: 1 }],
-      mod: { dodge: 10, dodgeCap: 15, counter: 150, dodgeHeal: 1, healPct: -25, hp: 200 } },
+    myrmidon: { when: 'Early', lines: [{ t: 'You always strike first, and your opening blow goes through all armour' }, { t: 'Opening blow x2, +20% crit on it; 20% chance a later swing opens again' }, { t: '+10 attack' }, { t: 'No time for a shield: armour -50%', bad: 1 }],
+      mod: { alwaysFirst: 1, firstMul: 2, firstCrit: 20, firstPierce: 100, refirst: 20, defPct: -50, atk: 10 } },
+    skirmisher: { when: 'Early', lines: [{ t: '+10% dodge, dodge cap +15%' }, { t: 'Every dodge strikes back for 150% of your attack and heals 1% of max health' }, { t: '+80 max health' }, { t: 'Light kit: healing -25%', bad: 1 }],
+      mod: { dodge: 10, dodgeCap: 15, counter: 150, dodgeHeal: 1, healPct: -25, hp: 80 } },
     spartan: { when: 'Steady', lines: [{ t: '+15% max health' }, { t: 'Every hit adds 1.75% of your max health as damage' }, { t: 'Heavy shield: -15% attack', bad: 1 }], mod: { hpPct: 15, hpDmg: 1.75, atkPct: -15 } },
     amazon: { when: 'Steady', lines: [{ t: '+5% damage for every 10% of health you are missing' }, { t: '+8% dodge' }, { t: 'No time for loot: -20% gold from fights', bad: 1 }], mod: { fury: 5, dodge: 8, gf: -20 } },
     squire: { when: 'Steady', lines: [{ t: '+15% crit chance, +50% crit damage' }, { t: 'An opening crit can crit twice' }, { t: '-10% max health', bad: 1 }], mod: { crit: 15, cm: 0.5, doubleCrit: 1, hpPct: -10 } },
@@ -1961,9 +1970,9 @@ CLASSES.thracian = { name: 'Hunter of Thrace', style: 'The frost', pair: 'chione
     berserker: { when: 'Late', lines: [{ t: 'Every hit you land: +10% damage for the fight' }, { t: '+4% dodge' }, { t: 'Every fight you stay a Berserker: x1.015 attack' }, { t: '-20% max health', bad: 1 }], mod: { rampHit: 10, dodge: 4, hpPct: -20 }, heldX: { atk: 1.015 } },
     oracle: { when: 'Late', lines: [{ t: '+1 omen choice' }, { t: 'Your gear trains you 50% faster' }, { t: 'Every fight you stay an Oracle: x1.01 attack and max health' }, { t: 'Visions, not potions: Nectar heals 25% less', bad: 1 }], mod: { omenChoice: 1, trainAmp: 50, potionPct: -25 }, heldX: { atk: 1.01, hp: 1.01 } },
     pharmakis: { when: 'Steady', lines: [{ t: 'Every hit lays a dose of poison: 8% of attack each turn' }, { t: 'Poison +30%, and each dose saps the foe 1% more' }, { t: '-10% max health', bad: 1 }], mod: { venom: 8, venomAmp: 30, venomWeak: 1, hpPct: -10 } },
-    firebearer: { when: 'Early', lines: [{ t: 'Hits burn for 25% more next turn' }, { t: '+20 attack' }, { t: 'You carry the fire: lose 1% of max health every turn', bad: 1 }], mod: { burn: 25, atk: 20, bleed: 1 } },
+    firebearer: { when: 'Early', lines: [{ t: 'Hits burn for 25% more next turn' }, { t: '+8 attack' }, { t: 'You carry the fire: lose 1% of max health every turn', bad: 1 }], mod: { burn: 25, atk: 8, bleed: 1 } },
     cyclops: { when: 'Late', lines: [{ t: '15% chance a hit chains to strike again' }, { t: 'Chains strike 30% harder' }, { t: 'Every fight you stay an Apprentice: x1.01 attack' }, { t: 'Shops cost 15% more', bad: 1 }], mod: { chain: 15, chainPct: 30, shopPct: 15 }, heldX: { atk: 1.01 } },
-    thracian: { when: 'Steady', lines: [{ t: 'Every hit chills the foe: its blows 2% weaker for the fight' }, { t: '+5% chance a hit freezes the foe' }, { t: '-15% attack', bad: 1 }], mod: { chill: 2, freeze: 5, atkPct: -15 } },
+    thracian: { when: 'Steady', lines: [{ t: 'Every hit chills the foe: its blows 2% weaker and yours 2% harder for the fight' }, { t: '+5% chance a hit freezes the foe' }, { t: '-15% attack', bad: 1 }], mod: { chill: 2, freeze: 5, atkPct: -15 } },
     merchant: { when: 'Late', lines: [{ t: 'Interest +4%, added to what you earn already' }, { t: '+30% gold from fights' }, { t: 'Every fight you stay a Merchant: x1.015 attack' }, { t: '-15% attack', bad: 1 }], mod: { icap: 4, gf: 30, atkPct: -15 }, heldX: { atk: 1.015 } },
   };
   for (const k in C2) Object.assign(CLASSES[k], C2[k]);
@@ -2715,6 +2724,7 @@ function pieceKind(def) {
 function itemValues(g) {
   const def = ITEMS[g.id]; const lv = lvOf(g); const sxS = (def.style && def.rar !== 'D' && STYLE_X[def.style]) || 1;
   const kx = def.kind === 'plain' ? 1 : PIECE_KIND[pieceKind(def)].x; const gx = g.gx || 1;
+  const shx = def.style ? shapeOf(def.style).x : 1; // v2.5: the style's shape (early, middle, late)
   // the Forge: a star lifts a piece to the next rarity's strength; a twin merge adds 10%
   const fx = (g.fr ? RARITY[effRar(g)].scale / RARITY[def.rar].scale : 1) * (g.tw ? 1.1 : 1);
   // elite treasures carry numbers set for the level they usually turn up at (ref)
@@ -2722,7 +2732,7 @@ function itemValues(g) {
   for (const k in def.st) {
     let v = def.st[k];
     // v2.2: a style piece's plain numbers count GEN_X, its own gifts STYLE_X; the piece's kind sets its starting strength
-    const sx = (def.style && def.rar !== 'D' ? (GEN_KEYS.includes(k) ? GEN_X * (STYLE_GEN[def.style] || 1) : sxS) : 1) * (BOOL.includes(k) || NOSCALE.includes(k) || k === 'arrows' ? 1 : kx);
+    const sx = (def.style && def.rar !== 'D' ? (GEN_KEYS.includes(k) ? GEN_X * (STYLE_GEN[def.style] || 1) : sxS) * shx : 1) * (BOOL.includes(k) || NOSCALE.includes(k) || k === 'arrows' ? 1 : kx);
     if (fx !== 1 && typeof v === 'number' && !BOOL.includes(k) && !NOSCALE.includes(k)) v = MULT.includes(k) ? 1 + (v - 1) * fx : v * fx;
     if (FLAT.includes(k)) out[k] = /^train/.test(k) ? Math.round(v * sc * sx * 100) / 100 : Math.round(v * sc * sx);
     else if (k === 'arrows') out[k] = v;
@@ -3342,7 +3352,8 @@ function simulateFight(run, level, opts) {
     if (H.everyOtherHalf && swings % 2 === 0) m *= 0.5;
     let kind = 'hit';
     if (H.bolt3 && hitCount % 3 === 0) { m *= H.bolt3; kind = 'bolt'; chains++; }
-    { const sh = shatterUp; shatterUp = false; if ((frozen > 0 || sh) && H.shatter) m *= 1 + H.shatter / 100; } // frost: a foe you froze takes more on your next blow (v2.4: the freeze used to wear off in its own lost turn before the blow came)
+    { const sh = shatterUp; shatterUp = false; if ((frozen > 0 || sh) && H.shatter) m *= 1 + H.shatter / 100; }
+    if (MG.brittle && chillPct()) m *= 1 + chillPct() * MG.brittle / 100; // v2.5: a chilled foe is brittle, your blows land harder by as much as its own are weakened // frost: a foe you froze takes more on your next blow (v2.4: the freeze used to wear off in its own lost turn before the blow came)
     if (E.skin) m *= 1 - E.skin / 100;
     if (E.sky && !open) m *= 0.5;
     const pierce = Math.max(H.pierce || 0, isFirst ? H.firstPierce : 0);
@@ -3649,14 +3660,14 @@ function newRun(o) {
   run.queue = levelQueue(1); run.qi = 0;
   return run;
 }
-// Each level: (road at the start) class pick on 2, minor omen on 3, shop on 4, then the fight and its spoils.
+// Each level: (road at the start) class pick on 2, minor omen on 3, shop on 2, 4 and 5, then the fight and its spoils.
 // A boss adds a chest (pick 1 of 3), then a major omen and the next road.
 function levelQueue(level, run) {
   const s = slotOf(level); const q = [];
   if (level === 1) q.push('road');
   if (s === 2) q.push(level === 2 ? 'class' : 'classChange');
   if (s === 3) { q.push('omenMinor'); q.push('lesson'); }
-  if (s === 4) q.push('shop');
+  if (s === 2 || s === 4 || s === 5) q.push('shop');
   if (mythAt(run, level)) q.push('myth'); // a myth event: one in levels 1 to 25, then one a band in endless
   q.push('prep');
   if (level === LAST_LEVEL) { q.push('win'); return q; }
@@ -3829,10 +3840,10 @@ function shopPrice(run, s, extra) {
 }
 function buyItem(run, g, slot) {
   const price = shopPrice(run); if (run.gold < price || heroStats(run).delphi) return null;
-  addGold(run, -price); const r = equip(run, g, slot); run.buys = (run.buys || 0) + 1;
+  addGold(run, -price); const r = equip(run, g, slot); run.buys = (run.buys || 0) + 1; run.buysAll = (run.buysAll || 0) + 1; run.spentAll = (run.spentAll || 0) + price;
   return Object.assign(r, { price });
 }
-// Rerolls: 50/100/200/300/400 at the shops of levels 4/9/14/19/24, x3 for each reroll in the same shop
+// Rerolls: 15/30/60/90/135 by chapter, x3 for each reroll in the same shop
 function rerollPrice(run) {
   const s = heroStats(run); if (s.delphi) return Infinity; const n = (run.rerolls || 0) - (s.freeReroll ? 1 : 0); if (n < 0) return 0;
   return Math.round(byLevel(SHOP.reroll, run.level) * Math.pow(SHOP.rerollX, n) * shopMods(s)) + (s.rerollAdd || 0);
@@ -4428,7 +4439,7 @@ const GROW_TRIGGER = {
 // the training rate of one piece per trigger (0 for gear that never trains)
 function trainRate(g) {
   const def = ITEMS[g.id]; if (!def || def.kind === 'plain' || def.kind === 'basic' || def.living) return 0;
-  return (TRAIN[effRar(g)] || 0) / 100;
+  return (TRAIN[effRar(g)] || 0) / 100 * (def.style ? shapeOf(def.style).train : 1); // v2.5: late styles train faster, early ones slower
 }
 // the hero stats a piece trains (each once), from the numbers it gives
 function trainTargets(g) {
@@ -4569,6 +4580,39 @@ const fmt = n => {
 const fmtFull = n => Math.round(n).toLocaleString('en-GB');
 
 
+/* ---------- The Fates' thumb on the scale (Toby 17 Dec): secret, small, both ways ---------- */
+// A long shot comes up a little more often than fair dice would give, so a fight you win 5 times in 1,000 is won
+// about 7 times in 1,000, and a fight you win 995 times in 1,000 is lost about 6 times in 1,000.
+// How: the fight's odds are read from FATE_TILT.n replays with fresh dice (the same replays the Fates' Frown uses).
+// If you win at most `edge` of them, a lost fight is thrown once more `up` of the time and the second throw stands
+// if it wins. If you win at least 1 - edge, a won fight is thrown once more `down` of the time and stands if it loses.
+// A fight that is truly certain (no throw ever goes the other way) never changes, so a perfect build stays perfect.
+// Never shown to the player. The odds the player sees are always the fair ones.
+const FATE_TILT = { n: 40, edge: 0.1, up: 0.5, down: 0.25, godDown: 0 }; // godDown: the tilt against you at the level 25 god
+// Fair wins out of n fresh replays, stopping early after ms milliseconds (returns { w, n } with the replays run)
+function fateCount(run, level, n, ms, salt0) {
+  const t0 = Date.now(); let w = 0, i = 0;
+  for (i = 1; i <= n; i++) { if (simulateFight(run, level, { salt: (salt0 || 900) + i }).win) w++; if (ms && i >= 40 && Date.now() - t0 > ms) break; }
+  return { w, n: Math.min(i, n) };
+}
+// The fight as it is really fought. odds: fair win chance (0..1) if already known, else read from n replays.
+function fatedFight(run, level, opts, odds) {
+  opts = opts || {};
+  const res = simulateFight(run, level, opts);
+  const T = FATE_TILT;
+  if (odds == null) { const c = fateCount(run, level, T.n); odds = c.w / c.n; }
+  const underdog = odds <= T.edge, favourite = odds >= 1 - T.edge;
+  res.odds = odds;
+  if (underdog === favourite) return res; // a fair fight, or no odds: fair dice
+  if (underdog ? res.win : !res.win) return res; // the long shot already came up
+  const god = level === LAST_LEVEL && !(run.endless);
+  const t = underdog ? T.up : (god ? T.godDown : T.down);
+  if (!(t > 0) || rngFor(run, 'fate', level, opts.salt || '')() >= t) return res;
+  const alt = simulateFight(run, level, Object.assign({}, opts, { salt: 'fate' + (opts.salt || '') }));
+  if (alt.win !== underdog) return res;
+  alt.fated = 1; alt.odds = odds; return alt;
+}
+
 // End of the rules: what the screens and the bots can use.
 const api = {
   GROW_BOSS,
@@ -4579,9 +4623,10 @@ const api = {
   FLAT, MULT, BOOL, describe, itemLines, isBad, nice, heroStats, hitParts, firstHitOf, itemValues, activeOmens, makeEnemy, simulateFight, GHOST, ghostOf, SHADE15, shadeProfile, shadeGear, gazeTarget, foeDisables, rollFoes, foeKey,
   newRun, levelQueue, step, advance, keepHp, addGold, equip, store, equipFromBag, unequip, sellSlot, sellBag, sellItem, sellValue, canHold, slotsFor, isNectar,
   potionValue, potionPrice, drink, takeNectar, stowNectar, canDrink, sellNectar, nectarBase, rewardOffer, shopOffer, shopPrice, buyItem, rerollPrice, omenOffer, takeOmen, roadOffer, takeRoad, takeClass,
-  END_G, walkOn, pieceKind, growGear, growRate, trainRate, trainTargets, TRAIN, TRAIN_KEYS, TRAIN_W, GOLD_STEP, PIECE_KIND, GROW_TRIGGER, FOE_STEPS, LV_STEP, END_STEP, GEN_X, STYLE_GEN, TROY_N, isEndless, LESSONS, lessonX, lessonOffer, takeLesson, FORGE, forgeOpen, forgeUsed, forgeResult, forgeCost, forge, pieceAt, effRar, itemName,
+  END_G, walkOn, pieceKind, growGear, growRate, trainRate, trainTargets, TRAIN, TRAIN_KEYS, TRAIN_W, GOLD_STEP, PIECE_KIND, GROW_TRIGGER, FOE_STEPS, LV_STEP, END_STEP, GEN_X, STYLE_GEN, TROY_N, SHAPES, STYLE_SHAPE, shapeOf, isEndless, LESSONS, lessonX, lessonOffer, takeLesson, FORGE, forgeOpen, forgeUsed, forgeResult, forgeCost, forge, pieceAt, effRar, itemName,
   GOD_BOSS, NPOOL, PARENT, STANCES, foeMove, foePlan, fmtFull, trackFight, risenName, byLevel, MG, MEGA_OF, megaFor, commitment, leanPiece, COMBO,
   OMEN_FX, OMEN_KEYS, CURSE_OMEN, omenRepeat, omenHeld, omenPieces,
+  FATE_TILT, fateCount, fatedFight,
   chestItems, DIVINE_CHANCE, STYLE_X, ROAD_FAV, styleCounts, OLD_CLASS, applyFight, rollItems, lootBlocked, leadBuild, hasPact, QUIRKS, QUIRK_OF, PACTS, GODS_ITEMS, objectiveProgress, fmt, rarityWeights,
 };
 Object.assign(api, MYTH_API);
@@ -7499,7 +7544,7 @@ let META = { v: 1, unlocked: {}, best: {}, runs: 0, wins: 0, hist: [], seen: {},
 const LS = { run: 'ares.run.v1', meta: 'ares.meta.v1', opts: 'ares.opts.v1' };
 function lsGet(k) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : null; } catch (e) { return null; } }
 function lsSet(k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* private mode */ } }
-const VERSION = '2.4'; // count up by 0.1 for every new build (1.8.1: small fixes)
+const VERSION = '2.5'; // count up by 0.1 for every new build (1.8.1: small fixes)
 const CLOUD = { ok: false, dead: false, refs: {}, last: {}, want: {}, busy: {}, db: null, base: '' };
 function cloudPut(name, json) { if (!CLOUD.ok || CLOUD.dead) return; CLOUD.want[name] = json; pump(name); }
 async function pump(name) {
@@ -10979,7 +11024,7 @@ function askWaste(run) {
 
 /* ---------- fights ---------- */
 const DUR = { steal: 520, stone: 700, start: 450, turn: 230, dmgE: 520, dmgH: 520, healH: 320, healE: 320, freeze: 420, frozen: 480, windup: 480, miss: 480, blockE: 480, blockH: 480, reviveE: 1150, reviveH: 1150, end: 600, gift: 520, dodgeE: 420, dodgeH: 420, tangled: 480 };
-function simNow(run) { return A.simulateFight(run, A.fightLevel(run), { maths: S.opts.maths }); } // the Olympia challenge fights a foe from further on
+function simNow(run, odds) { return A.fatedFight(run, A.fightLevel(run), { maths: S.opts.maths }, odds); } // the Olympia challenge fights a foe from further on
 function startFight() {
   const run = S.run; if (!run || S.battle || A.step(run) !== 'prep') return;
   logGo(run);
@@ -10989,7 +11034,7 @@ function startFight() {
   const B = { pre, set, i: 0, timer: 0, done: false, lines: [], t0: performance.now(), rush: 1, healTurn: null, snap: JSON.stringify(Object.assign({}, run, { log: null, summary: null })) };
   try { B.odds = fateOdds(run); } catch (e) { B.odds = null; } // for Tyche's dice: this fight's odds before the dice are thrown
   S.battle = B;
-  B.res = simNow(run);
+  B.res = simNow(run, B.odds); // the Fates lean a little toward the long shot (game/fate-tilt.js)
   const st = B.res.log[0]; B.maxHp = st.maxHp; B.emax = st.emax;
   settle(B);
   TQ.length = 0; S.defer = true; $('#toast').hidden = true; // toasts from before the fight are stale after it
@@ -11025,7 +11070,23 @@ function settle(B) {
   const run = S.run; const res = B.res; const pre = B.pre;
   const H0 = A.heroStats(run);
   const pay = A.applyFight(run, res);
-  if (res.win && B.odds != null) { const T = run.track || (run.track = {}); const lose = Math.round((1 - B.odds) * 100); if (!T.risk || lose > T.risk.lose) T.risk = { lose, level: pre.level, foe: res.enemy.full }; }
+  // Tyche's dice, out of 1,000: the riskiest win so far is counted in full when it takes the lead (quick odds first)
+  if (res.win && B.odds != null) {
+    const T = run.track || (run.track = {}); if (T.risk && !T.risk.of) { T.risk.lose *= 10; T.risk.of = 1000; } // a run from before 2.5 counted out of 100
+    let q = Math.round((1 - B.odds) * 1000);
+    if (!T.risk || q > T.risk.lose || (q === 0 && T.risk.lose === 0)) {
+      try {
+        const s0 = JSON.parse(B.snap), lv0 = A.fightLevel(s0);
+        // never lost a quick replay yet: 200 more before the summary may say "1,000 times in 1,000"
+        if (q === 0) { const c = A.fateCount(s0, lv0, 200, 150, 5000); if (c.w < c.n) q = 1; }
+        if (q > 0) q = 1000 - per1000(A.fateCount(s0, lv0, 1000, 400, 4000));
+      } catch (e) {}
+      if (!T.risk || q > T.risk.lose) T.risk = { lose: q, of: 1000, level: pre.level, foe: res.enemy.full };
+    }
+  }
+  // Won or lost against the odds: the Fates say so (screens/fates-luck.js)
+  try { const s0 = JSON.parse(B.snap); B.fate = fatedCheck(s0, A.fightLevel(s0), res, B.odds); } catch (e) { B.fate = null; }
+  if (B.fate) { const T = run.track || (run.track = {}); (T.fated = T.fated || []).push({ level: pre.level, foe: res.enemy.full, won: B.fate.won, w: B.fate.w, line: B.fate.line }); if (T.fated.length > 6) T.fated.shift(); if (B.fate.won) toast(fatedText(B.fate), 'fate'); }
   run.last = { level: pre.level, win: res.win, enemy: res.enemy.full, boss: res.enemy.boss, turns: res.turns, dealt: res.dealt, taken: res.taken, best: res.bestHit, pay, stance: pre.stance };
   {
     const E = res.enemy, st0 = res.log[0] || {}; const trace = [];
@@ -11233,6 +11294,7 @@ function showEvent(ev) {
       nextMove(null);
       if (ev.win) { F.die = now; banner('VICTORY', 'win'); sfx('win'); logLine(`Victory in ${B.res.turns} turns.`, 'end'); }
       else { H.die = now; banner('FALLEN', 'lose'); sfx('lose'); logLine('You fall.', 'end'); }
+      if (B.fate) logLine(fatedText(B.fate), 'fate');
       break;
   }
   feel(ev, B);
@@ -11780,6 +11842,47 @@ function fateHtml(run) {
   return `<p class="frown"><b>The Fates waver.</b> This fight could go either way. A better stance, a swap or a Nectar may tip it.</p>`;
 }
 
+/* ---------- Luck you can feel (Toby 17 Dec): odds out of 1,000 and the Fates' lines ---------- */
+// When a fight ends against the odds, the game counts it out of 1,000 fresh replays (fair dice) and says so:
+// in the fight log, as a toast after a win, and on the run summary. The Fates and Tyche speak, never the foe.
+// Toby rewrites story words himself: these lines are his to change (thread "Write the game's story").
+const FATED_SHOW = 100; // show a line when the outcome comes up this many times in 1,000 or fewer
+const FATED_WIN = [
+  'The Fates willed it so.',
+  'Clotho spun your thread a little longer.',
+  'The Fates raised their shears, and lowered them.',
+  'Tyche threw her dice for you.',
+  'The thread should have been cut. It held.',
+  'Even the Fates did not see that coming.',
+];
+const FATED_LOSS = [
+  'The Fates willed it so.',
+  'The Fates cut the thread anyway.',
+  'Tyche turned her wheel away from you.',
+  'Some threads are cut for no reason a mortal can see.',
+  'Not even the gods may argue with the Fates.',
+];
+const per1000 = c => c && c.n ? Math.round(c.w / c.n * 1000) : null;
+const k1000 = v => v.toLocaleString('en-GB');
+// "3 times in 1,000": the long shot that came up, never "0" (it just happened)
+function timesTxt(v) {
+  if (v < 1) return 'fewer than once in 1,000';
+  return `${k1000(v)} ${v === 1 ? 'time' : 'times'} in 1,000`;
+}
+// After the fight is settled: was it won or lost against the odds? pre is the run as it was before the fight.
+// Returns { won, w (wins in 1,000), line } or null. Costs a full count only when the quick odds say it was a long shot.
+function fatedCheck(pre, level, res, odds) {
+  if (odds == null) return null;
+  if (res.win ? odds > A.FATE_TILT.edge : odds < 1 - A.FATE_TILT.edge) return null;
+  const c = A.fateCount(pre, level, 1000, 700, 4000); const w = per1000(c);
+  const rare = res.win ? w : 1000 - w;
+  if (rare > FATED_SHOW) return null;
+  const pool = res.win ? FATED_WIN : FATED_LOSS;
+  const line = rare <= 10 ? pool[0] : pool[1 + (A.hashStr(pre.seed + '|fl|' + level) % (pool.length - 1))];
+  return { won: !!res.win, w, line };
+}
+const fatedText = f => f.won ? `Against the odds! This fight is won ${timesTxt(f.w)}. ${f.line}` : `This fight is lost ${1000 - f.w < 1 ? "" : "only "}${timesTxt(1000 - f.w)}. ${f.line}`;
+
 const STANCE_ORDER = ['balanced', 'fury', 'shield', 'feint', 'greedy'];
 function vPrep() {
   const run = S.run; const fl = A.fightLevel(run); const E = A.makeEnemy(run, fl);
@@ -11981,10 +12084,10 @@ function buildSummary(run, pre, res) {
       const v = b0 - val(A.simulateFight(t, lv));
       if (!mvp || v > mvp.v) mvp = { v: Math.round(v * 100) / 100, id: g.id, fr: g.fr || 0, lv: g.lv, slot: k };
     }
-    // Tyche's dice: the last fight again with 100 fresh rolls
-    let w = 0, hp = 0;
-    for (let i = 1; i <= 100; i++) { const r = A.simulateFight(pre, lv, { salt: i }); if (r.win) { w++; hp += r.hpEnd / Math.max(1, r.H.maxHp); } }
-    replay = { wins: w, hp: w ? Math.round(hp / w * 100) : 0 };
+    // Tyche's dice: the last fight again with 1,000 fresh rolls (Toby 17 Dec), scaled to 1,000 if a slow phone stops early
+    let w = 0, hp = 0, n = 0; const t0 = Date.now();
+    for (let i = 1; i <= 1000; i++) { const r = A.simulateFight(pre, lv, { salt: i }); n++; if (r.win) { w++; hp += r.hpEnd / Math.max(1, r.H.maxHp); } if (i >= 100 && Date.now() - t0 > 900) break; }
+    replay = { wins: Math.round(w / n * 1000), of: 1000, hp: w ? Math.round(hp / w * 100) : 0 };
   }
   const z = T.luckV > 0 ? T.luckN / Math.sqrt(T.luckV) : 0;
   const styles = T.styles || {}; const tot = Object.values(styles).reduce((a, b) => a + b, 0) || 1;
@@ -11998,7 +12101,7 @@ function buildSummary(run, pre, res) {
     gear: A.SLOTS.map(s => run.gear[s.id] ? { id: run.gear[s.id].id, fr: run.gear[s.id].fr || 0 } : null).filter(Boolean),
     mvp, big: { best: st.bestHit, dealt: st.dealt, maxHp: st.maxHp, gold: st.goldEarned, maxGold: st.maxGold, kills: st.kills, turns: st.turns, crits: T.crits || 0, dodges: T.dodges || 0, forges: T.forges || 0 },
     closest: T.closest || null, longest: T.longest || null, stances: T.stances || {},
-    luck: { score: Math.round(Phi(z) * 100), lucky: T.lucky || null, unlucky: T.unlucky || null, replay, risk: T.risk || null },
+    luck: { score: Math.round(Phi(z) * 100), lucky: T.lucky || null, unlucky: T.unlucky || null, replay, risk: T.risk || null, fated: (T.fated || []).slice() },
     curses: A.trialN ? A.trialN(run) : 0, bossesPast: Math.max(0, Math.floor((res.win ? lv : lv - 1) / 5) - 5),
     end: { lv, foe: res.enemy.full, key: res.enemy.key, turns: res.turns, win: res.win }, t: Date.now(),
   };
@@ -12038,10 +12141,14 @@ function sumPage(m) {
   // Tyche's dice: the fight you were most likely to lose, and the last fight played again (Toby 17 Dec)
   const c = m.closest; const R = L.risk; const rp = L.replay;
   let dice = '';
-  if (R && R.lose > 0) dice += `<p class="lead"><b>Riskiest win:</b> level ${R.level}, ${esc(R.foe)}. Play that fight 100 times and you lose it ${R.lose}.</p>`;
-  else if (R) dice += `<p class="lead"><b>Riskiest win:</b> none. No fight you won was ever in doubt.</p>`;
-  if (!e.win && rp) dice += `<p class="lead"><b>The fight that ended it:</b> ${esc(e.foe || '')}. Play it 100 times and you win it ${rp.wins}.${rp.wins >= 50 ? ' The dice went against you.' : rp.wins === 0 ? ' No roll would have saved you.' : ''}</p>`;
-  else if (e.win && rp) dice += `<p class="lead"><b>The last fight:</b> play it 100 times and you win it ${rp.wins}.</p>`;
+  // counts out of 1,000 (Toby 17 Dec); summaries saved before 2.5 counted out of 100
+  const of = x => (x && x.of) || 100; const oo = x => k1000(of(x));
+  const fl = (L.fated || []).filter(f => !f.won && f.level === e.lv).pop();
+  if (R && R.lose > 0) dice += `<p class="lead"><b>Riskiest win:</b> level ${R.level}, ${esc(R.foe)}. Play that fight ${oo(R)} times and you lose it ${k1000(R.lose)}.</p>`;
+  else if (R) dice += `<p class="lead"><b>Riskiest win:</b> none. Every fight you won, you win ${oo(R)} times in ${oo(R)}.</p>`;
+  if (!e.win && rp) dice += `<p class="lead"><b>The fight that ended it:</b> ${esc(e.foe || '')}. Play it ${oo(rp)} times and you win it ${k1000(rp.wins)}.${fl ? ` <i>${esc(fl.line)}</i>` : rp.wins >= of(rp) / 2 ? ' The dice went against you.' : rp.wins === 0 ? ' No roll would have saved you.' : ''}</p>`;
+  else if (e.win && rp) dice += `<p class="lead"><b>The last fight:</b> play it ${oo(rp)} times and you win it ${k1000(rp.wins)}${rp.wins === of(rp) ? ', every single time' : ''}.</p>`;
+  for (const f of (L.fated || []).filter(f => f.won).slice(-3)) dice += `<p class="lead"><b>Against the odds:</b> level ${f.level}, ${esc(f.foe)}. You win that fight ${timesTxt(f.w)}. <i>${esc(f.line)}</i></p>`;
   if (c) dice += `<p class="tiny">Closest call: ${c.pct <= 0 ? 'back from the dead' : pctTxt(c.pct) + ' health left'} at level ${c.level} against ${esc(c.foe)}.${m.longest ? ` Longest fight: ${m.longest.turns} turns at level ${m.longest.level}.` : ''}</p>`;
   if (L.score != null) dice += `<p class="tiny">Luck score ${L.score}% (50% is average): ${L.score >= 60 ? 'Tyche smiled on you' : L.score <= 40 ? 'Tyche looked away' : 'fair dice'}.</p>`;
   h += `<div class="sblk"><span class="k">Tyche's dice</span>${dice || '<p class="lead">The dice were never thrown.</p>'}</div>`;
@@ -12281,10 +12388,10 @@ function sheetHowto() {
 <p>No set bonuses: every piece works on its own, and you can mix them. Common and plain pieces are strong at once and never train you. Gold, Mythic and Divine pieces train you each time you do what their card says: the numbers they give grow on you, for the whole run and without limit, and you keep them when the piece comes off. A few living Divines grow themselves with every win. Mythic pieces carry one small cost. Divine pieces, only from boss chests, carry the biggest gifts and the biggest costs.</p>
 <h3 class="h3">Classes</h3><p>Pick a class at level 2 and change it once a chapter. Each one suits a way of fighting, and the one that suits your gear is marked.</p>
 <h3 class="h3">Lessons</h3><p>After the minor omen at levels 3, 8, 13, 18 and 23 a god teaches you: pick 1 of 3 Lessons, each a straight multiplier for the rest of the run, such as attack x1.25 or gold x1.3. The Road of Wisdom gives 4 to pick from and makes them 50% stronger.</p>
-<h3 class="h3">Battle stance</h3><p>Before each fight pick a stance. The safer the stance, the less gold the fight pays. Balanced is plain. Shield takes 50% less and hits 15% softer, for 15% less gold. Feint adds 15% crit and 10% dodge for 15% less damage, and 5% more gold. Fury hits 30% harder and takes 40% more, for 15% more gold. Greedy skips your first turn and the foe hits 70% harder, for 30% more gold.</p>
+<h3 class="h3">Battle stance</h3><p>Before each fight pick a stance. The safer the stance, the less gold the fight pays. Balanced is plain. Shield takes 40% less and hits 20% softer, for 20% less gold. Feint adds 15% crit and 10% dodge for 15% less damage, and 5% more gold. Fury hits 30% harder and takes 40% more, for 15% more gold. Greedy skips your first turn and the foe hits twice as hard, for 30% more gold.</p>
 <h3 class="h3">Foes</h3><p>Every foe has a quirk you see before the fight, and its next move shows over its head. Every level is a little harder than the last and each chapter is a big step up, on the foes' own curve: they never look at how strong you are. A good build wins easily, a weak one falls hard. Before a fight that could go either way the Fates waver, and before one you would likely lose they frown.</p>
 <h3 class="h3">Spoils</h3><p>Every win drops 3 random pieces. Wear, store or sell each one. Sometimes one is a Nectar: it goes on your belt by itself (up to ${A.beltMax(S.run)}), and sells only when the belt is full. Drink them between fights. After a boss you also open its chest and pick 1 of 3.</p>
-<h3 class="h3">The agora and the Forge</h3><p>Every piece costs the same, and each one you buy doubles the price of the next. A reroll starts at 50 gold at level 4 and rises each chapter, and every reroll in the same visit costs 3 times the last. From level 14 the agora has a Forge: merge two pieces of the same rarity into one piece a rarity higher, twice a visit (the second costs half as much again). Hephaestus's children can forge sooner and for less. The agora picks most of its pieces to suit the gear you wear.</p>
+<h3 class="h3">The agora and the Forge</h3><p>Every piece costs the same, and each one you buy doubles the price of the next. A reroll starts at 15 gold and rises each chapter, and every reroll in the same visit costs 3 times the last. From level 14 the agora has a Forge: merge two pieces of the same rarity into one piece a rarity higher, twice a visit (the second costs half as much again). Hephaestus's children can forge sooner and for less. The agora picks most of its pieces to suit the gear you wear.</p>
 <h3 class="h3">Omens</h3><p>Pick 1 of 3. Minor omens are small gifts. Major omens include pacts: a gift with no cap and a plague you must plan around. Only one pact per run. An omen that would only repeat what you already hold is not offered, and omens you passed over wait behind fresh ones. Beat the god at level 25 once and mega omens open: from level 10, wear 5 or more pieces that pull the same way and a major omen may offer a mega omen. A mega is a pact pushed to the limit, with a heavy plague. Taking one replaces your pact. From level 8 some major offers bring a fourth card, a curse omen: a big gift with a cost that never lifts. Taking it uses your pick.</p>
 <h3 class="h3">The maths</h3><p class="mono">Hit = attack x (1 + bonus%) x multipliers</p><p>Crits, extra strikes, burn, lightning and life drain stack on top. Crit chance past 100% is not wasted: every hit crits, and the rest is the chance of a second crit on the same hit. Armour cuts damage: 100 armour halves it. After each win you get gold and ${A.INTEREST}% interest on the gold you hold. Turn on Show the maths in Settings to see every hit's sum in the fight log.</p>
 <h3 class="h3">Endless</h3><p>Beat the god at level 25 and you can take your crown or walk on. Endless has no cap: new lands open past level 25, then the chapters repeat as Risen foes, and every chapter is a bigger step up than the last, every boss chest holds a Divine piece, a god returns every 25 levels, and from level 51 every foe has two quirks.</p>
@@ -13806,18 +13913,73 @@ const END_SCENES = {
   ],
 };
 const ES_W = 128, ES_H = 72;
+const END_SCENE_PX = {}; // pixels per scene unit for each scene (default 2: 256 x 144 canvas, scene drawn in 128 x 72 units)
+const END_SCENE_NATIVE = {}; // scenes that draw in canvas pixels themselves (no scale), set by the scene's own file
 function esRng(s) { s = (s * 9973 + 17) >>> 0; return () => { s = (s * 1103515245 + 12345) & 0x7fffffff; return s / 0x7fffffff; }; }
 function esMix(a, b, t) { const p = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)); const x = p(a), y = p(b); return '#' + x.map((v, i) => Math.round(v + (y[i] - v) * Math.max(0, Math.min(1, t))).toString(16).padStart(2, '0')).join(''); }
-function esKit(c) {
-  const R = (x, y, w, h, col) => { c.fillStyle = col; c.fillRect(Math.round(x), Math.round(y), Math.max(1, Math.round(w)), Math.max(1, Math.round(h))); };
-  const P = (x, y, col) => R(x, y, 1, 1, col);
-  const sky = (top, bot, h) => { for (let y = 0; y < h; y++) { const t = y / h; R(0, y, ES_W, 1, esMix(top, bot, t)); if (y % 2 === 0 && y > 2) for (let x = (y / 2) % 2; x < ES_W; x += 4) P(x, y, esMix(top, bot, t + 0.06)); } };
-  const stars = (n, seed, maxY, a) => { const r = esRng(seed); for (let i = 0; i < n; i++) { const x = r() * ES_W, y = r() * maxY; if (r() < a) P(x, y, r() < 0.3 ? '#fff6d8' : '#a89cc8'); } };
-  const ridge = (base, amp, col, seed) => { const r = esRng(seed); let h = base; for (let x = 0; x < ES_W; x++) { h += (r() - 0.5) * amp; h = Math.max(base - amp * 2, Math.min(base + amp, h)); R(x, h, 1, ES_H - h, col); } };
-  const circ = (cx, cy, rd, col) => { for (let y = -rd; y <= rd; y++) { const w = Math.round(Math.sqrt(rd * rd - y * y)); R(cx - w, cy + y, w * 2 + 1, 1, col); } };
-  const person = (x, y, col) => { R(x + 1, y - 7, 2, 2, col); R(x, y - 5, 4, 3, col); R(x, y - 2, 1, 2, col); R(x + 3, y - 2, 1, 2, col); };
-  const column = (x, top, bot, m, s) => { R(x - 1, top, 6, 2, m); R(x, top + 2, 4, bot - top - 4, m); R(x + 3, top + 2, 1, bot - top - 4, s); R(x - 1, bot - 2, 6, 2, m); };
-  return { R, P, sky, stars, ridge, circ, person, column };
+function esKit(c, W = ES_W, H = ES_H) {
+  // sc = art pixels per scene unit (2 when the scene is drawn at 256 x 144 in 128 x 72 units): shapes snap to the finer grid
+  const sc = Math.max(1, Math.round((c.getTransform ? c.getTransform().a : 1) || 1)); const u = 1 / sc; const q = v => Math.round(v * sc) / sc;
+  const R = (x, y, w, h, col) => { c.fillStyle = col; c.fillRect(q(x), q(y), Math.max(u, q(w)), Math.max(u, q(h))); };
+  const P = (x, y, col) => R(x, y, u, u, col);
+  const sky = (top, bot, h) => { for (let y = 0; y < h; y += u) { const t = y / h; R(0, y, W, u, esMix(top, bot, t)); } const r = esRng(h * 7); for (let i = 0; i < W * h * 0.06; i++) { const y = r() * h; P(r() * W, y, esMix(top, bot, y / h + 0.05)); } };
+  const stars = (n, seed, maxY, a) => { const r = esRng(seed); for (let i = 0; i < n; i++) { const x = r() * W, y = r() * maxY; if (r() < a) { const big = r() < 0.15; const col = r() < 0.3 ? '#fff6d8' : '#a89cc8'; P(x, y, col); if (big && sc > 1) { P(x - u, y, 'rgba(255,246,216,0.4)'); P(x + u, y, 'rgba(255,246,216,0.4)'); P(x, y - u, 'rgba(255,246,216,0.4)'); P(x, y + u, 'rgba(255,246,216,0.4)'); } } } };
+  const ridge = (base, amp, col, seed) => { const r = esRng(seed); let h = base; for (let x = 0; x < W; x += u) { h += (r() - 0.5) * amp * (sc > 1 ? 0.7 : 1); h = Math.max(base - amp * 2, Math.min(base + amp, h)); R(x, h, u, H - h, col); } };
+  const circ = (cx, cy, rd, col) => { for (let y = -rd; y <= rd; y += u) { const w = q(Math.sqrt(Math.max(0, rd * rd - y * y))); R(cx - w, cy + y, w * 2 + u, u, col); } };
+  const shade = (col, f) => /^#/.test(col) ? esMix(col, '#000000', f) : col; const lite = (col, f) => /^#/.test(col) ? esMix(col, '#ffffff', f) : col;
+  // a townsperson about 4 x 8 units: hair, face, tunic with a belt and a shaded side, arms and legs (fine grid detail)
+  const person = (x, y, col, seed) => { const r = esRng((seed || 0) + Math.round(x * 7)); const skin = ['#e0b088', '#c89068', '#a87050'][Math.floor(r() * 3)]; const hair = ['#2a1a12', '#5a3a1a', '#1a1414', '#8a8078'][Math.floor(r() * 4)];
+    R(x + 0.5, y - 8, 2, 2, skin); R(x + 0.5, y - 8.5, 2, 1, hair); R(x + 0.5, y - 8, 0.5, 1, hair); P(x + 1.5, y - 7, shade(skin, 0.35));
+    R(x, y - 6, 3, 4, col); R(x + 2.5, y - 6, 0.5, 4, shade(col, 0.3)); R(x, y - 6, 0.5, 3.5, lite(col, 0.15)); R(x, y - 4, 3, 0.5, shade(col, 0.45));
+    R(x - 0.5, y - 5.5, 0.5, 3, skin); R(x + 3, y - 5.5, 0.5, 3, skin); R(x + 0.5, y - 2, 0.5, 2, skin); R(x + 2, y - 2, 0.5, 2, skin); R(x + 0.5, y - 0.5, 1, 0.5, '#2a1a12'); R(x + 2, y - 0.5, 1, 0.5, '#2a1a12'); };
+  // a Doric column: capital, fluted shaft with light on the left, base
+  const column = (x, top, bot, m, s) => { R(x - 1, top, 6, 1, lite(m, 0.15)); R(x - 1, top + 1, 6, 0.5, s); R(x - 0.5, top + 1.5, 5, 0.5, m); R(x, top + 2, 4, bot - top - 4, m);
+    for (let i = 0.5; i < 4; i += 1) R(x + i, top + 2, 0.5, bot - top - 4, shade(m, 0.12)); R(x, top + 2, 0.5, bot - top - 4, lite(m, 0.25)); R(x + 3.5, top + 2, 0.5, bot - top - 4, s);
+    R(x - 1, bot - 2, 6, 1, m); R(x - 1, bot - 1, 6, 1, s); R(x - 1, bot - 2, 6, 0.5, lite(m, 0.2)); };
+  // a village house: plastered wall with specks and a shaded side, tiled roof, door, a window (lit or dark)
+  const house = (x, y, w, h, lit, wall) => { const wl = wall || '#c8b89a'; const r = esRng(Math.round(x * 13 + w)); R(x, y - h, w, h, wl); R(x + w - 0.5, y - h, 0.5, h, shade(wl, 0.18)); R(x, y - 0.5, w, 0.5, shade(wl, 0.25));
+    for (let i = 0; i < w * h * 0.5; i++) P(x + r() * (w - 0.5), y - h + r() * (h - 0.5), shade(wl, 0.08 + r() * 0.08));
+    R(x - 1, y - h - 1, w + 2, 1, '#a04a3a'); R(x - 0.5, y - h - 1.5, w + 1, 0.5, '#8a3a2a'); R(x, y - h - 2, w, 0.5, '#7a3226');
+    for (let tx = x - 1; tx < x + w + 1; tx += 1) { P(tx, y - h - 1, '#c0604a'); P(tx + 0.5, y - h - 0.5, '#6a2a20'); } R(x - 1, y - h, w + 2, 0.5, 'rgba(0,0,0,0.25)');
+    const dx = x + (w > 7 ? 1 : w - 3); R(dx, y - 3, 1.5, 3, '#4a2a18'); P(dx + 1, y - 1.5, '#c8a060');
+    const wx = x + w - 3; R(wx, y - h + 1.5, 2, 1.5, lit || '#2a2024'); if (lit) { R(wx, y - h + 1.5, 2, 0.5, lite(lit, 0.4)); } R(wx - 0.5, y - h + 3, 3, 0.5, lite(wl, 0.3)); P(wx + 0.5, y - h + 1.5, shade(lit || '#2a2024', 0.3)); };
+  // an olive tree: twisted trunk, layered silver-green leaves
+  const olive = (x, y, dark) => { const tr = dark ? '#2a1a14' : '#4a3222', g = dark ? ['#16201a', '#1e2a1e', '#26342a'] : ['#3a5430', '#4a6a3a', '#6a8a52']; const r = esRng(Math.round(x * 31 + y));
+    R(x - 0.5, y - 6, 1, 6, tr); R(x, y - 6, 0.5, 6, shade(tr, 0.3)); P(x - 1, y - 0.5, tr); P(x + 0.5, y - 3.5, lite(tr, 0.2)); R(x - 1.5, y - 7, 1, 1.5, tr);
+    [[-1.5, -9, 2.6, 0], [1.5, -9.5, 2.4, 0], [0, -11, 2.6, 1], [-2.5, -8, 1.8, 0], [2.5, -8, 1.6, 0]].forEach(([dx, dy, rd, hi]) => circ(x + dx, y + dy, rd, g[1 + hi]));
+    for (let i = 0; i < 14; i++) P(x - 4 + r() * 8, y - 12.5 + r() * 6, r() < 0.5 ? g[2] : g[0]); for (let i = 0; i < 5; i++) P(x - 3 + r() * 6, y - 12 + r() * 3, dark ? '#3a4a3a' : '#a8b890'); };
+  // a temple roof: stepped gable on the fine grid, dark tympanum, cornice lines
+  const pediment = (x, y, w, h, m, s) => { for (let i = 0; i < h; i += 0.5) { const inset = i * (w / 2) / h; R(x + inset, y - i, w - inset * 2, 0.5, (i * 2) % 2 ? m : lite(m, 0.1)); }
+    for (let i = 1.5; i < h - 1; i += 0.5) { const inset = i * (w / 2) / h + 1.5; if (w - inset * 2 > 0) R(x + inset, y - i, w - inset * 2, 0.5, shade(m, 0.18)); }
+    R(x - 1, y, w + 2, 1, lite(m, 0.2)); R(x - 1, y + 1, w + 2, 0.5, s); for (let tx = x; tx < x + w; tx += 2) R(tx, y + 1.5, 1, 1, shade(m, 0.1)); };
+  // a jagged crack from x0 to x1: dark gap w wide with a glowing rim, drawn as one line on the fine grid. Returns its corner points.
+  const crack = (x0, x1, y0, yAmp, seed, w, rim, glow) => {
+    const r = esRng(seed); const pts = [[x0, y0 + (r() - 0.5) * yAmp]]; while (pts[pts.length - 1][0] < x1) pts.push([pts[pts.length - 1][0] + 3 + r() * 5, y0 + (r() - 0.5) * yAmp]);
+    if (w <= 0) return pts; let j = 0;
+    for (let x = x0; x < x1; x += u) { while (j < pts.length - 2 && x > pts[j + 1][0]) j++; const A = pts[j], B = pts[j + 1]; const y = A[1] + (B[1] - A[1]) * Math.min(1, (x - A[0]) / (B[0] - A[0]));
+      const ww = w * (0.6 + 0.4 * Math.sin(x * 0.9 + seed)); R(x, y - ww / 2, u, ww, '#0a0408'); P(x, y - ww / 2 - u, rim); if (glow) P(x, y + ww / 2, glow); }
+    return pts;
+  };
+  return { R, P, sky, stars, ridge, circ, person, column, house, olive, pediment, crack, sc, u };
+}
+// a sprite as a flat coloured shadow (the gods watching from the sky), at the game's own pixel size, feet at (x, y)
+const ES_SHADOW = new Map();
+function esShadow(c, s, x, y, h, col, alpha, flip) {
+  if (!s || !s.img) return; const k = h / s.img.height; const im0 = esPix(s.img, s.img.width * k, h); const key = im0.width + 'x' + im0.height + col;
+  let m = ES_SHADOW.get(s.img); if (!m) { m = new Map(); ES_SHADOW.set(s.img, m); } let im = m.get(key);
+  if (!im) { im = document.createElement('canvas'); im.width = im0.width; im.height = im0.height; const x2 = im.getContext('2d'); x2.drawImage(im0, 0, 0); x2.globalCompositeOperation = 'source-in'; x2.fillStyle = col; x2.fillRect(0, 0, im.width, im.height); if (m.size > 40) m.clear(); m.set(key, im); }
+  c.save(); c.globalAlpha = alpha; c.imageSmoothingEnabled = false; const top = Math.round(y - (s.foot || s.img.height) * k);
+  if (flip) { c.translate(Math.round(x + im.width / 2), 0); c.scale(-1, 1); c.drawImage(im, 0, top); } else c.drawImage(im, Math.round(x - im.width / 2), top);
+  c.restore();
+}
+// a sprite at the game's own pixel size: shrink it to h scene units with hard pixels first, so a finer scene never sharpens the
+// hero or the foes (Toby 17 Dec: characters at the standard pixel rate, backgrounds at more)
+const ES_PIX = new Map();
+function esPix(img, w, h) {
+  w = Math.max(1, Math.round(w)); h = Math.max(1, Math.round(h)); let m = ES_PIX.get(img); if (!m) { m = new Map(); ES_PIX.set(img, m); }
+  const key = w + 'x' + h; let cv = m.get(key);
+  if (!cv) { cv = document.createElement('canvas'); cv.width = w; cv.height = h; const x = cv.getContext('2d'); x.imageSmoothingEnabled = false; x.drawImage(img, 0, 0, w, h); m.set(key, cv); }
+  return cv;
 }
 // the hero, in the gear they finished in, standing with feet at (x, y)
 function esHero(c, run, x, y, flip, maxH) {
@@ -13825,8 +13987,9 @@ function esHero(c, run, x, y, flip, maxH) {
   if (!s || !s.img) return;
   const k = Math.min(1, (maxH || 34) / s.img.height); const w = s.img.width * k, h = s.img.height * k;
   c.save(); c.imageSmoothingEnabled = false;
-  if (flip) { c.translate(Math.round(x + w / 2), 0); c.scale(-1, 1); c.drawImage(s.img, 0, Math.round(y - (s.foot || s.img.height) * k), w, h); }
-  else c.drawImage(s.img, Math.round(x - w / 2), Math.round(y - (s.foot || s.img.height) * k), w, h);
+  const im = esPix(s.img, w, h); const W2 = im.width, H2 = im.height;
+  if (flip) { c.translate(Math.round(x + W2 / 2), 0); c.scale(-1, 1); c.drawImage(im, 0, Math.round(y - (s.foot || s.img.height) * k), W2, H2); }
+  else c.drawImage(im, Math.round(x - W2 / 2), Math.round(y - (s.foot || s.img.height) * k), W2, H2);
   c.restore();
 }
 const ES_DRAW = {
@@ -13841,12 +14004,16 @@ const ES_DRAW = {
   },
   // the valley: the crack in the hills glows, then closes as the light comes down
   valley(c, t, run) {
-    const K = esKit(c); K.sky(esMix('#1a1030', '#5a3a5a', t), esMix('#4a2a4a', '#f0b070', t), 40); K.stars(30, 5, 24, 1 - t);
+    const K = esKit(c); K.sky(esMix('#1a1030', '#6a4a6a', t), esMix('#4a2a4a', '#f8c080', t), 44); K.stars(30, 5, 24, 1 - t);
+    // the gods watch from the sky as shadows, and the sun comes up as the crack closes (Toby 17 Dec)
+    const gods = ['zeus', 'athena', run.god || 'ares', 'poseidon'].filter((g, i, a) => a.indexOf(g) === i).slice(0, 3);
+    gods.forEach((g, i) => { const e = A.ENEMIES[g]; let sp = null; try { sp = e && G.foe8(e.art || g, 0, false, true); } catch (err) { sp = null; }
+      if (sp) esShadow(c, sp, 20 + i * 44, 42, 46, esMix('#140a22', '#4a2a3a', t), Math.min(0.6, 0.2 + t * 0.6), i === 0); });
+    const sun = 50 - t * 22; K.circ(98, sun, 11, 'rgba(255,200,120,0.25)'); K.circ(98, sun, 8, esMix('#e8704a', '#ffe0a0', t)); K.circ(98, sun, 6, esMix('#f0905a', '#fff4d0', t));
     K.ridge(30, 2, '#3a2a48', 21); K.ridge(38, 2.5, '#2a2a3a', 22); K.R(0, 44, ES_W, 28, esMix('#1e2a22', '#3a5a2a', t));
-    const r = esRng(31); for (let i = 0; i < 8; i++) { const x = 40 + i * 6, h = 4 + Math.floor(r() * 3); K.R(x, 42 - h, 5, h, '#c8b89a'); K.R(x, 41 - h, 5, 1, '#a04a3a'); }
+    const r = esRng(31); for (let i = 0; i < 8; i++) { const x = 38 + i * 7, h = 4 + Math.floor(r() * 3); K.house(x, 42, 6, h, t > 0.5 ? '#ffd06a' : null); }
     K.R(62, 30, 6, 12, '#e8e0d4'); K.R(60, 28, 10, 2, '#c8b89a');
-    const open = Math.max(0, 1 - t * 1.25); const rc = esRng(41); let x = 0, y = 58;
-    while (x < ES_W) { const nx = x + 3 + rc() * 4, ny = 54 + rc() * 10; const w = Math.max(0, Math.round(3 * open)); if (w) { K.R(x, Math.min(y, ny) - w / 2, nx - x, w, '#0a0408'); K.R(x, Math.min(y, ny) - w / 2 - 1, nx - x, 1, esMix('#f0603a', '#ffd06a', 1 - open)); } x = nx; y = ny; }
+    const open = Math.max(0, 1 - t * 1.25); K.crack(0, ES_W, 58, 9, 41, 3 * open, esMix('#f0603a', '#ffd06a', 1 - open), 'rgba(255,120,60,0.5)');
     if (t > 0.2) { const b = Math.min(1, (t - 0.2) * 2); for (let i = 0; i < 6; i++) K.R(52 + i * 4, 0, 2, 72 * b, 'rgba(255,230,170,0.18)'); }
   },
   // the temple: the doors swing open and the town walks out into the sun
@@ -13854,7 +14021,7 @@ const ES_DRAW = {
     const K = esKit(c); K.sky('#f0a868', '#ffe6b0', 52); K.circ(108, 14, 7, '#fff2c8');
     K.R(0, 52, ES_W, 20, '#4a6a2a'); K.R(0, 52, ES_W, 1, '#6a8a3a');
     K.R(24, 20, 72, 32, '#d8d0c4'); for (let i = 0; i < 6; i++) K.column(26 + i * 13, 22, 50, '#e8e0d4', '#a89e90');
-    for (let i = 0; i < 18; i++) K.R(24 + i * 2, 20 - i, 72 - i * 4, 1, i % 2 ? '#c8b89a' : '#d8ccb4');
+    K.pediment(22, 19, 76, 16, '#d8ccb4', '#a89e8e');
     K.R(20, 50, 80, 2, '#b8ae9e'); K.R(16, 52, 88, 2, '#a89e8e');
     const open = Math.min(1, t * 1.8); K.R(52, 30, 16, 20, '#ffd88a'); const dw = Math.round(8 * (1 - open)); K.R(52, 30, dw, 20, '#5a3a22'); K.R(68 - dw, 30, dw, 20, '#5a3a22');
     if (t > 0.3) { const n = Math.floor((t - 0.3) * 14); const cols = ['#5a2a2a', '#2a3a5a', '#5a4a2a', '#3a2a4a']; for (let i = 0; i < n; i++) { const ph = (t - 0.3) * 1.4 - i * 0.08; if (ph <= 0) continue; const side = i % 2 ? 1 : -1; K.person(58 + side * ph * 50, 54 + (i % 3), cols[i % 4]); } }
@@ -13864,8 +14031,7 @@ const ES_DRAW = {
   split(c, t, run, calm) {
     const K = esKit(c); K.sky('#0a0614', '#3a1424', 40); K.stars(50, 7, 30, 1);
     K.ridge(34, 2, '#24142a', 51); K.R(0, 40, ES_W, 32, '#1a1220');
-    const len = Math.min(1, t * 1.3) * ES_W; const rc = esRng(77); let x = 0, y = 52;
-    while (x < len) { const nx = x + 2 + rc() * 3, ny = 46 + rc() * 14; K.R(x, Math.min(y, ny) - 1, nx - x, 3, '#000000'); K.R(x, Math.min(y, ny) - 2, nx - x, 1, '#e0402a'); K.P(x, Math.min(y, ny) + 2, '#ff8a3a'); x = nx; y = ny; }
+    const len = Math.min(1, t * 1.3) * ES_W; K.crack(0, len, 53, 12, 77, 3, '#e0402a', '#ff8a3a');
     if (!calm && t > 0.4 && t < 0.6) c.translate((Math.random() - 0.5) * 2, 0);
     esHero(c, run, 20, 46);
   },
@@ -13883,7 +14049,8 @@ function playEndScene(kind, done, runIn) {
   if (!shots || !run || (navigator.webdriver && !window.ARES_SCENE_TEST) || window.ARES_SCENE_SKIP) { done(); return; }
   if (ES_NOW) ES_NOW.finish(false);
   const el = document.createElement('div'); el.id = 'endScene'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Scene');
-  el.innerHTML = `<canvas width="${ES_W}" height="${ES_H}"></canvas><p class="estext"></p><button class="esskip" data-es="skip">Tap to skip</button>`;
+  const k = END_SCENE_PX[kind] || 2; const nat = !!END_SCENE_NATIVE[kind];
+  el.innerHTML = `<canvas width="${ES_W * k}" height="${ES_H * k}"></canvas><p class="estext"></p><button class="esskip" data-es="skip">Tap to skip</button>`;
   document.body.appendChild(el);
   const cv = el.querySelector('canvas'), c = cv.getContext('2d'), tx = el.querySelector('.estext');
   const total = shots.reduce((a, s) => a + s.s, 0); const calm = !!(S.opts && S.opts.calm); let t0 = null, last = -1, ended = false;
@@ -13895,15 +14062,15 @@ function playEndScene(kind, done, runIn) {
     if (sec >= total + 0.4) { finish(); return; }
     let at = 0, i = 0; while (i < shots.length - 1 && sec >= at + shots[i].s) { at += shots[i].s; i++; }
     const sh = shots[i], t = Math.min(1, (sec - at) / sh.s);
-    c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, ES_W, ES_H); ES_DRAW[sh.draw](c, t, run, calm);
-    const fade = Math.min(1, t * sh.s / 0.35, (1 - t) * sh.s / 0.35); c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = `rgba(0,0,0,${(1 - fade).toFixed(2)})`; c.fillRect(0, 0, ES_W, ES_H);
+    c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, ES_W * k, ES_H * k); if (!nat) c.setTransform(k, 0, 0, k, 0, 0); c.imageSmoothingEnabled = false; ES_DRAW[sh.draw](c, t, run, calm);
+    const fade = Math.min(1, t * sh.s / 0.35, (1 - t) * sh.s / 0.35); c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = `rgba(0,0,0,${(1 - fade).toFixed(2)})`; c.fillRect(0, 0, ES_W * k, ES_H * k);
     if (i !== last) { tx.textContent = typeof sh.text === 'function' ? sh.text(run) : sh.text ? storySlots(run, sh.text) : ''; tx.classList.toggle('estitle', !!sh.title); last = i; tx.classList.remove('in'); void tx.offsetWidth; tx.classList.add('in'); }
     requestAnimationFrame(frame);
   };
   requestAnimationFrame(frame);
 }
 // draw one moment of a scene into a canvas (for tests and the captures sheet)
-function drawEndScene(c, draw, t, run) { c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, ES_W, ES_H); ES_DRAW[draw](c, t, run || S.run, true); }
+function drawEndScene(c, draw, t, run) { const k = c.canvas.width / ES_W; const kind = Object.keys(END_SCENES).find(n => END_SCENES[n].some(x => x.draw === draw)); c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, c.canvas.width, c.canvas.height); if (!END_SCENE_NATIVE[kind]) c.setTransform(k, 0, 0, k, 0, 0); c.imageSmoothingEnabled = false; ES_DRAW[draw](c, t, run || S.run, true); }
 {
   const walkOn0 = ACT.walkOn;
   ACT.walkOn = function () { const args = arguments; if (!storyOn() || !S.run || !S.run.won || S.run.endless) { walkOn0.apply(this, args); return; } playEndScene('on', () => walkOn0.apply(this, args)); };
@@ -13932,9 +14099,9 @@ END_SCENES.intro = [
 function esSprite(c, s, x, y, h, o) {
   if (!s || !s.img) return; o = o || {}; const k = h / s.img.height; const w = s.img.width * k;
   c.save(); c.imageSmoothingEnabled = false; if (o.alpha != null) c.globalAlpha = o.alpha;
-  const top = Math.round(y - (s.foot || s.img.height) * k);
-  if (o.flip) { c.translate(Math.round(x + w / 2), 0); c.scale(-1, 1); c.drawImage(s.img, 0, top, w, h); }
-  else c.drawImage(s.img, Math.round(x - w / 2), top, w, h);
+  const top = Math.round(y - (s.foot || s.img.height) * k); const im = esPix(s.img, w, h);
+  if (o.flip) { c.translate(Math.round(x + im.width / 2), 0); c.scale(-1, 1); c.drawImage(im, 0, top, im.width, im.height); }
+  else c.drawImage(im, Math.round(x - im.width / 2), top, im.width, im.height);
   c.restore();
 }
 const ES_HS = 24; // the hero's height in the opening (smaller than the closing scenes: the town is in shot)
@@ -13946,8 +14113,8 @@ function introRun() {
   return { gear, look, god: r.god || (S.setup && S.setup.god) || 'ares', name: r.name || 'hero', seed: 'intro' };
 }
 // olive tree and a small house, for the valley shots
-function esOlive(K, x, y, dark) { K.R(x, y - 6, 1, 6, dark ? '#2a1a14' : '#4a3222'); K.circ(x, y - 8, 3, dark ? '#1e2a1e' : '#4a6a3a'); K.P(x - 1, y - 10, dark ? '#2a3a2a' : '#6a8a4a'); }
-function esHouse(K, x, y, w, h, lit, wall) { K.R(x, y - h, w, h, wall || '#c8b89a'); K.R(x - 1, y - h - 1, w + 2, 1, '#a04a3a'); K.R(x, y - h - 2, w, 1, '#8a3a2a'); if (lit) K.R(x + Math.floor(w / 2) - 1, y - h + 2, 2, 2, lit); }
+function esOlive(K, x, y, dark) { K.olive(x, y, dark); }
+function esHouse(K, x, y, w, h, lit, wall) { K.house(x, y, w, h, lit, wall); }
 Object.assign(ES_DRAW, {
   // 1. the valley at dusk: olive trees, the town, the hero by the door
   home(c, t, run) {
@@ -13965,8 +14132,7 @@ Object.assign(ES_DRAW, {
     const K = esKit(c); K.sky(esMix('#2a1a3a', '#1a0a18', t), esMix('#e8905a', '#6a2a2a', t), 46);
     K.ridge(34, 1.5, '#4a2e48', 3); K.ridge(40, 1.5, '#3a2e3a', 4); K.R(0, 46, ES_W, 26, '#2e3a22');
     esHouse(K, 40, 48, 8, 6); esHouse(K, 50, 48, 7, 5); esHouse(K, 60, 48, 9, 7); esHouse(K, 72, 48, 7, 5); esHouse(K, 82, 48, 8, 6);
-    const len = Math.min(1, t * 1.6) * ES_W; const rc = esRng(13); let x = 0, y = 40; const pts = [];
-    while (x < len) { const nx = x + 2 + rc() * 4, ny = 36 + rc() * 8; const w = 1 + Math.round(t * 2); K.R(x, Math.min(y, ny) - 1, nx - x, w, '#0a0408'); K.R(x, Math.min(y, ny) - 2, nx - x, 1, '#ff6a2a'); K.P(x, Math.min(y, ny) + w, '#ffb04a'); pts.push([x, Math.min(y, ny)]); x = nx; y = ny; }
+    const len = Math.min(1, t * 1.6) * ES_W; const pts = K.crack(0, len, 40, 8, 13, 1 + t * 2, '#ff6a2a', '#ffb04a').filter(p => p[0] < len);
     const sm = esRng(17); for (let i = 0; i < 16; i++) { const ph = (sm() + t) % 1; K.P(sm() * len, 36 - ph * 20, 'rgba(120,90,100,0.6)'); }
     if (t > 0.45) { const n = Math.floor((t - 0.45) * 18); const r = esRng(23); for (let i = 0; i < n && pts.length; i++) { const p = pts[Math.floor(r() * pts.length)]; const up = Math.min(1, (t - 0.45 - i * 0.03) * 4); if (up <= 0) continue; K.R(p[0], p[1] - 3 * up, 2, 3 * up, '#0a0408'); K.P(p[0], p[1] - 3 * up, '#ff4a2a'); K.P(p[0] + 1, p[1] - 3 * up, '#ff4a2a'); } }
   },
@@ -14002,7 +14168,7 @@ Object.assign(ES_DRAW, {
     K.R(56, 26, 18, 30, '#3a2414'); K.R(64, 26, 1, 30, '#1a0e08'); K.R(52, 38, 26, 3, '#6a4a2a'); K.R(52, 38, 26, 1, '#8a6a3a');
     const fl = 0.75 + Math.sin(t * 30) * 0.1 * (calm ? 0 : 1); K.circ(24, 50, 3, `rgba(255,170,80,${(0.5 * fl).toFixed(2)})`); K.R(23, 50, 3, 6, '#5a3a22'); K.P(24, 48, '#ffd06a');
     const cols = ['#5a2a2a', '#2a3a5a', '#5a4a2a', '#3a2a4a', '#4a3a2a'];
-    for (let i = 0; i < 11; i++) K.person(14 + i * (i < 5 ? 7 : 8) + (i >= 5 ? 44 : 0) - (i >= 5 ? 0 : 0), 62 + (i % 2), cols[i % 5]);
+    for (let i = 0; i < 11; i++) K.person(10 + i * 5.5 + (i >= 5 ? 44 : 0), 64 + (i % 2), cols[i % 5], i);
     const r = esRng(61); for (let i = 0; i < 8; i++) { const x = 10 + r() * 108; const ph = (t * 2 + r()) % 1; K.P(x, 8 + ph * 48, 'rgba(160,140,120,0.7)'); }
     if (Math.floor(t * 6) % 2 === 0) for (let i = 0; i < 3; i++) K.R(30 + i * 30 + Math.floor(t * 6) * 4, 7, 1, 2, '#c8b8a8');
   },
@@ -14026,10 +14192,10 @@ Object.assign(ES_DRAW, {
     const K = esKit(c); K.sky(esMix('#3a2a4a', '#f0a868', t), esMix('#f0a868', '#ffe6b0', t), 46); K.circ(100, 46 - t * 10, 7, '#fff2c8');
     K.ridge(36, 1.5, '#6a4a5a', 3); K.ridge(42, 1.5, '#4a3a4a', 4); K.R(0, 50, ES_W, 22, '#4a6a2a'); K.R(0, 50, ES_W, 1, '#6a8a3a');
     K.R(8, 26, 34, 24, '#d8d0c4'); for (let i = 0; i < 4; i++) K.column(10 + i * 8, 28, 48, '#e8e0d4', '#a89e90');
-    for (let i = 0; i < 8; i++) K.R(8 + i * 2, 26 - i, 34 - i * 4, 1, i % 2 ? '#c8b89a' : '#d8ccb4');
+    K.pediment(7, 25, 36, 9, '#d8ccb4', '#a89e8e');
     K.R(4, 48, 42, 2, '#b8ae9e'); K.R(2, 50, 46, 2, '#a89e8e');
     const cols = ['#5a2a2a', '#2a3a5a', '#5a4a2a', '#3a2a4a'];
-    for (let i = 0; i < 7; i++) K.person(6 + i * 6, 50 - (i % 2) * 2, cols[i % 4]);
+    for (let i = 0; i < 7; i++) K.person(6 + i * 5.5, 52 - (i % 2), cols[i % 4], i);
     K.R(48, 60, ES_W - 48, 3, '#8a7a54');
     esHero(c, run, 56 + t * 62, 64, false, ES_HS);
   },
@@ -14061,6 +14227,101 @@ function introFire(c, rise, run, calm, tt) {
 }
 window.ARES_SCENES.intro = () => introRun();
 
+/* ---------- death scene (Toby, 17 Dec): the hero falls, the Fates cut the thread, a shade stays on the road ----------
+   Drawn at twice the pixels of the other scenes (256 x 144, END_SCENE_PX.fell = 2) as a test of finer scene art.
+   Plays when a run ends in a death with the story on, before the "fell" story card (the card waits under it).
+   Tap to skip. Uses the player and kit in screens/end-scenes.js (must load after it). Looks only. */
+END_SCENES.fell = [
+  { s: 2.8, draw: 'fall', text: 'Your road ends here, {name}.' },
+  { s: 3.6, draw: 'thread', text: 'The Fates cut the thread.' },
+  { s: 2.6, draw: 'shade', text: 'Something of you stays on the road.' },
+];
+END_SCENE_PX.fell = 2; END_SCENE_NATIVE.fell = 1; // drawn straight in 256 x 144 canvas pixels
+const FS_W = 256, FS_H = 144;
+// the hero's sprite in the gear they died in
+function fsHeroSprite(run) {
+  try { const gear = {}; A.SLOTS.forEach(sl => { const g = run.gear[sl.id]; const it = g && A.ITEMS[g.id]; if (it) gear[sl.id] = { id: it.id, art: it.art, rar: gRar(g) }; }); return G.hero8(run.look || 'crest', gear); } catch (e) { return null; }
+}
+function fsKiller(run) {
+  try { const k = run.foes && run.dead && run.foes[run.dead.level - 1]; const e = k && A.ENEMIES[k]; return e ? G.foe8(e.art || k, 0, false, true) : null; } catch (e) { return null; }
+}
+// draw a sprite h pixels tall, feet at (x, y), turned by ang (radians, around the feet), with optional alpha and tint
+const FS_TINT = new Map();
+function fsDraw(c, s, x, y, h, o) {
+  if (!s || !s.img) return; o = o || {}; let img = s.img;
+  if (o.tint) { const key = o.tint; let m = FS_TINT.get(s.img); if (!m) { m = {}; FS_TINT.set(s.img, m); }
+    if (!m[key]) { const t = document.createElement('canvas'); t.width = img.width; t.height = img.height; const x2 = t.getContext('2d'); x2.drawImage(img, 0, 0); x2.globalCompositeOperation = 'source-in'; x2.fillStyle = key; x2.fillRect(0, 0, t.width, t.height); m[key] = t; }
+    img = m[key]; }
+  const k = h / s.img.height, w = s.img.width * k, foot = (s.foot || s.img.height) * k;
+  c.save(); c.imageSmoothingEnabled = false; if (o.alpha != null) c.globalAlpha = o.alpha;
+  c.translate(Math.round(x), Math.round(y)); if (o.ang) c.rotate(o.ang); if (o.flip) c.scale(-1, 1);
+  c.drawImage(esPix(img, w / 2, h / 2), Math.round(-w / 2), Math.round(-foot), Math.round(w), Math.round(h)); c.restore(); // sprite at the game's own pixel size (half this canvas)
+}
+// the road at dusk, shared by the first and last shots
+function fsRoad(K, t, dim) {
+  K.sky(esMix('#3a1a2a', '#1a0a18', dim), esMix('#c8603a', '#4a1a22', dim), 112); K.stars(40, 81, 60, dim);
+  K.circ(200, 96, 14, esMix('#e8804a', '#6a2a2a', dim)); K.ridge(84, 2.5, '#3a1e2e', 82); K.ridge(98, 3, '#2a1622', 83);
+  K.R(0, 112, FS_W, 32, '#2a1e18'); K.R(0, 112, FS_W, 1, '#4a3a2a'); K.R(0, 118, FS_W, 10, '#3a2e22'); K.R(0, 118, FS_W, 1, '#5a4a32');
+  const r = esRng(85); for (let i = 0; i < 30; i++) K.R(r() * FS_W, 120 + r() * 7, 2, 1, '#2a2018');
+  for (let i = 0; i < 4; i++) { const x = 20 + i * 62; K.R(x, 100, 2, 14, '#1a1012'); K.R(x - 3, 102, 8, 1, '#1a1012'); }
+}
+Object.assign(ES_DRAW, {
+  // 1. the last blow: the hero staggers and falls back, the foe stands over the road
+  fall(c, t, run, calm) {
+    const K = esKit(c, FS_W, FS_H); fsRoad(K, t, 0.2 + t * 0.4);
+    const foe = fsKiller(run); if (foe) fsDraw(c, foe, 176 - (t < 0.25 ? (0.25 - t) * 40 : 0), 124, 58);
+    const fall = Math.max(0, Math.min(1, (t - 0.25) / 0.4)); const ease = fall * fall;
+    const shake = !calm && t < 0.25 ? Math.round(Math.sin(t * 120) * 1.5) : 0;
+    fsDraw(c, fsHeroSprite(run), 96 + shake - ease * 6, 124, 60, { ang: -ease * Math.PI / 2 });
+    if (fall >= 1) { const d = Math.min(1, (t - 0.65) * 3); const r = esRng(87); for (let i = 0; i < 14; i++) { const a = r() * Math.PI; K.R(70 + Math.cos(a) * d * 30, 122 - Math.sin(a) * d * 8, 2, 2, `rgba(140,110,90,${(0.7 * (1 - d)).toFixed(2)})`); } }
+    if (t > 0.2 && t < 0.28 && !calm) { c.fillStyle = 'rgba(255,240,220,0.35)'; c.fillRect(0, 0, FS_W, FS_H); }
+  },
+  // 2. the Fates: one spins, one measures, one cuts. A gold thread runs across the dark and the shears close on it.
+  thread(c, t, run, calm) {
+    const K = esKit(c, FS_W, FS_H); K.R(0, 0, FS_W, FS_H, '#0a0612'); K.stars(70, 91, FS_H, 0.8);
+    // three hooded Fates behind the thread: robes widen to the ground, eyes glint under the hoods
+    for (let i = 0; i < 3; i++) { const x = 58 + i * 74, top = 144 - (70 + (i === 1 ? 10 : 0)); const lit = i === 1 ? '#22162e' : '#1a1024';
+      for (let y = top; y < 144; y++) { const d = y - top; const w = d < 14 ? 6 + d * 0.7 : 16 + (d - 14) * 0.22; K.R(x - w, y, w * 2, 1, lit); K.R(x - w, y, 1, 1, '#2e2040'); }
+      K.R(x - 6, top + 5, 12, 9, '#06030a'); K.P(x - 3, top + 9, '#c8a0ff'); K.P(x + 2, top + 9, '#c8a0ff'); K.R(x, top - 3, 1, 3, lit); }
+    K.R(22, 40, 4, 44, '#6a4a2a'); K.circ(24, 62, 9, '#c89a3a'); K.circ(24, 62, 6, '#e8c86a'); K.R(18, 58, 12, 1, '#a07a2a'); K.R(18, 66, 12, 1, '#a07a2a');
+    const cut = t > 0.62; const ct = cut ? Math.min(1, (t - 0.62) / 0.38) : 0; const cx = 150;
+    for (let x = 30; x < FS_W; x++) {
+      let y = 62 + Math.sin(x / 14 + t * (calm ? 1 : 4)) * 1.5; let a = 1;
+      if (cut && x > cx) { y += Math.pow((x - cx) / 100, 1.4) * ct * 60; a = 1 - ct * 0.8; }
+      if (cut && x > cx - 1 && x < cx + 3) continue;
+      K.R(x, y, 1, 1, `rgba(255,214,110,${a.toFixed(2)})`); K.R(x, y - 1, 1, 1, `rgba(255,240,190,${(a * 0.35).toFixed(2)})`); K.R(x, y + 1, 1, 1, `rgba(200,140,50,${(a * 0.6).toFixed(2)})`);
+    }
+    const drop = Math.min(1, t / 0.35); const open = cut ? 0.03 : t < 0.45 ? 0.38 : 0.38 * Math.max(0.08, 1 - (t - 0.45) / 0.17);
+    const py = -50 + drop * 76; fsShears(K, cx, py, open);
+    if (cut && ct < 0.2 && !calm) { c.fillStyle = `rgba(255,250,230,${(0.5 * (1 - ct * 5)).toFixed(2)})`; c.fillRect(0, 0, FS_W, FS_H); K.circ(cx, 62, 6 + ct * 30, 'rgba(255,230,160,0.25)'); }
+  },
+  // 3. what is left: the body on the road, and a grey shade rising out of it
+  shade(c, t, run, calm) {
+    const K = esKit(c, FS_W, FS_H); fsRoad(K, 0, 0.75);
+    const s = fsHeroSprite(run); fsDraw(c, s, 90, 124, 60, { ang: -Math.PI / 2, tint: '#4a3438', alpha: 0.85 });
+    const rise = Math.min(1, t * 1.3); const bob = calm ? 0 : Math.sin(t * 8) * 1.5;
+    fsDraw(c, s, 104, 124 - rise * 10 + bob, 60, { tint: '#a8b4d0', alpha: 0.15 + rise * 0.35 });
+    const r = esRng(93); for (let i = 0; i < 22; i++) { const ph = (r() + t * (calm ? 0.3 : 0.9)) % 1; K.R(88 + r() * 32, 124 - ph * 70, 1, 2, `rgba(190,200,230,${(0.5 * (1 - ph)).toFixed(2)})`); }
+  },
+});
+// the shears of the third Fate, pivot at (x, y), blades pointing down, open = half the angle between them
+function fsShears(K, x, y, open) {
+  const len = 50;
+  const blade = (ang, side) => { for (let i = 0; i < len; i++) { const bx = x + Math.sin(ang) * i, by = y + Math.cos(ang) * i; const w = i < 6 ? 4 : Math.max(1, 8 - (i - 6) * 7 / (len - 6)); K.R(bx - w / 2, by, w, 2, '#a8acb8'); K.R(bx + (side > 0 ? w / 2 - 1 : -w / 2), by, 1, 2, '#f4f6fa'); } };
+  const handle = ang => { for (let i = 4; i < 18; i++) K.R(x - Math.sin(ang) * i - 1, y - Math.cos(ang) * i, 3, 1, '#7a5a32'); const hx = x - Math.sin(ang) * 26, hy = y - Math.cos(ang) * 26; K.circ(hx, hy, 9, '#8a6a3a'); K.circ(hx, hy, 6, '#0a0612'); };
+  handle(open); handle(-open); blade(open, -1); blade(-open, 1); K.circ(x, y, 4, '#e8c86a'); K.circ(x, y, 1, '#5a3a1a');
+}
+// a death with the story on: the scene plays before the story's "fell" card (the card waits under it); once per run
+{
+  const render0 = render;
+  render = function () {
+    const run = S.run;
+    const due = run && run.dead && !run.won && storyOn() && typeof storyRun === 'function' && !storyRun(run).shown.fell && !run.fellScene && !ES_NOW;
+    if (due && !(navigator.webdriver && !window.ARES_SCENE_TEST) && !window.ARES_SCENE_SKIP) { run.fellScene = 1; playEndScene('fell', () => {}, run); }
+    render0();
+  };
+}
+
 /* ---------- teaching pages and home tips: words only ----------
    Edit freely: every page and tip lives here and nothing else reads the wording.
    Rules for the words: plain English, two to four short sentences, no em-dashes,
@@ -14090,7 +14351,7 @@ const TEACH_PAGES = {
   poison: { t: 'Poison', icon: 'jar', p: ['Poison builds up: each hit lays another dose on the foe, and every dose hurts it each turn.', 'The longer the fight, the more it bites.'] },
   fire: { t: 'Burn', icon: 'lantern', p: ['Fire makes your hits burn the foe again on its next turn, and a burn keeps going.', 'Some pieces make a burn hotter every turn it keeps burning.'] },
   lightning: { t: 'Lightning', icon: 'bolt', p: ['Lightning gives each hit a chance to chain into another, smaller strike. A chain can chain again.'] },
-  frost: { t: 'Frost', icon: 'shield', p: ['Frost can freeze the foe so it loses a turn, or chill it so its blows hit softer for the rest of the fight.', 'Some pieces hit frozen foes harder.'] },
+  frost: { t: 'Frost', icon: 'shield', p: ['Frost can freeze the foe so it loses a turn, or chill it so its blows hit softer and yours hit harder for the rest of the fight.', 'Some pieces hit frozen foes harder.'] },
   major: { t: 'Major omens and pacts', icon: 'eye', p: ['Major omens are bigger. Some are pacts: a gift with no limit and a plague that stays all run.', 'You can only hold one pact.'] },
   road: { t: 'Roads', icon: 'sandal', p: ['A road shapes the next five levels: what you find and what you meet.', 'The next road replaces it.'] },
   clsChange: { t: 'Change class', icon: 'helm', p: ['Keep your class or become another.', 'A new class replaces the old one; they do not stack.'] },
@@ -14498,6 +14759,17 @@ window.ARES_INFO = { infoFor, mode: infoMode, show(ids) { S.sheet = { info: ids 
    Shown once per version, on the title screen, never on a first-ever launch (the Welcome page covers that). Skippable.
    Every release adds its own list to WHATS_NEW and bumps VERSION (notes/CONTRIBUTING.md). Test robots skip it unless window.ARES_WHATSNEW_TEST. */
 const WHATS_NEW = {
+  '2.5': [
+    'The road is steeper. Every level is a real step up, and bosses hit harder.',
+    'Free spoils start humble. The agora now opens three times a chapter and is where good gear is found.',
+    'Prices are lower and gold is tighter. Spend it well.',
+    'Fire, lightning and frost are stronger. A chilled foe now takes harder blows.',
+    'Shield and Greedy cost more, and some gods and classes give a smaller head start.',
+  ],
+  '2.41': [
+    'A short scene now plays when your hero falls.',
+    "Tyche's dice now count out of 1,000. Win or lose against the odds and the Fates will tell you.",
+  ],
   '2.4': [
     'A story frames the road: an opening scene, new lines all the way, and two endings.',
     'At level 15 you meet the shade of your last hero. The old level 15 bosses now wait in Endless.',
@@ -14564,7 +14836,8 @@ window.ARES_WHATSNEW = { list: whatsNewList, show: whatsNewShow, close: whatsNew
 // End of the screens: what tests can reach, then start.
 window.ARES_UI = { S, ACT, render, meta: () => META, endBattle, SND, SCENE, growLines,
   // test hooks for the 2.2 small picks (tools/small22.js)
-  t22: { fateOdds, fateHtml, FATE, calmK, calmLess, lockBlocks, rm: () => RM } };
+  t22: { fateOdds, fateHtml, FATE, calmK, calmLess, lockBlocks, rm: () => RM },
+  luck: { fatedText, fatedCheck, timesTxt, toast } }; // tools/lucktest.js
 if (hot && typeof hot.ready === 'function') hot.ready(start); else start((hot && hot.data) || {});
 })();
 
