@@ -131,6 +131,8 @@ button.card:active:not(:disabled){transform:translateY(1px)}
 .badge.mega{background:#7a1a6a;color:#fff8ec}
 .badge.curse{background:#8a1c1c;color:#fff8ec}
 .badge.your{background:var(--good);color:var(--on)}
+.badge.growb{background:var(--good);color:var(--on);margin-left:6px;align-self:center}
+.ln.grw,.ln.tagl.grw{color:var(--good);border-left:3px solid var(--good);padding-left:7px;margin:5px 0}
 .ctag{color:var(--G)}
 #app.band #panel button.ccard{padding:7px 11px;margin-bottom:6px}
 #app.band #panel button.ccard .lines{margin-top:2px}
@@ -144,6 +146,7 @@ button.card:active:not(:disabled){transform:translateY(1px)}
 .slot img{width:36px;height:36px;image-rendering:pixelated}
 .slot span{font-size:12px;color:var(--clayl);line-height:1.1;text-align:center}
 .slot.boost{box-shadow:inset 0 0 0 2px var(--G)}
+.slot.grows::after{content:"";position:absolute;top:4px;left:4px;width:0;height:0;border-left:5px solid transparent;border-right:5px solid transparent;border-bottom:8px solid var(--good)}
 .slot.off{opacity:.45}
 .slot.off::after{content:"";position:absolute;left:8px;right:8px;top:50%;height:3px;background:var(--red);transform:rotate(-20deg)}
 
@@ -947,7 +950,7 @@ const PIECE_CAP = { firstPierce: 100, dodge: 25, ls: 25, regenPct: 8, oneShotHea
 // v1.8: foes grow x1.5 a chapter (gold stays x1.3), regular foes 0.9 with chapter 1 kept as it was. Endless: x1.95 a chapter.
 const MG = Object.assign({ shipsHp: 4, shipsBack: 1.5, shipsBounce: 2, shipsBash: 3, wrathFirst: 2, wrathBoss: 1.5, wrathT: 6, wrathNew: 1, wrathStep: 0.1, mazeBack: 25, mazePct: 18, mazeBoost: 0,
   curseX: 5, curseGold: 0, euryTrain: 4, euryGrow: 1.04, queenX: 2, queenRegen: 2, amazonPer: 1, youthAtk: 0.75, delphiX: 5, chironX: 4, chironGear: 0.85, sapMax: 75, kindleBase: 10, chillMax: 60, chainMax: 4, brittle: 1 }, ENV.MG ? JSON.parse(ENV.MG) : {});
-const TUNE = { growth: 1.5, hp: 0.34, atk: 0.34, bossHp: 0.26, bossAtk: 0.26, ch: [0.7, 1.4, 2.35, 3.1, 4.3], bossCh1: 0.85, endG: END_G };
+const TUNE = { growth: 1.5, hp: 0.32, atk: 0.32, bossHp: 0.225, bossAtk: 0.225, ch: [0.7, 1.4, 2.35, 3.1, 4.3], bossCh1: 0.85, endG: END_G };
 /* ---------- Battle Stance (v1.8) ---------- */
 const STANCES = {
   balanced: { name: 'Balanced', god: '', text: 'No change.' },
@@ -957,13 +960,13 @@ const STANCES = {
   greedy: { name: 'Greedy', god: 'Midas', text: 'You skip your first turn and the foe hits twice as hard, for +30% gold from the fight.', take: 100, gold: 0.3, skip: 1 },
 };
 const LX = 0.25;
-const SHOP = { price: { 1: 30, 6: 65, 11: 115, 16: 180, 21: 270 }, buyX: 2, reroll: { 1: 15, 6: 30, 11: 60, 16: 90, 21: 135 }, rerollX: 3 }; // v2.5 (Toby 18 Dec: the shop is the way to good gear): a piece costs about two fights of pay in every chapter (was 100 to 1,500)
+const SHOP = { at: [5], price: { 1: 30, 6: 65, 11: 115, 16: 180, 21: 270 }, buyX: 2, reroll: { 1: 15, 6: 30, 11: 60, 16: 90, 21: 135 }, rerollX: 3 }; // 2.6 proposal (Toby 19 Dec: shop far too often, first one unaffordable): one shop a chapter, on its 5th level before the boss (was 2nd, 4th, 5th). v2.5 (Toby 18 Dec: the shop is the way to good gear): a piece costs about two fights of pay in every chapter (was 100 to 1,500)
 const FORGE = { cost: { B: 40, S: 90, G: 240, M: 800 }, step: 1.5, from: 14, smithFrom: 9, smithOff: 25, perVisit: 2, again: 1.5 }; // v2.3 (Toby 17 Dec: more chances to hit the Forge): opens at 14, two merges a visit, the second costs half as much again
 // Rarity by chapter (index 0 is chapter 1). Spoils: the pieces every fight hands you. Divine only in boss chests.
 const RAR_TABLE = {
   spoils: [{ C: 70, B: 20, S: 7.5, G: 2, M: 0.5 }, { C: 50, B: 30, S: 14, G: 5, M: 1 }, { C: 30, B: 32, S: 25, G: 11, M: 2 }, { C: 12, B: 20, S: 33, G: 31, M: 4 }, { C: 2.5, B: 5, S: 20, G: 65, M: 7.5 }], // v2.5: Toby's odds (18 Dec): levels 1 to 5 and 21 to 25 are his, the three chapters between slide evenly
   shop: [{ C: 25, B: 45, S: 22, G: 7, M: 1 }, { C: 10, B: 35, S: 35, G: 17, M: 3 }, { B: 20, S: 40, G: 32, M: 8 }, { S: 25, G: 55, M: 20 }, { S: 5, G: 60, M: 35 }], // v2.5: about one rarity step better than free spoils (Toby: better, but not by too much)
-  forge: [{ S: 60, G: 35, M: 5 }, { S: 50, G: 45, M: 5 }, { S: 45, G: 50, M: 5 }, { S: 40, G: 55, M: 5 }, { S: 35, G: 60, M: 5 }],
+  forge: [{ S: 60, G: 35, M: 5 }, { S: 50, G: 45, M: 5 }, { S: 40, G: 48, M: 12 }, { S: 15, G: 60, M: 25 }, { G: 60, M: 40 }],
   // the chest after each boss: pick 1 of 3
   chest: [{ S: 20, G: 55, M: 25 }, { G: 45, M: 55 }, { G: 15, M: 85 }, { M: 100 }, { M: 100 }],
   gift: [{ G: 100 }, { G: 100 }, { G: 100 }, { G: 100 }, { G: 100 }],
@@ -1111,12 +1114,10 @@ const STYLES = {
   midas: { name: 'Midas', title: 'wealth', stat: 'gold earned and spent', peak: 'late', note: 'Half the pieces earn gold after every fight. The other half grow stronger for good with every coin you spend.' },
   persephone: { name: 'Persephone', title: 'spring', stat: 'healing', peak: 'long fights', note: 'Heal by hitting and every turn. Healing past full is stored and lands on your next hit.' },
   theseus: { name: 'Theseus', title: 'the Labyrinth', stat: 'dodge', peak: 'any', note: 'Dodge hits, and every dodge strikes back.' },
-  leonidas: { name: 'Leonidas', title: 'the phalanx', stat: 'armour', peak: 'any', note: 'Stack armour, it grows every turn, and your hits add your armour.' },
   medea: { name: 'Medea', title: 'the witch', stat: 'poison', peak: 'long fights', note: 'Every hit lays a dose of poison. Doses stack, tick through armour, and sap the foe\'s attack, armour and dodge.' },
   prometheus: { name: 'Prometheus', title: 'the stolen fire', stat: 'burns', peak: 'any', note: 'Hits set the foe burning. Fire keeps burning and burns hotter every turn it burns, through armour.' },
   brontes: { name: 'Brontes', title: 'the thunder', stat: 'chain lightning', peak: 'any', note: 'Hits can chain to strike again, and again. Every third blow can fall as a thunderbolt.' },
   chione: { name: 'Chione', title: 'the snow', stat: 'frost', peak: 'bosses', note: 'Every hit chills the foe and slows its blows; hits can freeze it for a turn, and frozen foes shatter.' },
-  atropos: { name: 'Atropos', title: 'the Fates', stat: 'foe health missing', peak: 'bosses', note: 'Hit harder the more the foe is hurt, then cut the thread.' },
   penthesilea: { name: 'Penthesilea', title: 'the fury', stat: 'health missing', peak: 'any', note: 'Give up health for damage, and hit harder the more you are hurt. Dodge to stay alive.' },
   hebe: { name: 'Hebe', title: 'youth', stat: 'healing', peak: 'late', note: 'Every heal makes you bigger for the rest of the run.' },
   tydeus: { name: 'Tydeus', title: 'the rage', stat: 'fight length', peak: 'bosses', note: 'Every hit, given or taken, makes the next one harder. Dodge while it builds.' },
@@ -1223,16 +1224,6 @@ const STYLE_GEAR = {
     helmet: [{ hp: 12 }, [null, null, 'Helm of Troezen', 'Helm of Theseus', 'Bull Mask of Knossos'], { def: -5 }],
     offhand: [{ crit: 5 }, [null, null, null, 'Ball of Ariadne\'s Thread', 'Crown of Ariadne'], { hpPct: -10 }],
   },
-  leonidas: {
-    offhand: [{ def: 6 }, [null, 'Hoplite Aspis', 'Shield of Dienekes', 'Shield of Leonidas', 'Shield of the Three Hundred'], { atkPct: -10 }],
-    legs: [{ defPct: 8 }, ['Herdsman\'s Leg-wraps', null, 'Greaves of Thermopylae', 'Greaves of Leonidas', 'Greaves of Ares Enyalios'], { hpPct: -5 }],
-    helmet: [{ defTurn: 1.5 }, [null, 'Corinthian Helm', 'Helm of Dienekes', 'Helm of Leonidas', 'Helm of the Dioscuri'], { atkPct: -5 }],
-    weapon: [{ defDmg: 8 }, [null, null, 'Dory of the Agoge', 'Spear of Leonidas', 'Spear of Tyndareus'], { crit: -10 }],
-    chest: [{ hp: 25 }, ['Wool Cloak', null, 'Red Cloak of Sparta', 'Breastplate of Leonidas', 'Bell Cuirass of Menelaus'], { atkPct: -10 }],
-    gauntlet: [{ atk: 3 }, [null, null, 'Grips of Aristodemus', 'Grips of Leonidas', 'Hands of Castor'], { def: -5 }],
-    feet: [{ hp: 15 }, [null, null, null, 'Sandals of Leonidas', 'Boots of the Hot Gates'], { gf: -10 }],
-    pendant: [{ atk: 2, hp: 10 }, [null, 'Lambda Pin', null, 'Torc of Gorgo', 'Charm of Apollo Karneios'], { potionPct: -25 }],
-  },
   medea: {
     weapon: [{ venom: 6 }, [null, 'Herb Knife', 'Dagger of Colchis', 'Knife of Medea', 'Sickle of Hecate'], { hpPct: -10 }],
     gauntlet: [{ venomAmp: 15 }, [null, null, 'Gloves of Chalciope', 'Gloves of Medea', 'Hands of Circe'], { atkPct: -5 }],
@@ -1242,16 +1233,6 @@ const STYLE_GEAR = {
     legs: [{ def: 4 }, [null, 'Rope-belted Skirt', 'Greaves of Iolcus', 'Greaves of Medea', 'Greaves of Helios'], { gf: -5 }],
     feet: [{ atk: 3 }, [null, null, null, 'Sandals of Medea', 'Serpent Chariot Boots'], { hpPct: -5 }],
     offhand: [{ atk: 3, hp: 10 }, [null, null, 'Cauldron of Iolcus', 'Cauldron of Medea', 'Ram\'s Head of the Fleece'], { def: -5 }],
-  },
-  atropos: {
-    weapon: [{ fateDmg: 3 }, [null, 'Weaver\'s Shears', 'Shears of a Sibyl', 'Shears of Atropos', 'Sword of Thanatos'], { hpPct: -10 }],
-    gauntlet: [{ cut: 2 }, ['Spinner\'s Gloves', null, 'Gloves of the Moirai Priestess', 'Hands of Atropos', 'Hands of Nyx'], { atkPct: -5 }],
-    helmet: [{ fateCrit: 6 }, [null, null, 'Veil of a Sibyl', 'Veil of Atropos', 'Helm of the Keres'], { def: -5 }],
-    pendant: [{ cutHeal: 4 }, [null, 'Spindle Whorl', null, 'Thread of Lachesis', 'Thread of Life'], { potionPct: -25 }],
-    chest: [{ hp: 25 }, ['Black Shroud', null, 'Robe of the Moirai', 'Robe of Atropos', 'Mantle of Erebus'], { atkPct: -10 }],
-    legs: [{ def: 4 }, [null, 'Mourner\'s Wraps', 'Greaves of Argos', 'Greaves of Atropos', 'Greaves of the Styx'], { gf: -5 }],
-    feet: [{ atk: 3 }, [null, null, null, 'Sandals of Atropos', 'Sandals of Hypnos'], { hpPct: -5 }],
-    offhand: [{ atk: 3, hp: 10 }, [null, null, 'Loom-weight of Argos', 'Distaff of Clotho', 'Urn of the Fates'], { def: -5 }],
   },
   penthesilea: {
     weapon: [{ fury: 4, atk: 3 }, [null, 'Amazon Axe', 'Sagaris of Themiscyra', 'Axe of Penthesilea', 'Battle-axe of Ares'], { hpPct: -10 }],
@@ -1346,9 +1327,7 @@ const STYLE_FLAV = {
   achilles: ['Light enough to run in.', 'Front-rank kit. Get in first.', 'Gear of famous fast men.', 'Achilles\' own. Mind the heel.', 'A god\'s gear for the first blow. It has a price.'],
   midas: ['Every merchant starts small.', 'Counting-house kit.', 'Fit for a rich trader of Lydia.', 'Golden, obviously.', 'Wealth beyond reason, and a small catch.'],
   persephone: ['Spring work in the fields.', 'Harvest kit from Eleusis.', 'Worn by the priestesses of the Mysteries.', 'The queen of spring\'s own.', 'From the halls below. Spring comes at a price.'],
-  leonidas: ['Herding kit from the Eurotas.', 'Phalanx issue. Lock shields.', 'From the men at the Hot Gates.', 'The Spartan king\'s own.', 'Older than Sparta. It asks a price.'],
   medea: ['A herb-picker\'s kit.', 'A healer\'s tools, mostly.', 'From the court of Colchis.', 'Medea\'s own. Do not drink from it.', 'Witchcraft of the old gods, at a price.'],
-  atropos: ['A spinner\'s kit.', 'Mourning kit.', 'From the Fates\' priests.', 'The Fate who cuts. Her own.', 'From the dark before the gods. It wants its due.'],
   penthesilea: ['Riding kit from the steppe.', 'Amazon issue.', 'From the queen\'s guard.', 'Penthesilea\'s own. Still warm.', 'From Ares\' own daughters, at a price.'],
   hebe: ['Festival clothes.', 'A cupbearer\'s kit.', 'From the feasts of Olympia.', 'Hebe\'s own. Smells of nectar.', 'Youth everlasting, at a price.'],
   tydeus: ['A brawler\'s kit.', 'Scout gear.', 'From the Seven against Thebes.', 'Tydeus\' own. Dented.', 'Madness made solid, at a price.'],
@@ -1566,12 +1545,8 @@ it({ name: 'Pomegranate of the Underworld', slot: 'pendant', rar: 'D', style: 'p
 it({ name: 'Throne of the Underworld', slot: 'chest', rar: 'D', style: 'persephone', st: { regenPct: 6, ls: 15 }, cost: { atkPct: -30, foeRegen: 3 }, art: 'tunic', flav: 'Comfortable. Cold. Everyone down here heals a little.' });
 it({ name: 'Wedding Robe of Ariadne', id: 'labyrinthofdaedalus', slot: 'chest', rar: 'D', style: 'theseus', st: { dodgeCap: 25, counterX: 2 }, cost: { hpPct: -30, landMul: 1.5 }, art: 'tunic', flav: 'A gift of Dionysus to his bride. She knew the way out of the Labyrinth.' });
 it({ name: 'Trident of Poseidon', slot: 'weapon', rar: 'D', style: 'theseus', st: { counterCrit: 1, counterPierce: 1 }, cost: { hitPct: -25, hpPct: -15 }, art: 'pole', flav: 'His father\'s. It answers every miss with a wave.' });
-it({ name: 'Gates of Thermopylae', slot: 'chest', rar: 'D', style: 'leonidas', st: { defPct: 100, defTurn: 4 }, cost: { atkPct: -30, hpPct: -20 }, art: 'armor', flav: 'A narrow pass and three hundred shields. Nobody gets through. Nobody gets out.' });
-it({ name: 'Bronze Wall of Sparta', slot: 'offhand', rar: 'D', style: 'leonidas', st: { defDmg: 50, def: 30 }, cost: { hpPct: -15, potionPct: -50 }, art: 'shield', flav: 'Hesiod spent a whole poem on it. Leonidas was his descendant.' });
 it({ name: 'Robe of Glauce', slot: 'chest', rar: 'D', style: 'medea', st: { venom: 30, venomAmp: 50 }, cost: { hpPct: -25, atkPct: -20 }, art: 'tunic', flav: 'A wedding gift, from the bride\'s rival. It burned.' });
 it({ name: 'Cauldron of Rebirth', slot: 'offhand', rar: 'D', style: 'medea', st: { venomAmp: 100, venomHeal: 30 }, cost: { hpPct: -20, potionPct: -50 }, art: 'jar', flav: 'Old rams went in. Young lambs came out. Pelias was less lucky.' });
-it({ name: 'Shears of the Fates', slot: 'weapon', rar: 'D', style: 'atropos', st: { cut: 12, fateDmg: 10 }, cost: { hpPct: -25, landMul: 1.3 }, art: 'blade', flav: 'Snip.' });
-it({ name: 'Spindle of Necessity', slot: 'pendant', rar: 'D', style: 'atropos', st: { cutHeal: 25, fateDmg: 15 }, cost: { atkPct: -25, potionPct: -50 }, art: 'pendant', flav: 'Ananke spins the world on it. She lent it, briefly.' });
 it({ name: 'Spear of Ares', slot: 'weapon', rar: 'D', style: 'penthesilea', st: { fury: 15, bloodAtk: 20 }, cost: { potionPct: -50, def: -20 }, art: 'pole', flav: 'Her father\'s spear. It wants you bleeding.' });
 it({ name: 'Belt of Enyo', slot: 'legs', rar: 'D', style: 'penthesilea', st: { dodge: 20, fury: 8 }, cost: { hpPct: -30, potionPct: -25 }, art: 'legs', flav: 'Enyo, sister of Ares, who loves the sack of cities. She never stood still.' });
 it({ name: 'Ewer of Hebe', slot: 'pendant', rar: 'D', style: 'hebe', st: { growHeal: 20 }, cost: { atkPct: -20, potionPct: -30 }, art: 'potion', flav: 'One sip and you never stop growing. Or getting thirsty.' });
@@ -1837,6 +1812,7 @@ const TXT = {
   // divine gifts and all the costs
   firstMul: v => `First hit x${v}`, doubleCrit: () => 'Your first hit can crit twice', noDmgT1: () => 'Take no damage on turn 1',
   gfMul: v => `Gold from fights x${v}`, caduceus: v => `Bonus gold per kill, starting at ${v} and doubling with every win in a row (resets after a boss)`,
+  huntMark: v => `Each blow that lands marks the foe: later blows ${sg(v)}% harder for the fight`,
   takePct: v => `Take ${sg(v)}% damage`, afterFirstPct: v => `Hits after the first ${sg(v)}% damage`, atkAfterT1: v => `${sg(v)}% attack after turn 1`,
   shopPct: v => `Shop prices ${sg(v)}%`, rerollAdd: v => `Rerolls cost ${v} more gold`, bleed: v => `Lose ${v}% of max health every turn`,
   atkZero: () => 'Your attack counts for nothing (only health hits)', everyOtherHalf: () => 'Every other hit deals 50% less',
@@ -1901,7 +1877,6 @@ if (ENV.GODS11) Object.assign(GODS, {
   hera: { name: 'Hera', domain: 'Queen of the gods', lines: ['Nectar heals 30% more', 'Each Nectar you drink: +5 max health for the run'], cost: 'Jealous: -5% attack', mod: { potionPct: 30, hebe: 5, atkPct: -5 } },
   apollo: { name: 'Apollo', domain: 'God of light and prophecy', lines: ['+1% damage for every 100 gold you hold', '+2% crit chance'], cost: '-5% max health', mod: { goldDmg: 1, crit: 2, hpPct: -5 } },
   hecate: { name: 'Hecate', domain: 'Goddess of witchcraft', lines: ['Every hit lays a dose of poison: 4% of attack each turn'], cost: 'Nectar heals 20% less', mod: { venom: 4, potionPct: -20 } },
-  artemis: { name: 'Artemis', domain: 'Goddess of the hunt', lines: ['+1 arrow each turn'], cost: '-15% max health', mod: { arrows: 1, hpPct: -15 } },
   thanatos: { name: 'Thanatos', domain: 'God of death', lines: ['Foes under 4% health die at once (bosses 2%)', '+2 attack'], cost: '-10% max health', mod: { cut: 4, atk: 2, hpPct: -10 } },
   poseidon: { name: 'Poseidon', domain: 'God of the sea', lines: ['Every 3rd turn a wave hits the foe for 3% of its max health', '+15 max health'], cost: '-10% gold from fights', mod: { wave: 3, hp: 15, gf: -10 } },
 });
@@ -1916,7 +1891,7 @@ Object.assign(GODS, {
   zeus: { name: 'Zeus', domain: 'King of the gods', when: 'Steady', lines: ['A bolt opens every boss fight for 50% of its health, so bosses start in their angry half', 'Every boss you beat heals you to full', '+10% attack'], cost: 'Hera is jealous: each minor omen brings a small curse', mod: { bossBolt: 50, atkPct: 10 } },
   poseidon: { name: 'Poseidon', domain: 'God of the sea', when: 'Steady', lines: ['Every 3rd turn a wave hits the foe for 4% of its max health', '+15% max health'], cost: 'Salt water: Nectar heals 30% less', mod: { wave: 4, hpPct: 15, potionPct: -30 } },
   athena: { name: 'Athena', domain: 'Goddess of war-craft', when: 'Early', lines: ['+10 armour', 'Spoils show 4 pieces, not 3'], cost: 'Calm, never reckless: crit damage -30%', mod: { def: 10, rewardChoice: 1, cm: -0.3 } },
-  artemis: { name: 'Artemis', domain: 'Goddess of the hunt', when: 'Steady', lines: ['+1 arrow each turn', 'One more arrow for every 3 bosses you beat'], cost: 'You hunt alone: foes hit you 25% harder', mod: { arrows: 1, takePct: 25 }, bossX: { arrows: 0.34 } },
+  artemis: { name: 'Artemis', domain: 'Goddess of the hunt', when: 'Steady', lines: ['The hunt: every blow that lands marks the foe. Each mark makes your later blows on it 8% harder, all fight long'], cost: 'You hunt alone: foes hit you 15% harder', mod: { huntMark: 8, takePct: 15 } }, // v2.51: arrows gone; she marks her quarry instead (grows inside each fight, no cap)
   hera: { name: 'Hera', domain: 'Queen of the gods', when: 'Late', lines: ['Nectar heals 50% more', 'Each Nectar you drink: x1.08 max health and x1.05 attack for the run'], cost: 'You carry 1 Nectar less', mod: { potionPct: 50 }, nectarX: { hp: 1.08, atk: 1.05 }, belt: -1 },
   hades: { name: 'Hades', domain: 'God of the underworld', when: 'Late', lines: ['Heal 5% of the damage you deal', 'Each boss you beat: x1.10 attack and max health for the run'], cost: '-25% max health', mod: { ls: 5, hpPct: -25 }, bossX: { atk: 1.10, hp: 1.10 } },
   apollo: { name: 'Apollo', domain: 'God of light', when: 'Late', lines: ['+5% crit chance', 'Each boss you beat: +5% crit chance and +15% crit damage'], cost: '-12% attack', mod: { crit: 5, atkPct: -12 }, bossX: { crit: 5, cm: 0.15 } },
@@ -1938,9 +1913,7 @@ const CLASSES = {
   priestess: { name: "Priestess of Eleusis", style: "The harvest", pair: 'persephone', lines: [{ t: "Heal 10% of max health after every fight won" }, { t: "All healing +35%, spring store +50% and lands x1.3" }, { t: "-5% attack", bad: 1 }], mod: { healPct: 35, springCap: 50, springX: 1.3, killHeal: 10, atkPct: -5 } },
   skirmisher: { name: "Skirmisher", style: "The blur", pair: 'theseus', lines: [{ t: "+6% dodge, dodge cap +10%" }, { t: "Every dodge strikes back for 100% of your attack and heals 1% of max health" }, { t: "-2 attack", bad: 1 }], mod: { dodge: 6, dodgeCap: 10, counter: 100, dodgeHeal: 1, atk: -2 } },
 };
-CLASSES.hypaspist = { name: 'Hypaspist', style: 'The shield-bearer', pair: 'leonidas', lines: [{ t: '+6 armour' }, { t: 'Armour +25%' }, { t: '-5% attack', bad: 1 }], mod: { def: 6, defPct: 25, atkPct: -5 } };
 CLASSES.pharmakis = { name: 'Pharmakis', style: 'The poisoner', pair: 'medea', lines: [{ t: 'Every hit lays a dose: 6% of attack each turn' }, { t: 'Poison +30%' }, { t: '-10% max health', bad: 1 }], mod: { venom: 6, venomAmp: 30, hpPct: -10 } };
-CLASSES.psychopomp = { name: 'Psychopomp', style: 'The soul-guide', pair: 'atropos', lines: [{ t: 'Cut the thread of foes under 5% health' }, { t: '+3% damage for every 10% of health the foe is missing' }, { t: '-10% max health', bad: 1 }], mod: { cut: 5, fateDmg: 3, hpPct: -10 } };
 CLASSES.cupbearer = { name: 'Cupbearer of Olympus', style: 'The cup', pair: 'hebe', lines: [{ t: '+1 Nectar slot' }, { t: '5% of all healing becomes max health for the run' }, { t: '-5% attack', bad: 1 }], mod: { growHeal: 5, atkPct: -5 } };
 CLASSES.berserker = { name: 'Berserker of Argos', style: 'The rage', pair: 'tydeus', lines: [{ t: 'Every hit you land: +6% damage for the fight' }, { t: '+4% dodge' }, { t: '-10% max health', bad: 1 }], mod: { rampHit: 6, dodge: 4, hpPct: -10 } };
 CLASSES.squire = { name: 'Squire of Phthia', style: 'The friend', pair: 'patroclus', lines: [{ t: '+8% crit chance' }, { t: '+25% crit damage' }, { t: '-10% max health', bad: 1 }], mod: { crit: 8, cm: 0.25, hpPct: -10 } };
@@ -1948,7 +1921,6 @@ CLASSES.amazon.pair = 'penthesilea'; CLASSES.amazon.mod = { fury: 4, dodge: 5, h
 CLASSES.amazon.lines = [{ t: '+4% damage for every 10% of health you are missing' }, { t: '+5% dodge' }, { t: '-10% max health', bad: 1 }]; CLASSES.amazon.style = 'The fury';
 CLASSES.merchant.pair = ['midas', 'croesus'];
 // v1.9: three new classes (Cupbearer, Berserker, Squire). Chiron shares the Oracle, Croesus shares the Merchant.
-for (const k of ['hypaspist', 'psychopomp']) delete CLASSES[k];
 // v2.3: classes for the poison and element styles; the Oracle (once the trainer's class) now speeds up what your gear trains
 CLASSES.oracle.pair = ['medea', 'chione'];
 CLASSES.firebearer = { name: 'Fire-bearer', style: 'The torch', pair: 'prometheus', lines: [], mod: {} };
@@ -2122,7 +2094,7 @@ const OMENS = {
   hearthfire: { size: 'minor', builds: ['prometheus', 'penthesilea'], fx: ['burn'], name: 'Hearth of Hestia', god: 'The oldest fire of all', text: 'Your hits burn for 10% more next turn, and +5 attack.', num: { burn: 10, atk: 5 } },
   arges: { size: 'minor', builds: ['brontes', 'chione'], fx: ['chain-power'], name: 'Spark of Arges', god: 'The bright Cyclops', text: 'Chain lightning strikes 30% harder.', num: { chainPct: 30 } },
   stormcloud: { size: 'minor', builds: ['brontes', 'patroclus'], fx: ['chain', 'crit'], name: 'Clouds of Zeus', god: 'The cloud-gatherer', text: '8% chance a hit chains to strike again, and +5% crit chance.', num: { chain: 8, crit: 5 } },
-  haemus: { size: 'minor', builds: ['chione', 'ajax'], fx: ['chill'], name: 'Snows of Haemus', god: 'A mountain the North Wind sits on', text: 'Every hit chills the foe: its blows 2% weaker for the fight.', num: { chill: 2 } },
+  haemus: { size: 'minor', builds: ['chione', 'ajax'], fx: ['chill'], name: 'Snows of Haemus', god: 'A mountain the North Wind sits on', text: 'Every hit chills the foe: its blows 2% weaker and yours 2% harder for the fight.', num: { chill: 2 } },
   rime: { size: 'minor', builds: ['chione', 'brontes'], fx: ['shatter'], name: 'Ice of the Styx', god: 'Colder than any winter', text: 'Frozen foes take 40% more damage.', num: { shatter: 40 } },
   boreas: { size: 'minor', general: 1, builds: ['chione', 'theseus'], fx: ['freeze'], name: 'Breath of Boreas', god: 'The north wind', text: '10% chance a hit freezes the foe for a turn.', num: { freeze: 10 } },
   asclepius: { size: 'minor', general: 1, builds: ['persephone', 'hebe'], fx: ['heal-after-win'], name: 'Rod of Asclepius', god: 'The healer\'s snake', text: 'Heal 10% of max health after every win.', num: { killHeal: 10 } },  // v2.4: more minor omens for the poison and element styles, partner omens for them, and general ones
@@ -2138,7 +2110,7 @@ const OMENS = {
   steropes: { size: 'minor', builds: ['brontes'], fx: ['thunderbolt'], name: 'Bolt of Steropes', god: 'The lightning Cyclops', text: 'Every 3rd hit is a thunderbolt for x1.5.', num: { bolt3: 1.5 } },
   salmoneus: { size: 'minor', builds: ['brontes', 'achilles'], fx: ['chain', 'attack'], name: 'Chariot of Salmoneus', god: 'He rattled bronze to mock the thunder', text: '10% chance a hit chains to strike again, and +5 attack.', num: { chain: 10, atk: 5 } },
   aeolus: { size: 'minor', builds: ['brontes'], fx: ['chain', 'chain-power'], name: 'Bag of Aeolus', god: 'Every wind but one, tied in a sack', text: '6% chance a hit chains to strike again, and chains strike 15% harder.', num: { chain: 6, chainPct: 15 } },
-  demetergrief: { size: 'minor', builds: ['chione', 'hebe'], fx: ['chill', 'max-health'], name: 'Grief of Demeter', god: 'Her sorrow made the first winter', text: 'Every hit chills the foe: its blows 1.5% weaker for the fight. +10% max health.', num: { chill: 1.5, hpPct: 10 } },
+  demetergrief: { size: 'minor', builds: ['chione', 'hebe'], fx: ['chill', 'max-health'], name: 'Grief of Demeter', god: 'Her sorrow made the first winter', text: 'Every hit chills the foe: its blows 1.5% weaker and yours 1.5% harder for the fight. +10% max health.', num: { chill: 1.5, hpPct: 10 } },
   hyperborea: { size: 'minor', builds: ['chione', 'ajax'], fx: ['freeze', 'armour'], name: 'Snows of Hyperborea', god: 'The land beyond the North Wind', text: '6% chance a hit freezes the foe for a turn, and +5 armour.', num: { freeze: 6, def: 5 } },
   hail: { size: 'minor', builds: ['chione', 'brontes'], fx: ['shatter', 'freeze'], name: 'Hail of the Thunderer', god: 'Ice thrown down from the sky', text: 'Frozen foes take 25% more damage, and +4% chance a hit freezes the foe.', num: { shatter: 25, freeze: 4 } },
   nessus: { size: 'minor', builds: ['medea', 'prometheus'], fx: ['pair-poison-fire'], name: 'Shirt of Nessus', god: 'Poisoned blood that burned like fire', text: 'For every piece you wear that poisons or burns: poison +4% and burns +2%.', num: {}, per: { keys: ['poison', 'fire'], num: { venomAmp: 4, burn: 2 } } },
@@ -2173,7 +2145,7 @@ Object.assign(OMENS, {
   colchis: { size: 'major', pact: 'medea', fx: ['pact', 'poison'], name: 'Pact of Colchis', god: 'The witch\'s homeland', text: 'Every hit lays a dose of poison worth 15% of your attack each turn, poison +50%, and each dose saps the foe 1% more.', down: 'Nectar heals 30% less.', num: { venom: 15, venomAmp: 50, venomWeak: 1, potionPct: -30 } },
   firegift: { size: 'major', pact: 'prometheus', fx: ['pact', 'burn', 'kindle'], name: 'Gift of Fire', god: 'He gave men fire against Zeus\' will', text: 'Hits burn for 30% more next turn, and burns grow 20% hotter every turn they keep burning.', down: 'You take 15% more damage.', num: { burn: 30, kindle: 20, takePct: 15 } },
   cyclopes3: { size: 'major', pact: 'brontes', fx: ['pact', 'chain', 'chain-power'], name: 'Oath of the Cyclopes', god: 'Freed from Tartarus, they armed Zeus', text: '20% chance a hit chains to strike again, and chains strike 50% harder.', down: 'Foes have +15% health.', num: { chain: 20, chainPct: 50, foeHp: 15 } },
-  thrace: { size: 'major', pact: 'chione', fx: ['pact', 'chill', 'freeze'], name: 'Winter of Thrace', god: 'Where the North Wind lives', text: 'Every hit chills the foe: its blows 3% weaker for the fight. +10% chance a hit freezes it.', down: '-25% gold from fights.', num: { chill: 3, freeze: 10, gf: -25 } },
+  thrace: { size: 'major', pact: 'chione', fx: ['pact', 'chill', 'freeze'], name: 'Winter of Thrace', god: 'Where the North Wind lives', text: 'Every hit chills the foe: its blows 3% weaker and yours 3% harder for the fight. +10% chance a hit freezes it.', down: '-25% gold from fights.', num: { chill: 3, freeze: 10, gf: -25 } },
   revenge: { size: 'major', pact: 'medea', mega: 1, fx: ['mega', 'poison'], name: 'Revenge of Medea', god: 'Corinth burned for Jason\'s betrayal', text: 'Every hit lays a dose worth 40% of your attack each turn, and each dose saps the foe 3% more (up to three quarters of its attack, armour and dodge).', down: 'Your hits themselves deal 60% less.', num: { venom: 40, venomWeak: 3, mul: 0.4 } },
   theft: { size: 'major', pact: 'prometheus', mega: 1, fx: ['mega', 'burn', 'kindle'], name: 'Theft of Fire', god: 'Stolen in a fennel stalk', text: 'Hits burn for 100% more next turn, and burns grow 50% hotter every turn they keep burning.', down: 'You burn too: lose 3% of max health every turn (never your last point).', num: { burn: 100, kindle: 50, bleed: 3 } },
   keraunos: { size: 'major', pact: 'brontes', mega: 1, fx: ['mega', 'chain', 'chain-power'], name: 'Forge of the Thunderbolt', god: 'The first bolt for the king of the gods', text: 'Every 3rd hit is a thunderbolt for x5, +30% chance to chain, and chains strike twice as hard.', down: 'Your armour counts for nothing, and -20% max health.', num: { bolt3: 5, chain: 30, chainPct: 100, noArmour: 1, hpPct: -20 } },
@@ -2213,7 +2185,7 @@ Object.assign(OMENS, {
   // v2.4: curse omens. A fourth card on some offers from level 8: a big gift and a cost that never lifts
   tantalus: { size: 'major', curse: 1, fx: ['curse-tantalus', 'damage'], name: 'Curse of Tantalus', god: 'Fruit and water always just out of reach', text: '+40% damage.', down: 'Nectar does nothing for the rest of the run.', num: { pct: 40, noNectar: 1 } },
   narcissus: { size: 'major', curse: 1, fx: ['curse-narcissus', 'attack'], name: 'Curse of Narcissus', god: 'He loved his own face to death', text: '+60% attack.', down: '-40% max health.', num: { atkPct: 60, hpPct: -40 } },
-  niobe: { size: 'major', curse: 1, fx: ['curse-niobe', 'fight-gold'], name: 'Curse of Niobe', god: 'She boasted of her children to a goddess', text: 'Gold from fights x2.', down: 'Each hit you take knocks 3% off your gold.', num: { gf: 100, goldLossHit: 3 } },
+  niobe: { size: 'major', curse: 1, fx: ['curse-niobe', 'fight-gold'], name: 'Curse of Niobe', god: 'She boasted of her children to a goddess', text: '+100% gold from fights.', down: 'Each hit you take knocks 3% off your gold.', num: { gf: 100, goldLossHit: 3 } },
   cassandra: { size: 'major', curse: 1, fx: ['curse-cassandra', 'crit'], name: 'Curse of Cassandra', god: 'She saw it all, and no one listened', text: '+20% crit chance and +50% crit damage.', down: 'You take 25% more damage.', num: { crit: 20, cm: 0.5, takePct: 25 } },
   arachne: { size: 'major', curse: 1, fx: ['curse-arachne', 'dodge', 'strike-back'], name: 'Curse of Arachne', god: 'She wove better than a goddess', text: '+20% dodge, and strike back for 30% when you dodge.', down: '-20% attack.', num: { dodge: 20, counter: 30, atkPct: -20 } },
   ixion: { size: 'major', curse: 1, fx: ['curse-ixion', 'burn'], name: 'Curse of Ixion', god: 'Bound to a wheel of fire', text: 'Your hits burn for 40% more next turn.', down: 'You burn too: lose 2% of max health every turn (never your last point).', num: { burn: 40, bleed: 2 } },
@@ -2277,7 +2249,7 @@ const ENEMIES = {
   crab: { name: 'Karkinos', hp: 110, atk: 8, def: 15, pinch: 5, note: 'A giant crab: 15 armour, and each pinch lowers your attack 5% for the fight.', art: 'crab' },
   amazon: { name: 'Amazon Warrior', hp: 85, atk: 9, riposte: 1, note: 'Strikes back every time you land a crit.', art: 'amazon' },
   hydra: { name: 'Hydra Hatchling', hp: 90, atk: 6, grow: 3, note: 'Grows a head, one more bite, every 3 turns. Burns stop it.', art: 'hydra' },
-  nemean: { name: 'Nemean Lion', hp: 120, atk: 10, skin: 50, note: 'Its skin blocks half of your hits. Burns, waves and spells hit in full.', art: 'nemean' },
+  nemean: { name: 'Nemean Lion', hp: 120, atk: 10, skin: 50, note: 'Its skin blocks half of your hits. Burns, poison and waves hit in full.', art: 'nemean' },
   hundred: { name: 'Hundred-Hander', hp: 120, atk: 1.6, hits: 10, note: 'Jailer of the Titans. Ten tiny punches a turn, so armour matters most.', art: 'hundred' },
   // chapter 5: Fall of Olympus
   chimera: { name: 'Chimera', hp: 120, atk: 10, rotate: 1, note: 'Bites, then headbutts, then breathes fire that ignores armour, over and over.', art: 'chimera' },
@@ -2315,7 +2287,6 @@ const ENEMIES = {
   brood: { name: 'Spawn of Echidna', hp: 140, atk: 10, brood: 1, note: 'A new monster every time: it carries one boss move at random.' },
   moros: { name: 'Moros', hp: 120, atk: 6, countdown: 6, note: 'Doom. At the end of every 6th turn it strikes for 60% of your max health (a dodge stops it).' },
   achlys: { name: 'Achlys', hp: 110, atk: 9, mist: 1, note: 'Death-mist. Your crit chance and dodge are cut by a quarter.' },
-  argus: { name: 'Argus Panoptes', hp: 160, atk: 10, argus: 1, note: 'A hundred eyes: your opening blow keeps half its bonus, and he cannot be stunned or frozen.' },
   gale: { name: 'Storm Wind', hp: 100, atk: 2.4, hits: 6, unblock: 1, note: 'A child of Typhon. Six gusts a turn that ignore blocks and shields.' },
   serpents: { name: 'Serpents of Laocoon', hp: 110, atk: 5, hits: 2, torch: 1, note: 'Two sea serpents. Each bite burns 3% a turn for 2 turns, through armour.' },
   danaid: { name: 'Danaid', hp: 100, atk: 9, leak: 1, note: 'Her jar leaks: your healing is 30% weaker and your spring store stays empty.' },
@@ -2357,7 +2328,7 @@ Object.assign(ENEMIES, {
   kory: { name: 'Korybantes', hp: 100, atk: 8, reshield: 3, note: 'Dancers in bronze. Every 3rd turn they raise their shields: a raised shield soaks up your next hit.' },
   gadfly: { name: 'Gadfly of Hera', hp: 45, atk: 3, hits: 3, frost: 3, dodge: 20, note: 'Three stings a turn and hard to swat: dodges 1 in 5. Each sting that lands lowers your dodge by 3 for the fight.' },
   // chapter 5: Fall of Olympus
-  caeneus: { name: 'Caeneus', hp: 140, atk: 10, skin: 30, def: 15, note: 'The Lapith no blade can cut: your hits lose 30%, and 15 armour. Burns, waves and spells hit in full.' },
+  caeneus: { name: 'Caeneus', hp: 140, atk: 10, skin: 30, def: 15, note: 'The Lapith no blade can cut: your hits lose 30%, and 15 armour. Burns, poison and waves hit in full.' },
   keledone: { name: 'Keledone', hp: 110, atk: 10, conch: 4, def: 20, note: 'A golden singing statue of Delphi, 20 armour. Every 4th turn her song makes you lose your next action.', tags: { 'Conch: you lose a turn': 'Song: you lose a turn' } },
   phoenix: { name: 'Phoenix', hp: 100, atk: 8, revive: 40, torch: 1, note: 'Rises once from its ashes at 40% health. Each hit sets you burning for 2 turns, through armour.' },
   celaeno: { name: 'Celaeno', hp: 90, atk: 11, first: 1, eagleFirst: 1, dodge: 15, note: 'The dark harpy. Always strikes first, and dodges 15%.' },
@@ -2378,7 +2349,7 @@ Object.assign(ENEMIES, {
   coeus: { name: 'Coeus', hp: 160, atk: 13, slow: 1, def: 25, scythe: 5, note: 'A Titan who tried to break his chains. 25 armour. Smashes every other turn, 5% harder each turn the fight lasts.' },
   phlegyas: { name: 'Phlegyas', hp: 95, atk: 9, charge: { every: 4, mul: 3 }, miss: 20, note: 'Under a hanging rock forever. Every 4th turn the rock falls on you for x3. Misses 20%.', tags: { 'Charge x3': 'Rock falls x3' } },
   // chapter 8: Edge of the World
-  ram: { name: 'Golden Ram', hp: 130, atk: 9, skin: 30, charge: { every: 3, mul: 1.8 }, goldMul: 3, note: 'The ram of the Golden Fleece. The fleece blocks 30% of your hits; burns, waves and spells hit in full. Butts every 3rd turn for x1.8. Pays very well.', tags: { 'Charge x1.8': 'Butt x1.8' } },
+  ram: { name: 'Golden Ram', hp: 130, atk: 9, skin: 30, charge: { every: 3, mul: 1.8 }, goldMul: 3, note: 'The ram of the Golden Fleece. The fleece blocks 30% of your hits; burns, poison and waves hit in full. Butts every 3rd turn for x1.8. Pays very well.', tags: { 'Charge x1.8': 'Butt x1.8' } },
   colchian: { name: 'Colchian Dragon', hp: 160, atk: 9, regen: 3, tail: 2, note: 'The dragon that never sleeps. Heals 3% a turn, and every 2nd bite that lands leaves a poison that stacks.' },
   arimaspian: { name: 'Arimaspian', hp: 110, atk: 10, miss: 25, heavy: 1.6, goldMul: 2, note: 'One-eyed gold raider. Misses 25%, but hits x1.6. Pays well.' },
   eurytion: { name: 'Eurytion', hp: 120, atk: 8, first: 1, scythe: 6, note: "Geryon's herdsman. Strikes first, and hits 6% harder every turn." },
@@ -2487,7 +2458,7 @@ Object.assign(ENEMIES, {
   actaeon: { name: 'Actaeon', title: 'the stag of Artemis', boss: 1, hp: 660, atk: 6, hits: 3, pack: 1, dodge: 15, goldMul: 3, note: 'A hunter turned into a stag, with his own hounds at his side. Three bites a turn; dodge one and the next bites 50% harder. Dodges 15%.' },
   arachne: { name: 'Arachne', title: 'rival of Athena', boss: 1, hp: 660, atk: 12.5, coil: 1, goldMul: 3, note: 'The weaver. From turn 2 her web holds you: no dodging, and your hits weaken 10% a turn until a crit breaks free.' },
   iris: { name: 'Iris', title: "Hera's messenger", boss: 1, hp: 615, atk: 9, hits: 2, first: 1, unblock: 1, goldMul: 3, note: 'The rainbow. Strikes first, two hits a turn that ignore blocks and shields.' },
-  cycnus: { name: 'Cycnus', title: 'son of Ares', boss: 1, hp: 750, atk: 14, skin: 40, vein: 1, goldMul: 3, note: 'No blade can cut him: your hits lose 40%. Your first crit chokes him and halves his health. Burns, waves and spells hit in full.' },
+  cycnus: { name: 'Cycnus', title: 'son of Ares', boss: 1, hp: 750, atk: 14, skin: 40, vein: 1, goldMul: 3, note: 'No blade can cut him: your hits lose 40%. Your first crit chokes him and halves his health. Burns, poison and waves hit in full.' },
   macaria: { name: 'Macaria', title: 'daughter of Hades', boss: 1, hp: 640, atk: 12.5, ls: 20, revive: 30, goldMul: 3, note: 'Blessed death. Drinks 20% of the damage she deals, and rises once at 30% health.' },
   cabeiri: { name: 'The Cabeiri', title: 'sons of Hephaestus', boss: 1, hp: 680, atk: 8, hits: 2, def: 25, bullFire: 1, goldMul: 3, note: 'Twin smiths, 25 armour. Two hammer blows a turn; every 2nd turn the forge fire ignores your armour.', tags: { 'Fire, ignores armour': 'Forge fire, ignores armour' } },
   silenus: { name: 'Silenus', title: 'tutor of Dionysus', boss: 1, hp: 725, atk: 12.5, miss: 30, heavy: 2, regen: 3, goldMul: 3, note: 'Drunk old satyr. Misses 30%, but hits x2. His wineskin heals him 3% a turn.' },
@@ -2538,7 +2509,7 @@ const QUIRKS = {
   thief: { name: 'Thief', text: q => `Each hit steals ${pc(4, q)}% of your gold. Kill it within 4 turns to get it all back, plus 50%.` },
   rage: { name: 'Rage', text: q => `+${pc(4, q)}% damage for each 10% of health it has lost, up to +${pc(40, q)}%.` },
   colossus: { name: 'Colossus', text: q => `x${1 + 0.6 * q} health, attacks every other turn at x${1 + 0.5 * q}, and drops ${q < 1 ? '1.5x' : 'double'} gold.` },
-  oblivion: { name: 'Oblivion', text: () => 'Lethe water: your training and gold-held bonuses count half on turns 1 to 3.' },
+  oblivion: { name: 'Oblivion', text: () => 'Lethe water: the bonuses you get from gold you hold count half on turns 1 to 3.' },
   hollow: { name: 'Hollow', text: () => 'Your strike-backs, thorns and bounce-back hits deal half to it. Its own hits are 15% weaker.' },
   mirror: { name: 'Mirror', text: q => `Copies your strongest trick (dodge, crit, life drain or opening blow) at ${pc(50, q)}% strength.` },
 };
@@ -2558,7 +2529,7 @@ if (NF) Object.assign(QUIRK_OF, {
   ixion: 'swift', mormo: 'rage', tantalus: 'regrowth', boulder: 'rage', ara: 'hollow', kampe: 'regrowth', 
   bull: 'bronze', griffin: 'swift', hyper: 'flurry', hound: 'swift', geryon: 'rage', ladon: 'evasive', antaeus: 'rage',
   gegenees: 'flurry', mimas: 'bronze', polybotes: 'colossus', clytius: 'hollow', ephialtes: 'swift', porphyrion: 'colossus', alcyoneus: 'rage',
-  brood: 'mirror', moros: 'evasive', achlys: 'withering', argus: 'trueAim', gale: 'flurry', typhon: 'rage', echidna: 'regrowth',
+  brood: 'mirror', moros: 'evasive', achlys: 'withering', gale: 'flurry', typhon: 'rage', echidna: 'regrowth',
   serpents: 'rage', danaid: 'thief', hesperid: 'mirror', enceladus: 'rage', eris: 'thief',
   callisto: 'rage', circe: 'mirror', erichthonius: 'trueAim', sisyphus: 'thief', lerna: 'regrowth',
   poseidon: 'rage', athena: 'mirror', ares: 'rage', hades: 'thief', hephaestus: 'bronze', dionysus: 'swift', hermes: 'evasive', hera: 'colossus',
@@ -2684,7 +2655,7 @@ function baseStats() {
     hitHeal: 0, springCap: 0, springFree: 0, springX: 1, regenPct: 0, noNectar: 0, foeRegen: 0, counter: 0, counterX: 1, counterCrit: 0, counterPierce: 0,
     dodgeHeal: 0, dodgeCap: 0, landMul: 1, hitPct: 0, stun: 0, pierce: 0, alwaysFirst: 0, dodgeT1: 0, stoneOnce: 0, jarCurse: 0, bossHp: 0, bolt3: 0,
     emptyLeft: 0, twinT12: 0, missFirst: 0, charm: 0, noDisable: 0, noCurse: 0, bossBolt: 0, smith: 0, wine: 0, hebe: 0, fullHeal: 0,
-    fury: 0, bloodAtk: 0, lastStand: 0, critOpen: 0, growAmp: 0, learnHp: 0, learnAtk: 0, spendAtk: 0, spendHp: 0, spendCrit: 0, spendDef: 0, spendAmp: 0, growHeal: 0, nectarAtk: 0, rampHit: 0, rampTaken: 0, defPct: 0, defTurn: 0, defDmg: 0, venom: 0, venomAmp: 0, venomWeak: 0, venomHeal: 0, kindle: 0, chainPct: 0, chill: 0, shatter: 0, arrows: 0, fateDmg: 0, cut: 0, fateCrit: 0, cutHeal: 0,
+    fury: 0, bloodAtk: 0, lastStand: 0, critOpen: 0, growAmp: 0, learnHp: 0, learnAtk: 0, spendAtk: 0, spendHp: 0, spendCrit: 0, spendDef: 0, spendAmp: 0, growHeal: 0, nectarAtk: 0, rampHit: 0, rampTaken: 0, defPct: 0, defTurn: 0, defDmg: 0, venom: 0, huntMark: 0, venomAmp: 0, venomWeak: 0, venomHeal: 0, kindle: 0, chainPct: 0, chill: 0, shatter: 0, fateDmg: 0, cut: 0, fateCrit: 0, cutHeal: 0,
     freeBuy: 0, hides: 0, achChoice: 0, touch: 0, labours: 0, pome: 0, heart: 0, ambrosia: 0, ships: 0, wrath: 0, midasCurse: 0, eury: 0, queen: 0, maze: 0, amazonQ: 0, youth: 0, lyssa: 0, delphi: 0, armourAch: 0, chironGift: 0, noSteal: 0, rageStart: 0, nectarX: 0,
   };
 }
@@ -2732,10 +2703,9 @@ function itemValues(g) {
   for (const k in def.st) {
     let v = def.st[k];
     // v2.2: a style piece's plain numbers count GEN_X, its own gifts STYLE_X; the piece's kind sets its starting strength
-    const sx = (def.style && def.rar !== 'D' ? (GEN_KEYS.includes(k) ? GEN_X * (STYLE_GEN[def.style] || 1) : sxS) * shx : 1) * (BOOL.includes(k) || NOSCALE.includes(k) || k === 'arrows' ? 1 : kx);
+    const sx = (def.style && def.rar !== 'D' ? (GEN_KEYS.includes(k) ? GEN_X * (STYLE_GEN[def.style] || 1) : sxS) * shx : 1) * (BOOL.includes(k) || NOSCALE.includes(k) ? 1 : kx);
     if (fx !== 1 && typeof v === 'number' && !BOOL.includes(k) && !NOSCALE.includes(k)) v = MULT.includes(k) ? 1 + (v - 1) * fx : v * fx;
     if (FLAT.includes(k)) out[k] = /^train/.test(k) ? Math.round(v * sc * sx * 100) / 100 : Math.round(v * sc * sx);
-    else if (k === 'arrows') out[k] = v;
     else if (sx !== 1 && typeof v === 'number' && !BOOL.includes(k)) out[k] = MULT.includes(k) ? Math.round((1 + (v - 1) * sx) * 100) / 100 : Math.round(v * sx * 10) / 10;
     else out[k] = v;
     const cap = sx !== 1 && PIECE_CAP[k];
@@ -2744,7 +2714,7 @@ function itemValues(g) {
   // v2.1: a Divine never carries less than a Mythic on a number they share (Toby: Divines must scale).
   // A style's Divine gets DIVINE_EDGE times that style's best Mythic; a god's or Titan's gets DIVINE_EDGE times a typical style's best in its slot.
   if (def.rar === 'D' && !g.noFloor && !def.living) for (const k in def.st) { // v2.3: the living set starts small and grows
-    if (typeof out[k] !== 'number' || BOOL.includes(k) || NOSCALE.includes(k) || k === 'arrows') continue;
+    if (typeof out[k] !== 'number' || BOOL.includes(k) || NOSCALE.includes(k)) continue;
     const b = mythBest(def, k, lv); if (b === null) continue;
     const edge = def.style ? DIVINE_EDGE : DIVINE_EDGE_BASE; if (!edge) continue;
     const f = MULT.includes(k) ? 1 + (b - 1) * edge : b * edge;
@@ -2756,7 +2726,7 @@ function itemValues(g) {
   // v2.2: growth (g.gx), earned while worn, compounds on the piece's own style numbers (a style piece's side numbers, attack,
   // health, armour, stay flat unless GROW_SIDE), never on its costs. A piece with no style grows on every number.
   if (gx !== 1) for (const k in def.st) {
-    const v = out[k]; if (typeof v !== 'number' || BOOL.includes(k) || NOSCALE.includes(k) || k === 'arrows' || isBad(k, v)) continue;
+    const v = out[k]; if (typeof v !== 'number' || BOOL.includes(k) || NOSCALE.includes(k) || isBad(k, v)) continue;
     if ((def.style && !GROW_SIDE && GEN_KEYS.includes(k)) || GROW_SKIP.includes(k)) continue;
     out[k] = MULT.includes(k) ? Math.round((1 + (v - 1) * gx) * 100) / 100 : FLAT.includes(k) && Math.abs(v * gx) >= 10 ? Math.round(v * gx) : Math.round(v * gx * 100) / 100;
     // a piece's own cap (PIECE_CAP) holds its starting number only: growth goes past it (the hero's own limits, such as dodge, still hold)
@@ -2808,7 +2778,7 @@ function timeMods(s, run, d, cls) {
   const nX = { boss: run.bosses || 0, nectar: run.drinks || 0, held: cls ? run.clsFights || 0 : 0 };
   for (const w in nX) { const x = d[w + 'X']; const n = nX[w]; if (!x || !n) continue;
     if (x.atk) s.atkMul *= Math.pow(x.atk, n); if (x.hp) s.hpMul *= Math.pow(x.hp, n); if (x.def) s.defMul *= Math.pow(x.def, n);
-    if (x.crit) s.crit += x.crit * n; if (x.cm) s.cm += x.cm * n; if (x.arrows) s.arrows += Math.floor(x.arrows * n); }
+    if (x.crit) s.crit += x.crit * n; if (x.cm) s.cm += x.cm * n; }
   if (d.gearX) s.gearX = (s.gearX || 0) + d.gearX; // Hephaestus: every worn piece this much stronger
 }
 function gearAmp(v, pct) {
@@ -2868,7 +2838,7 @@ function heroStats(run, ctx) {
   s.atk = Math.max(1, s.atk * Math.max(0.1, 1 + s.atkPct / 100) * s.atkMul);
   s.def = s.noArmour ? 0 : Math.max(0, s.def * s.defMul * (1 + s.defPct / 100));
   s.fury = Math.min(150, s.fury); s.furyMax = s.maxHp; if (s.bloodAtk) { const lost = s.maxHp * Math.min(60, s.bloodAtk) / 100; s.maxHp = Math.max(1, Math.round(s.maxHp - lost)); s.atk += lost * 0.5; }
-  s.cut = Math.min(25, s.cut); s.arrows = Math.min(6, s.arrows);
+  s.cut = Math.min(25, s.cut);
   s.burn = Math.round(s.burn * s.elem); s.venom = Math.round(s.venom * s.elem * 10) / 10; // v2.3: the Road of the Sea and the Lesson of Hecate lift poison too
   s.chain = Math.min(90, Math.round(s.chain * s.elem));
   s.crit *= s.critX; s.dodge *= s.dodgeX; s.healPct = (100 + s.healPct) * s.healX - 100; s.icap = (INTEREST + s.icap) * s.intX - INTEREST;
@@ -3219,7 +3189,7 @@ function simulateFight(run, level, opts) {
   let shieldUp = E.shield, blockUsed = false, firstDone = false, frozen = 0, shatterUp = false, frozenBy = 'ice', openMiss = false;
   let burnNext = 0, stackPct = (H.rageStart || 0) + (H.lyssa ? run.rage || 0 : 0), turn = 0, dealt = 0, bestHit = 0, taken = 0, healed = 0;
   let critN = 0, dodgeN = 0;
-  let landed = 0, swings = 0, hitCount = 0, hitsTaken = 0, firstTaken = false, lateTaken = false, extraPct = 0, giftGold = 0;
+  let landed = 0, swings = 0, hitCount = 0, huntMarks = 0, hitsTaken = 0, firstTaken = false, lateTaken = false, extraPct = 0, giftGold = 0;
   let spring = 0, revealed = false, mirrorUsed = false, markStacks = 0, pinchMul = 1, open = false, veinOpen = false, poison = 0, eAttacks = 0, stoneLeft = H.stoneOnce || 0;
   let doses = 0, grow = 0, standUsed = false;
   // v2.3: poison saps the foe, fire keeps burning and grows, lightning chains, frost chills and freezes
@@ -3305,12 +3275,10 @@ function simulateFight(run, level, opts) {
   function strike(opt) {
     if (ehp <= 0) return 0;
     opt = opt || {};
-    const arrow = !!opt.arrow;
     // Achilles' rage: a later hit can be another opening blow
-    const isFirst = !arrow && (!firstDone || H.armourAch || (H.refirst > 0 && roll(Math.min(50, H.refirst), 1))); if (!arrow) { firstDone = true; swings++; }
+    const isFirst = !firstDone || H.armourAch || (H.refirst > 0 && roll(Math.min(50, H.refirst), 1)); firstDone = true; swings++;
     let p = hitParts(H, goldNow(), { stack: stackPct, low: hp < maxHp / 2, first: isFirst, t1: turn === 1, extraPct, late: turn > 1, maxHp, def: curDef() });
     if ((E.foresight || E.argus) && isFirst) { const p2 = hitParts(H, goldNow(), { stack: stackPct, low: hp < maxHp / 2, first: false, t1: turn === 1, extraPct, late: turn > 1, maxHp, def: curDef() }); const k = E.argus ? 0.5 : 0.3; p = { ...p, hit: p.hit - (p.hit - p2.hit) * k }; }
-    if (arrow) p.hit *= 0.4;
     if (H.fury) p.hit *= 1 + H.fury / 100 * Math.floor((1 - Math.max(0, hp) / Math.max(maxHp, H.furyMax || 0)) * 10);
     if (H.fateDmg) p.hit *= 1 + H.fateDmg / 100 * Math.floor((1 - Math.max(0, ehp) / E.hp) * 10);
     let through = 1;
@@ -3344,6 +3312,7 @@ function simulateFight(run, level, opts) {
     if (E.helm && turn % E.helm === 0) m *= 0.3;
     if (E.wine && turn % E.wine === 0) m *= 0.5;
     if (hoardRed) m *= 1 - hoardRed;
+    if (H.huntMark) m *= 1 + H.huntMark / 100 * huntMarks; // Artemis: each blow that landed before this one marks the quarry
     m *= fWeak(); // a foe's poison or frost in you
     lastSpecial = crits > 0 || isFirst;
     if (E.learn) { const k = crits ? 'c' : 'h'; if (k === learnKind) learnN = Math.min(5, learnN + 1); else { learnKind = k; learnN = 0; } m *= 1 - 0.1 * learnN; }
@@ -3375,8 +3344,8 @@ function simulateFight(run, level, opts) {
     if (E.mirror && !mirrorUsed && raw >= E.hp * 0.08) { mirrorUsed = true; ev({ t: 'blockE', kind: 'mirror' }); hurtH(raw * 0.5, 'mirror'); return 0; }
     if (H.queen) { landed++; if (H.ls) healH(raw * H.ls / 100, 'drain'); return 0; }
     if (E.swarm) { const per = E.hp / E.swarm; const left = Math.ceil(ehp / per - 1e-9); raw = Math.max(raw, ehp - per * (left - 1)); }
-    const d = dealE(H.nemesisHit ? Math.max(raw, E.hp * H.nemesisHit / 100) : raw, arrow ? 'arrow' : kind, crits > 0, calc); // trials: Due of Nemesis's blessing
-    landed++;
+    const d = dealE(H.nemesisHit ? Math.max(raw, E.hp * H.nemesisHit / 100) : raw, kind, crits > 0, calc); // trials: Due of Nemesis's blessing
+    landed++; if (H.huntMark) huntMarks++;
     if (H.venom) doses++;
     if (H.rampHit) stackPct += H.rampHit;
     if (H.cut && ehp > 0 && ehp < E.hp * H.cut / 100 * (E.boss ? 0.5 : 1)) { dealE(ehp, 'cut'); if (H.cutHeal) healH(maxHp * H.cutHeal / 100, 'cut'); }
@@ -3420,7 +3389,6 @@ function simulateFight(run, level, opts) {
       if (H.extraHit && ehp > 0 && roll(H.extraHit, 1)) strike();
     }
     if (H.extraStrike && ehp > 0 && roll(H.extraStrike, 1)) strike();
-    for (let i = 0; i < H.arrows; i++) { if (ehp <= 0) break; strike({ arrow: true }); }
     if (spellEvery && ehp > 0 && turn % spellEvery === 0) {
       const p = hitParts(H, goldNow(), { stack: stackPct, extraPct, maxHp });
       dealE(p.hit * fWeak() * H.spell.pct / 100 * 100 / (100 + E.def), 'spell');
@@ -3660,14 +3628,14 @@ function newRun(o) {
   run.queue = levelQueue(1); run.qi = 0;
   return run;
 }
-// Each level: (road at the start) class pick on 2, minor omen on 3, shop on 2, 4 and 5, then the fight and its spoils.
+// Each level: (road at the start) class pick on 2, minor omen on 3, a shop on the levels in SHOP.at, then the fight and its spoils.
 // A boss adds a chest (pick 1 of 3), then a major omen and the next road.
 function levelQueue(level, run) {
   const s = slotOf(level); const q = [];
   if (level === 1) q.push('road');
   if (s === 2) q.push(level === 2 ? 'class' : 'classChange');
   if (s === 3) { q.push('omenMinor'); q.push('lesson'); }
-  if (s === 2 || s === 4 || s === 5) q.push('shop');
+  if ((SHOP.at || [2, 4, 5]).includes(s)) q.push('shop'); // which levels of each chapter have a shop (balance.js SHOP.at)
   if (mythAt(run, level)) q.push('myth'); // a myth event: one in levels 1 to 25, then one a band in endless
   q.push('prep');
   if (level === LAST_LEVEL) { q.push('win'); return q; }
@@ -4173,7 +4141,8 @@ function omenOffer(run, size) {
   const s = heroStats(run); const n = 3 + (s.omenChoice || 0);
   const r = rngFor(run, 'omen', run.level, size);
   const taken = new Set((run.omens || []).map(o => o.id)); const pact = hasPact(run);
-  const all = Object.keys(OMENS).filter(k => !OMENS[k].mega && !OMENS[k].curse && OMENS[k].size === size && !taken.has(k) && !(pact && OMENS[k].pact));
+  const all = Object.keys(OMENS).filter(k => !OMENS[k].mega && !OMENS[k].curse && OMENS[k].size === size && !taken.has(k) && !(pact && OMENS[k].pact)
+    && !(k === 'troy' && run.level + 5 === LAST_LEVEL)); // the god at 25 leaves no chest unless you walk on, so Spoils of Troy after the Titan was all cost (Toby's run, 19 Dec)
   // v2.1 (Toby): an omen that only repeats an effect you already hold (a second first strike) is not offered while others remain,
   // and omens you were just shown and passed over wait their turn behind fresh ones
   const heldFx = omenHeld(run); const rep = k => omenRepeat(run, k, s, heldFx);
@@ -4224,7 +4193,7 @@ function takeOmen(run, id) {
     run.omens.push({ id, until, pow, at: run.level });
     if (id === 'lot') run.lot = 3;
     if (id === 'troy') run.troy = 1;
-    if (id === 'ambrosia') run.noNectarAt = chapterOf(run.level) * 5 + 4;
+    if (id === 'ambrosia') { let lv = run.level + 1; while (lv < run.level + 10 && !levelQueue(lv, run).includes('shop')) lv++; run.noNectarAt = lv; } // the next level with a shop (2.5 moved the shops; this used to name the 4th level of the next chapter)
     if (id === 'pomegranate') { run.winter = 0; run.spring = 0; }
     if (id === 'labours') run.laboursWins = 0;
     // Zeus as your parent: Hera sends a small curse with every minor omen
@@ -4304,7 +4273,7 @@ const MYTH_EVENTS = {
   wings: { name: 'Wings of wax', who: 'Spare wings from the workshop', kind: 'gamble', ok: run => !(run.myth && run.myth.wings),
     opts: [{ t: () => '+80% attack for the next 5 fights. End a fight under half health and the wax melts: the boost is gone and you fall for 20% of your health', outs: [[1, run => { run.myth.wings = { until: run.level + 4, on: 1 }; }, 'You strap on the wings']] }] },
   sphinx: { name: 'The Sphinx', who: 'Answer, or be struck', kind: 'gamble', riddle: 1,
-    opts: [{ t: run => `Answer her riddle: right pays ${fmt(4 * shopPrice(run))} gold, wrong costs 30% of your health`, answer: 1, outs: [[1, run => addGold(run, Math.round(4 * MYTHX * shopPrice(run))), 'Right. She lets you pass, and pays'], [0, run => { run.hp = Math.max(1, run.hp - pctOf(run.hp, 30)); }, 'Wrong. Her claws find you']] }] },
+    opts: [{ t: run => `Answer her riddle: right pays ${fmt(4 * shopBase(run.level))} gold, wrong costs 30% of your health`, answer: 1, outs: [[1, run => addGold(run, Math.round(4 * MYTHX * shopBase(run.level))), 'Right. She lets you pass, and pays'], [0, run => { run.hp = Math.max(1, run.hp - pctOf(run.hp, 30)); }, 'Wrong. Her claws find you']] }] },
   altar: { name: 'Altar of your parent', who: 'Your parent likes offerings', kind: 'trade', ok: run => run.gold >= shopPrice(run),
     opts: [{ t: run => `Offer ${fmt(pctOf(run.gold, 30))} gold (30%): +16% attack for the rest of the run`, outs: [[1, run => { addGold(run, -pctOf(run.gold, 30)); mythMod(run, { atkPct: 16 }); }, 'The smoke rises. You feel stronger']] }] },
   boulder: { name: 'The boulder on the hill', who: 'A cursed king asks for a hand', kind: 'trade', ok: run => run.hp > heroStats(run).maxHp * 0.5,
@@ -7537,14 +7506,14 @@ const LOOKS = { crest: 'Red crest', plume: 'Plume', laurel: 'Laurel' };
 
 
 /* ---------- state ---------- */
-const S = { view: 'title', run: null, runT: 0, sel: null, pend: null, setup: null, opts: { mus: 2, fx: 2, speed: 2, auto: true, maths: false, share: true }, battle: null, sheet: null, confirm: null, key: '', defer: false };
+const S = { view: 'title', run: null, runT: 0, sel: null, pend: null, setup: null, opts: { mus: 2, fx: 2, speed: 2, auto: true, slowFinal: true, maths: false, share: true }, battle: null, sheet: null, confirm: null, key: '', defer: false };
 let META = { v: 1, unlocked: {}, best: {}, runs: 0, wins: 0, hist: [], seen: {}, board: [] };
 
 /* ---------- saving: this device first, then the person's own cloud copy ---------- */
 const LS = { run: 'ares.run.v1', meta: 'ares.meta.v1', opts: 'ares.opts.v1' };
 function lsGet(k) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : null; } catch (e) { return null; } }
 function lsSet(k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* private mode */ } }
-const VERSION = '2.5'; // count up by 0.1 for every new build (1.8.1: small fixes)
+const VERSION = '2.6'; // count up by 0.1 for every new build (1.8.1: small fixes)
 const CLOUD = { ok: false, dead: false, refs: {}, last: {}, want: {}, busy: {}, db: null, base: '' };
 function cloudPut(name, json) { if (!CLOUD.ok || CLOUD.dead) return; CLOUD.want[name] = json; pump(name); }
 async function pump(name) {
@@ -7565,7 +7534,7 @@ function saveRun() {
   cloudPut('run', json);
 }
 function saveMeta() { lsSet(LS.meta, META); cloudPut('meta', JSON.stringify(META)); }
-function saveOpts() { lsSet(LS.opts, S.opts); }
+function saveOpts() { const B = S.battle; lsSet(LS.opts, B && B.heldSpeed ? Object.assign({}, S.opts, { speed: B.heldSpeed }) : S.opts); } // the slowed final fight never saves its 1x
 function mergeMeta(m) {
   if (!m || typeof m !== 'object') return;
   for (const k in (m.unlocked || {})) if (m.unlocked[k]) META.unlocked[k] = true;
@@ -7677,6 +7646,7 @@ function loadLocal() {
     if ([0, 1, 2, 3].includes(o.fx)) S.opts.fx = o.fx;
     if ([1, 2, 4].includes(o.speed)) S.opts.speed = o.speed;
     if (typeof o.auto === 'boolean') S.opts.auto = o.auto;
+    if (typeof o.slowFinal === 'boolean') S.opts.slowFinal = o.slowFinal;
     if (typeof o.maths === 'boolean') S.opts.maths = o.maths;
     if (typeof o.share === 'boolean') S.opts.share = o.share;
   }
@@ -10702,16 +10672,21 @@ function growLines(g) {
   if (g.tr) html += `<span class="ln good grw">Trained you ${fmt(g.tr)} ${g.tr === 1 ? 'time' : 'times'}</span>`;
   return html;
 }
+// A piece that grows (a living Divine) or trains you as you win gets a green Grows badge, so it is seen before the card is opened
+// Worn pieces that grow or train you carry a small green mark in the left corner of their slot
+const growsPiece = g => { const def = A.ITEMS[g.id]; return !!def && (!!def.living || (!!A.trainRate && A.trainRate(g) > 0 && A.trainTargets(g).length > 0)); };
+const growsBadge = gl => (gl ? '<span class="badge growb">Grows</span>' : '');
+const growCount = gl => (gl.match(/class="ln /g) || []).length;
 function priceHtml(price, poor) { return isFinite(price) ? `<span class="price${poor ? ' poor' : ''}">${COIN}${fmt(price)}</span>` : '<span class="price poor">Sworn</span>'; }
 function itemCard(g, o) {
   o = o || {};
-  const it = A.ITEMS[g.id]; const rk = gRar(g); const rar = A.RARITY[rk];
+  const it = A.ITEMS[g.id]; const rk = gRar(g); const rar = A.RARITY[rk]; const gl = growLines(g);
   const el = o.tag || 'button';
   const attrs = el === 'button' ? ` data-act="${o.act || 'sel'}" data-arg="${esc(o.arg)}" aria-pressed="${!!o.sel}"${o.sold ? ' disabled' : ''}` : '';
   return `<${el} class="card item${o.sel ? ' sel' : ''}${o.sold ? ' sold' : ''}${el === 'div' ? ' static' : ''}"${attrs}>
-<span class="row">${itemIconG(g)}<span class="grow"><span class="nm r-${rk}">${esc(gName(g))}</span><span class="sub">${rar.name}${g.fr ? ' (forged)' : ''} · ${esc(slotLabel(it))} · lv ${A.lvOf(g)} ${styleChip(it)}</span></span>${o.price != null && !o.sold ? priceHtml(o.price, o.poor) : ''}</span>
-<span class="lines">${linesHtml(A.itemLines(g))}${growLines(g)}</span>
-<span class="flav">${esc(it.flav)}</span>${o.compare ? compareHtml(g) : ''}${moreHtml(A.itemLines(g).length - 1)}${o.sold ? `<span class="stamp">${esc(o.stamp || 'Sold')}</span>` : ''}</${el}>`;
+<span class="row">${itemIconG(g)}<span class="grow"><span class="nm r-${rk}">${esc(gName(g))}</span><span class="sub">${rar.name}${g.fr ? ' (forged)' : ''} · ${esc(slotLabel(it))} · lv ${A.lvOf(g)} ${styleChip(it)}</span></span>${growsBadge(gl)}${o.price != null && !o.sold ? priceHtml(o.price, o.poor) : ''}</span>
+<span class="lines">${linesHtml(A.itemLines(g))}${gl}</span>
+<span class="flav">${esc(it.flav)}</span>${o.compare ? compareHtml(g) : ''}${moreHtml(A.itemLines(g).length - 1 + growCount(gl))}${o.sold ? `<span class="stamp">${esc(o.stamp || 'Sold')}</span>` : ''}</${el}>`;
 }
 function nectarCard(run, o) {
   o = o || {};
@@ -10730,7 +10705,7 @@ function gearGrid(run, disabled, mini) {
   return `<div class="gear${mini ? ' mini' : ''}">${A.SLOTS.map(s => {
     const g = run.gear[s.id]; const it = g && A.ITEMS[g.id];
     const src = it ? gIconURL(g) : G.iconURL('empty', P.clayd);
-    const cls = disabled.includes(s.id) ? ' off' : '';
+    const cls = (disabled.includes(s.id) ? ' off' : '') + (g && growsPiece(g) ? ' grows' : '');
     return `<button class="slot${cls}${g && g.lk ? ' lk' : ''}" data-act="slot" data-arg="${s.id}" aria-label="${esc(s.name + ': ' + (it ? gName(g) : 'empty'))}"><img src="${src}" alt="" width="36" height="36"><span>${esc(s.name)}</span></button>`;
   }).join('')}</div>${mini ? '' : bagBelt(run)}`;
 }
@@ -10805,7 +10780,7 @@ function chipsHtml(H, run) {
   if (H.dodgeMax > 50) c.push(`Dodge cap ${H.dodgeMax}%`);
   if (H.hides) c.push('Seven Hides: no crits, no opening blow');
   if (H.achChoice) c.push('Double damage taken from turn 4');
-  if (H.heart) c.push('Hits on you x2, armour does nothing');
+  if (H.heart) c.push('Hits on you x1.5, armour does nothing');
   if (H.pome && run.winter) c.push('Winter: no healing next regular fight');
   if (H.killHeal) c.push(`Heal ${H.killHeal}% a win`);
   if (H.noEnemyCrit) c.push('Foes cannot crit');
@@ -10854,14 +10829,14 @@ function effectsHtml(run, H) {
   if (tr.atk || tr.def || tr.pct) rows.push(['Trained (kept all run)', `+${fmt1(H.trainedAtk)} attack${H.trainedDef ? `, +${fmt1(H.trainedDef)} armour` : ''}${H.trainedPct ? `, +${fmt1(H.trainedPct)}% damage` : ''}${H.trainAmp || H.trainX > 1 ? ` (x${num2((1 + H.trainAmp / 100) * H.trainX)} from your gear and omens)` : ''}`]);
   { const tm = run.tm || {}; const ks = Object.keys(tm).filter(k => tm[k] > 1.0005).sort((a, b) => tm[b] - tm[a]); // v2.3: what your gear has trained
     if (ks.length) rows.push(['Trained by your gear (kept all run)', ks.slice(0, 8).map(k => `${TRAIN_NAME[k] || k} x${tm[k] < 100 ? num2(tm[k]) : fmt(tm[k])}`).join(', ') + (ks.length > 8 ? `, and ${ks.length - 8} more` : '')]); }
-  if (H.g100 && (H.goldDmg || H.goldHp || H.goldDef || H.goldCrit || H.goldCm || H.goldDodge || H.goldGf)) rows.push(['Gold held', `${fmt(run.gold)} gold counts as ${H.g100} lots of 100 for your Midas gear. Spending it makes you weaker.`]);
+  if (H.g100 && (H.goldDmg || H.goldHp || H.goldDef || H.goldCrit || H.goldCm || H.goldDodge || H.goldGf)) rows.push(['Gold held', `${fmt(run.gold)} gold counts as ${H.g100} lots of 100 for your gear. Spending it makes you weaker.`]);
   if (run.road) { const r = A.ROADS[run.road]; rows.push([r.name, r.lines.join('. ')]); }
   for (const o of A.activeOmens(run)) { const om = A.OMENS[o.id]; rows.push([om.name + (om.mega ? ' (mega)' : om.pact ? ' (pact)' : om.curse ? ' (curse)' : ''), `${om.text}${om.down ? ' Cost: ' + om.down : ''}${(o.pow || 1) > 1 ? ' (x1.5 from the Fates)' : ''}${o.until < A.LAST_LEVEL ? ` Until level ${o.until}.` : ''}`]); }
   for (const c of run.heraCurse || []) if (run.level <= c.until) rows.push(['Hera\'s curse', linesText(A.describe(c.num))]);
   if (run.lot) rows.push(['Lot of the Moirai', `${run.lot} more fight${run.lot === 1 ? '' : 's'} drop a piece that suits your gear.`]);
   if (run.laboursWins) rows.push(['Hera\'s hate', `Foes have +${fmt1(run.laboursWins * 1.5)}% health and attack.`]);
   if (run.ambAtk || run.ambPct) rows.push(['Nectar drunk', [run.ambPct ? `+${fmt(run.ambPct)}% attack` : '', run.ambAtk ? `+${fmt(run.ambAtk)} attack` : ''].filter(Boolean).join(', ') + ' for good.']);
-  if (run.hebeHp) rows.push(['Cup of Hebe', `+${run.hebeHp} max health for good.`]);
+  if (run.hebeHp) rows.push(['Health grown for good', `+${fmt(run.hebeHp)} max health.`]);
   return `<h3 class="h3">What shapes you</h3><div>${rows.map(r => `<span class="eff"><b>${esc(r[0])}</b>${esc(r[1])}</span>`).join('')}</div>`;
 }
 function foeHtml(run, E) {
@@ -11034,6 +11009,7 @@ function startFight() {
   const B = { pre, set, i: 0, timer: 0, done: false, lines: [], t0: performance.now(), rush: 1, healTurn: null, snap: JSON.stringify(Object.assign({}, run, { log: null, summary: null })) };
   try { B.odds = fateOdds(run); } catch (e) { B.odds = null; } // for Tyche's dice: this fight's odds before the dice are thrown
   S.battle = B;
+  slowFinal(B, run);
   B.res = simNow(run, B.odds); // the Fates lean a little toward the long shot (game/fate-tilt.js)
   const st = B.res.log[0]; B.maxHp = st.maxHp; B.emax = st.emax;
   settle(B);
@@ -11048,6 +11024,15 @@ function startFight() {
   if (E.quirk4) logLine(`${E.quirk4Name}: ${E.quirk4Text}`, 'quirk');
   platesFor(B);
   B.timer = setTimeout(playNext, 200 + fightIntro(B));
+}
+// The god at level 25 plays at 1x so the last fight can be seen (Settings: Final boss at 1x). Your own speed comes back after it.
+// Tapping Speed in that fight is your choice and sticks.
+function slowFinal(B, run) {
+  if (!S.opts.slowFinal || run.level !== A.LAST_LEVEL || run.endless || S.opts.speed === 1) return;
+  B.heldSpeed = S.opts.speed; S.opts.speed = 1;
+}
+function restoreSpeed(B) {
+  if (B && B.heldSpeed) { S.opts.speed = B.heldSpeed; B.heldSpeed = 0; }
 }
 // Name plates over the arena: stance on yours, quirk on the foe's
 function platesFor(B) {
@@ -11129,7 +11114,7 @@ function playNext() {
   // Long fights speed up by themselves: after 5 seconds, x1.5 every 3 seconds, up to x4 on top of your speed.
   // If either side healed in the last 3 turns, it starts after 3 seconds.
   const el = performance.now() - B.t0; const healed = B.healTurn != null && (B.turn || 0) - B.healTurn < 3;
-  const from = healed ? 3000 : 5000;
+  const from = B.heldSpeed ? 15000 : healed ? 3000 : 5000; // the slowed final fight waits longer before it speeds up
   const want = !S.opts.auto || el < from ? 1 : Math.min(4, Math.pow(1.5, 1 + Math.floor((el - from) / 3000)));
   if (want > B.rush) { B.rush = want; showRush(want); }
   B.timer = setTimeout(playNext, d / (S.opts.speed * B.rush));
@@ -11145,7 +11130,7 @@ function skipFight() {
 }
 function endBattle(skipped) {
   const B = S.battle; if (!B || B.done) return;
-  B.done = true; clearTimeout(B.timer); showRush(1); introOff(B);
+  B.done = true; clearTimeout(B.timer); showRush(1); introOff(B); restoreSpeed(B);
   const last = B.res.log[B.res.log.length - 1];
   if (skipped && B.i < B.res.log.length) { B.i = B.res.log.length; showEvent(last); }
   setTimeout(() => {
@@ -11180,7 +11165,7 @@ const HEAL_WORDS = {
 const GIFT_WORDS = {
   wine: v => `Dionysus pours: +${v}% damage this fight.`, atk: v => `Lucky roll: +${v}% attack this fight.`, def: v => `A gift: +${v}% armour this fight.`,
   gold: v => `A gift: +${v} gold after the fight.`, fury: v => `Pandora's jar: +${v}% damage this fight.`, curse: v => `Pandora's jar is cursed: a small curse this fight.`,
-  hp: v => `Pandora's jar: +${v}% max health this fight.`, spring: v => `Your spring store lands: +${v} damage.`, reveal: () => 'The Empusa drops her disguise!',
+  hp: v => `Pandora's jar: +${v}% max health this fight.`, spring: v => `Your spring store lands: +${v} damage.`, reveal: () => 'It drops its disguise!',
   mirror: v => `It mirrors your ${{ dodge: 'dodge', crit: 'crit chance', ls: 'life drain', first: 'opening blow' }[v] || 'trick'} at half strength.`, iceH: () => 'The frost takes you: you lose your next turn.', winter: () => 'Winter: you cannot heal this fight.',
 };
 function showEvent(ev) {
@@ -11210,14 +11195,14 @@ function showEvent(ev) {
       else if (k === 'burn') { addFx('burn', 420); floatText('foe', fmt(ev.d), 'fire'); sfx('fire'); logLine(`It burns for ${fmt(ev.d)}.`, 'big'); }
       else if (k === 'wave') { addFx('wave', 520); floatText('foe', fmt(ev.d), 'zap'); sfx('wave'); logLine(`Poseidon's wave hits for ${fmt(ev.d)}.`, 'zap'); }
       else if (k === 'thorns') { floatText('foe', fmt(ev.d), 'info'); logLine(`Thorns hit back for ${fmt(ev.d)}.`); }
-      else if (k === 'sting') { floatText('foe', fmt(ev.d), 'info'); logLine(`The bees sting for ${fmt(ev.d)}.`); }
+      else if (k === 'sting') { floatText('foe', fmt(ev.d), 'info'); logLine(`Your sting hits back for ${fmt(ev.d)}.`); }
       else if (k === 'zeus') { addFx('bolt', 300); floatText('foe', fmt(ev.d), 'zap'); sfx('zap'); ST.shake = now + 200; logLine(`Zeus hurls a bolt for his child: ${fmt(ev.d)}.`, 'zap'); }
       else if (k === 'bolt') { H.lunge = now; addFx('bolt', 300); floatText('foe', (ev.crit ? 'CRIT ' : '') + fmt(ev.d), 'zap'); sfx('zap'); logLine(`The Thunderbolt strikes for ${fmt(ev.d)}.`, 'zap', mathsOf(ev)); }
       else if (k === 'counter') { H.lunge = now; addFx('slash', 200, { crit: ev.crit }); floatText('foe', fmt(ev.d), ev.crit ? 'crit' : ''); sfx('hit'); logLine(`You strike back for ${fmt(ev.d)}.`, 'big'); }
       else if (k === 'vein') { addFx('burn', 420); floatText('foe', fmt(ev.d), 'crit'); sfx('crit'); ST.shake = now + 200; logLine(`The vein in its ankle opens: ${fmt(ev.d)}!`, 'big'); }
       else if (k === 'bash') { H.lunge = now; addFx('ring', 260, { on: 'foe' }); floatText('foe', fmt(ev.d), 'info'); sfx('block'); logLine(`Your shield of seven hides bashes back for ${fmt(ev.d)}.`, 'big'); }
       else if (k === 'poison') { floatText('foe', fmt(ev.d), 'info'); logLine(`Your poison eats at it for ${fmt(ev.d)}.`); }
-      else { floatText('foe', fmt(ev.d), 'info'); const WD = { cut: 'Your cut finishes it for', harvest: 'The harvest reaps', pass: 'Your pass strikes back for', throw: 'The thrown ships crash down for', riddle: 'Your answer wounds it for', eagle: 'The eagle tears at it for', arrow: 'Your arrow hits for' }; logLine(WD[k] ? `${WD[k]} ${fmt(ev.d)}.` : `It takes ${fmt(ev.d)}.`); }
+      else { floatText('foe', fmt(ev.d), 'info'); const WD = { cut: 'Your cut finishes it for', harvest: 'The harvest reaps', pass: 'Your pass strikes back for', throw: 'The thrown ships crash down for', riddle: 'Your answer wounds it for', eagle: 'The eagle tears at it for' }; logLine(WD[k] ? `${WD[k]} ${fmt(ev.d)}.` : `It takes ${fmt(ev.d)}.`); }
       setBar(OV.eb, nm, ev.ehp, B.emax);
       break;
     }
@@ -11225,13 +11210,13 @@ function showEvent(ev) {
       F.lunge = now; H.flash = now + 110; addFx('slash', 220, { on: 'hero' });
       floatText('hero', (ev.crit ? 'CRIT ' : '') + fmt(ev.d), 'hurt'); sfx('hurt');
       if (ev.kind !== 'hit' || ev.crit) ST.shake = now + 200;
-      const VERB = { charge: E.key === 'minotaur' ? 'gores you' : 'charges you', heavy: 'crushes you', slam: 'drops the sky on you', hurl: 'hurls a hill at you', zbolt: 'throws a thunderbolt at you', headbutt: 'headbutts you', fire: 'breathes fire on you', riposte: 'strikes back at your crit', swift: 'darts in again' };
+      const VERB = { swallow: 'grinds you in its belly', doom: 'brings your doom', etna: 'hurls Etna at you', erupt: 'erupts on you', silver: 'looses a silver arrow at you', quake: 'breaks through your guard', riddle: 'punishes your wrong answer', charge: E.key === 'minotaur' ? 'gores you' : 'charges you', heavy: 'crushes you', slam: 'drops the sky on you', hurl: 'hurls a hill at you', zbolt: 'throws a thunderbolt at you', headbutt: 'headbutts you', fire: 'breathes fire on you', riposte: 'strikes back at your crit', swift: 'darts in again' };
       const verb = VERB[ev.kind] || (ev.crit ? 'crits you' : 'hits you');
       if (ev.kind === 'thorns') logLine(`Its spikes cut you for ${fmt(ev.d)}.`, 'ef');
-      else if (ev.kind === 'bleed') logLine(`Your curse bleeds you for ${fmt(ev.d)}.`, 'ef');
+      else if (ev.kind === 'bleed') logLine(`The price of your power takes ${fmt(ev.d)} health.`, 'ef');
       else if (ev.kind === 'mirror') logLine(`The mirror shield throws ${fmt(ev.d)} back at you.`, 'ef');
       else if (ev.kind === 'fury') logLine(`The Fury punishes your healing: ${fmt(ev.d)}.`, 'ef');
-      else if (ev.kind === 'poison') logLine(`Plague burns in you: ${fmt(ev.d)}.`, 'ef');
+      else if (ev.kind === 'poison') logLine(`Its poison burns in you: ${fmt(ev.d)}.`, 'ef');
       else if (ev.kind === 'venom') logLine(`${nm}'s venom stings you: ${fmt(ev.d)}.`, 'ef');
       else if (ev.kind === 'blaze') logLine(`${nm}'s fire burns in you: ${fmt(ev.d)}.`, 'ef');
       else if (ev.kind === 'arc') logLine(`The lightning jumps to you again: ${fmt(ev.d)}.`, 'ef');
@@ -11277,16 +11262,16 @@ function showEvent(ev) {
     case 'tangled': floatText('foe', ev.kind === 'charm' ? 'CHARMED' : 'TANGLED', 'info'); logLine(ev.kind === 'charm' ? `${nm} is charmed and forgets to attack.` : `${nm} is tangled in your net and loses the turn.`, 'zap'); break;
     case 'gift': {
       const bad = ev.kind === 'curse' || ev.kind === 'mirror' || ev.kind === 'winter' || ev.kind === 'iceH';
-      const t = GIFT_WORDS[ev.kind] ? GIFT_WORDS[ev.kind](ev.v) : 'A gift.';
+      const t = ev.kind === 'reveal' ? `${nm} drops her disguise!` : GIFT_WORDS[ev.kind] ? GIFT_WORDS[ev.kind](ev.v) : 'A gift.';
       const tag = { curse: 'CURSED', mirror: 'MIRRORED', winter: 'WINTER', iceH: 'CHILLED', reveal: 'REVEALED', spring: 'SPRING!' }[ev.kind] || 'GIFT';
       floatText(ev.kind === 'reveal' ? 'foe' : 'hero', tag, bad ? 'hurt' : 'heal'); logLine(t, bad ? 'ef' : 'heal'); break;
     }
     case 'blockE': H.lunge = now; addFx('ring', 300, { on: 'foe' }); floatText('foe', ev.kind === 'mirror' ? 'MIRROR' : 'BLOCK', 'info'); sfx('block'); logLine(ev.kind === 'mirror' ? 'Perseus catches your blow on his mirror shield.' : 'Its shield soaks your hit.', 'ef'); break;
     case 'blockH': F.lunge = now; addFx('ring', 300, { on: 'hero' }); floatText('hero', 'BLOCK', 'info'); sfx('block'); logLine(ev.kind === 'styx' ? 'The Styx waters turn the blow aside.' : 'You block the hit.'); break;
-    case 'reviveE': F.die = 0; F.revive = now; banner(ev.kind === 'split' ? 'IT SPLITS' : ev.kind === 'twins' ? 'POLLUX!' : 'RISES AGAIN', 'rise', 1100 / S.opts.speed + 300); sfx('rise'); logLine(ev.kind === 'split' ? `${nm} splits in two!` : ev.kind === 'twins' ? 'Pollux brings his brother back!' : `${nm} rises from the dead!`, 'ef'); setBar(OV.eb, nm, ev.ehp, B.emax); break;
+    case 'reviveE': F.die = 0; F.revive = now; banner(ev.kind === 'split' ? 'IT SPLITS' : ev.kind === 'twins' ? 'POLLUX!' : ev.kind === 'cheat' ? 'CHEATS DEATH' : 'RISES AGAIN', 'rise', 1100 / S.opts.speed + 300); sfx('rise'); logLine(ev.kind === 'split' ? `${nm} splits in two!` : ev.kind === 'twins' ? 'Pollux brings his brother back!' : ev.kind === 'cheat' ? `${nm} cheats death and clings on at 1 health!` : `${nm} rises from the dead!`, 'ef'); setBar(OV.eb, nm, ev.ehp, B.emax); break;
     case 'reviveH':
-      H.die = 0; H.revive = now; banner(ev.kind === 'rod' ? 'THE ROD!' : ev.kind === 'stand' ? 'LAST STAND' : ev.kind === 'trade' ? 'LAST BLOW' : 'HADES DEAL', 'rise', 1100 / S.opts.speed + 300); sfx('rise');
-      logLine(ev.kind === 'rod' ? 'The Rod of Asclepius raises you.' : ev.kind === 'stand' ? 'You refuse to fall. 1 health left.' : ev.kind === 'trade' ? 'You fall together, but the foe falls first. You stand on 1 health.' : 'Hades keeps his bargain. You rise.', 'heal');
+      H.die = 0; H.revive = now; banner(ev.kind === 'rod' ? 'YOU RISE' : ev.kind === 'stand' ? 'LAST STAND' : ev.kind === 'trade' ? 'LAST BLOW' : 'THE FERRYMAN', 'rise', 1100 / S.opts.speed + 300); sfx('rise');
+      logLine(ev.kind === 'rod' ? 'You rise again.' : ev.kind === 'stand' ? 'You refuse to fall. 1 health left.' : ev.kind === 'trade' ? 'You fall together, but the foe falls first. You stand on 1 health.' : 'The ferryman keeps his bargain. You rise.', 'heal');
       setBar(OV.hb, S.run.name, ev.hp, B.maxHp); hudHp(ev.hp, B.maxHp);
       break;
     case 'end':
@@ -11712,13 +11697,13 @@ function vClass(change) {
     return `<button class="card ccard${S.sel === id ? ' sel' : ''}" data-act="sel" data-arg="${id}" aria-pressed="${S.sel === id}"><span class="row"><span class="grow"><span class="nm">${esc(c.name)}</span><span class="sub">${esc(c.style)}${tag}</span></span>${badge}</span><span class="lines">${c.lines.map(l => `<span class="ln${l.bad ? ' bad' : ''}">${esc(l.t)}</span>`).join('')}</span>${moreHtml(c.lines.length - 1)}</button>`;
   }).join('');
   // what changes if you switch (stats you would gain or lose)
-  if (change && S.sel && S.sel !== cur && A.CLASSES[cur]) html += `<p class="cdiff">Switching: you lose ${esc(A.CLASSES[cur].lines.map(l => l.t).join(', '))}.${A.CLASSES[cur].heldX && run.clsFights ? ` The growth from your ${run.clsFights} ${run.clsFights === 1 ? 'fight' : 'fights'} as a ${esc(A.CLASSES[cur].name)} is lost too.` : ''}</p>`;
+  if (change && S.sel && S.sel !== cur && A.CLASSES[cur]) html += `<p class="cdiff">Switching: you lose ${esc(A.CLASSES[cur].lines.map(l => l.t).join(', '))}.${A.CLASSES[cur].heldX && run.clsFights ? ` The growth from your ${run.clsFights} ${run.clsFights === 1 ? 'fight' : 'fights'} as ${/^[AEIOU]/.test(A.CLASSES[cur].name) ? 'an' : 'a'} ${esc(A.CLASSES[cur].name)} is lost too.` : ''}</p>`;
   let bar;
   const keepName = esc(A.CLASSES[cur] ? A.CLASSES[cur].name : 'class');
   if (change && (!S.sel || S.sel === cur)) bar = `<button class="btn primary wide" data-act="keepClass">Keep ${keepName}</button>`;
   // Keep always stays in reach, also once another class is picked to look at
   else if (change) bar = `<button class="btn nowrap" data-act="keepClass">Keep ${keepName}</button><button class="btn primary" data-act="takeClass">Become ${esc(A.CLASSES[S.sel].name)}</button>`;
-  else bar = `<button class="btn primary wide" data-act="takeClass"${S.sel ? '' : ' disabled'}>${S.sel ? 'Become a ' + esc(A.CLASSES[S.sel].name) : 'Pick a class'}</button>`;
+  else bar = `<button class="btn primary wide" data-act="takeClass"${S.sel ? '' : ' disabled'}>${S.sel ? 'Become ' + (/^[AEIOU]/.test(A.CLASSES[S.sel].name) ? 'an ' : 'a ') + esc(A.CLASSES[S.sel].name) : 'Pick a class'}</button>`;
   return { html, bar };
 }
 function vOmen(size) {
@@ -12371,6 +12356,7 @@ function sheetMenu() {
 <div class="opt"><span>Effects<br><small class="tiny">Fast fights play fewer</small></span><div class="seg">${LEVEL_NAMES.map((n, v) => seg('setEffects', v, S.opts.fx === v, n)).join('')}</div></div>
 <div class="opt"><span>Fight speed</span><div class="seg">${[1, 2, 4].map(v => seg('setSpeed', v, S.opts.speed === v, v + 'x')).join('')}</div></div>
 <div class="opt"><span>Auto speed-up</span><div class="seg">${seg('setAuto', 'on', S.opts.auto, 'On')}${seg('setAuto', 'off', !S.opts.auto, 'Off')}</div></div>
+<div class="opt"><span>Final boss at 1x<br><small class="tiny">The god at level 25 plays slowly</small></span><div class="seg">${seg('setSlowFinal', 'on', S.opts.slowFinal, 'On')}${seg('setSlowFinal', 'off', !S.opts.slowFinal, 'Off')}</div></div>
 <div class="opt"><span>Show the maths<br><small class="tiny">Each hit's sum in the fight log</small></span><div class="seg">${seg('setMaths', 'on', S.opts.maths, 'On')}${seg('setMaths', 'off', !S.opts.maths, 'Off')}</div></div>
 ${comfortRows(seg)}
 ${shareRow()}
@@ -12378,10 +12364,24 @@ ${inRun ? `<div class="stack"><button class="btn" data-act="stats">Your stats</b
 ${WEB_BUILD ? webRow() : '<div class="claude-row"><claude-share></claude-share><claude-comment></claude-comment></div>'}
 <div class="stack"><button class="btn primary" data-act="closeSheet">Close</button></div>`;
 }
+// The five steps of a chapter, with the agora on the levels the rules give it (balance.js SHOP.at)
+function chapterSteps() {
+  const at = (A.SHOP && A.SHOP.at) || [2, 4, 5]; let named = false;
+  const agora = n => { if (!at.includes(n)) return null; const t = named ? 'the agora' : 'visit the agora (the shop)'; named = true; return t; };
+  const say = parts => { const t = parts.filter(Boolean).join(', '); return t.charAt(0).toUpperCase() + t.slice(1) + '.'; };
+  const s1 = agora(1), s2 = agora(2), s3 = agora(3), s4 = agora(4), s5 = agora(5);
+  return [
+    say([s1, s1 ? 'then fight' : 'fight']),
+    say(['pick or change your class', s2, 'then fight']),
+    say(['a minor omen and a Lesson', s3, 'then fight']),
+    say([s4, s4 ? 'then fight' : 'fight']),
+    say([s5, s5 ? 'then the boss' : 'the boss', 'its chest, a major omen and a new road']),
+  ].map(t => `<li>${t}</li>`).join('');
+}
 function sheetHowto() {
   return `<h2 class="h">How it works</h2>
 <h3 class="h3">The run</h3><p>Twenty-five levels in five chapters, from the hills of Crete to the summit of Olympus. A boss ends each chapter: a beast of the hills, a demigod, the shade of your last hero, a Titan, and at the top a god. Every chapter has the same five steps:</p>
-<ol class="steps"><li>Fight.</li><li>Pick or change your class, then fight.</li><li>A minor omen and a Lesson, then fight.</li><li>The agora (the shop), then fight.</li><li>Boss, its chest, a major omen and a new road.</li></ol>
+<ol class="steps">${chapterSteps()}</ol>
 <h3 class="h3">Your parent</h3><p>Pick one of twelve gods before you start. Every god is also a villain: you meet one at level 25, but never your own parent. Each gives a gift and a cost for the whole run.</p>
 <h3 class="h3">Many ways to win</h3><p>Gear pulls in many directions, and rarity only makes a piece bigger. Read what a piece does and pick what works with the rest of your kit, not what shines.</p>
 <p>Some pieces give health and throw damage back. Some make your opening blow huge. Some earn gold, grow with every coin you spend, or turn the gold you hold into power. Some train you for the whole run, heal you, let you dodge and strike back, hit harder the more you are hurt, build rage with every hit, or make your crits count. Pieces that pull the same way multiply each other, and some of the strongest kits mix two or three of them.</p>
@@ -12394,7 +12394,7 @@ function sheetHowto() {
 <h3 class="h3">The agora and the Forge</h3><p>Every piece costs the same, and each one you buy doubles the price of the next. A reroll starts at 15 gold and rises each chapter, and every reroll in the same visit costs 3 times the last. From level 14 the agora has a Forge: merge two pieces of the same rarity into one piece a rarity higher, twice a visit (the second costs half as much again). Hephaestus's children can forge sooner and for less. The agora picks most of its pieces to suit the gear you wear.</p>
 <h3 class="h3">Omens</h3><p>Pick 1 of 3. Minor omens are small gifts. Major omens include pacts: a gift with no cap and a plague you must plan around. Only one pact per run. An omen that would only repeat what you already hold is not offered, and omens you passed over wait behind fresh ones. Beat the god at level 25 once and mega omens open: from level 10, wear 5 or more pieces that pull the same way and a major omen may offer a mega omen. A mega is a pact pushed to the limit, with a heavy plague. Taking one replaces your pact. From level 8 some major offers bring a fourth card, a curse omen: a big gift with a cost that never lifts. Taking it uses your pick.</p>
 <h3 class="h3">The maths</h3><p class="mono">Hit = attack x (1 + bonus%) x multipliers</p><p>Crits, extra strikes, burn, lightning and life drain stack on top. Crit chance past 100% is not wasted: every hit crits, and the rest is the chance of a second crit on the same hit. Armour cuts damage: 100 armour halves it. After each win you get gold and ${A.INTEREST}% interest on the gold you hold. Turn on Show the maths in Settings to see every hit's sum in the fight log.</p>
-<h3 class="h3">Endless</h3><p>Beat the god at level 25 and you can take your crown or walk on. Endless has no cap: new lands open past level 25, then the chapters repeat as Risen foes, and every chapter is a bigger step up than the last, every boss chest holds a Divine piece, a god returns every 25 levels, and from level 51 every foe has two quirks.</p>
+<h3 class="h3">Endless</h3><p>Beat the god at level 25 and you can take your crown or walk on. Endless has no cap: new lands open past level 25, then the chapters repeat as Risen foes, and every chapter is a big step up, every boss chest holds a Divine piece, a god returns every 25 levels, and from level 51 every foe has two quirks.</p>
 <h3 class="h3">Fire, poison, lightning and frost</h3><p>Some gear burns, poisons, chains lightning or freezes. Poison weakens a foe's attack, armour and dodge, and eats at it every turn. Fire adds damage the longer a fight goes. Lightning can strike twice. A frozen foe loses its turn and takes more damage from your next blow. Some foes do the same to you.</p>
 <h3 class="h3">Myth events</h3><p>Now and then a figure from the myths meets you on the road and offers a deal. Every deal can be turned down. Read the price before you take it.</p>
 <h3 class="h3">Long fights</h3><p>A fight ends at turn 40, and counts as a loss. From turn 21 the foe hits 25% harder with every turn.</p>
@@ -12754,6 +12754,7 @@ const ACT = {
   },
   fight() { startFight(); },
   speed() {
+    if (S.battle) S.battle.heldSpeed = 0; // you chose a speed in this fight: keep it
     S.opts.speed = S.opts.speed === 1 ? 2 : S.opts.speed === 2 ? 4 : 1; saveOpts();
     const b = document.getElementById('spd'); if (b) b.textContent = `Speed ${S.opts.speed}x`;
   },
@@ -12858,8 +12859,9 @@ const ACT = {
   closeSheet() { S.sheet = null; S.confirm = null; S.pend = null; render(); },
   setMusic(v) { S.opts.mus = [0, 1, 2, 3].includes(+v) ? +v : 2; saveOpts(); audioApply(); render(); },
   setEffects(v) { S.opts.fx = [0, 1, 2, 3].includes(+v) ? +v : 2; saveOpts(); audioApply(); render(); if (S.opts.fx > 0) sfx('coin'); },
-  setSpeed(v) { S.opts.speed = [1, 2, 4].includes(+v) ? +v : 2; saveOpts(); render(); },
+  setSpeed(v) { if (S.battle) S.battle.heldSpeed = 0; S.opts.speed = [1, 2, 4].includes(+v) ? +v : 2; saveOpts(); render(); },
   setAuto(v) { S.opts.auto = v === 'on'; saveOpts(); render(); },
+  setSlowFinal(v) { S.opts.slowFinal = v === 'on'; saveOpts(); render(); },
   setMaths(v) { S.opts.maths = v === 'on'; saveOpts(); render(); },
   setShare(v) { S.opts.share = v === 'on'; saveOpts(); render(); },
   stance(k) { const run = S.run; if (!liveRun(run) || A.step(run) !== 'prep' || !A.STANCES[k]) return; run.stance = k; commit(); },
@@ -14759,6 +14761,19 @@ window.ARES_INFO = { infoFor, mode: infoMode, show(ids) { S.sheet = { info: ids 
    Shown once per version, on the title screen, never on a first-ever launch (the Welcome page covers that). Skippable.
    Every release adds its own list to WHATS_NEW and bumps VERSION (notes/CONTRIBUTING.md). Test robots skip it unless window.ARES_WHATSNEW_TEST. */
 const WHATS_NEW = {
+  '2.6': [
+    'The agora now opens once a chapter, just before the boss. Foes and bosses are a little gentler to match.',
+    'The god at level 25 now plays at normal speed so you can watch it (Settings: Final boss at 1x).',
+    'Pieces that grow or train you now show a green Grows mark.',
+    'Artemis has a new gift, and arrows are gone for good.',
+    'Small fixes to cards, foe notes and the fight log.',
+  ],
+  '2.51': [
+    'Artemis has a new gift: every blow that lands marks your quarry, and each mark makes your next blows hit harder. Arrows are gone for good.',
+    'Small fixes: cards, foe notes and the fight log now say what really happens.',
+    "Ambrosia's cost now lands on the next shop, as its card says.",
+    "Hephaestus's shop now always sells better gear than the agora.",
+  ],
   '2.5': [
     'The road is steeper. Every level is a real step up, and bosses hit harder.',
     'Free spoils start humble. The agora now opens three times a chapter and is where good gear is found.',
