@@ -1,7 +1,7 @@
 // The Road to Olympus: offline copy for the web app. The build writes a new BUILD id each time,
 // so a new version replaces the old copy. Opening the game asks the web first (4 seconds at most),
 // then falls back to the copy on the phone, so it plays with no signal.
-const CACHE = 'olympus-0399275bb6';
+const CACHE = 'olympus-73c89fd676';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png'];
 // The pictures live in packs/ (20 Dec). Each pack's name carries a mark of its contents, so a pack that has not changed keeps its
 // name and is never fetched twice: an update brings only the small page and the packs that really changed. They are kept in their

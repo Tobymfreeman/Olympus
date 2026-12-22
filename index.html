@@ -8063,7 +8063,8 @@ let META = { v: 1, unlocked: {}, best: {}, runs: 0, wins: 0, hist: [], seen: {},
 const LS = { run: 'ares.run.v1', meta: 'ares.meta.v1', opts: 'ares.opts.v1' };
 function lsGet(k) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : null; } catch (e) { return null; } }
 function lsSet(k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* private mode */ } }
-const VERSION = '5.0'; // count up by 0.1 for every new build (1.8.1: small fixes)
+const OPEN_ALL = true; // 5.0.1 (Toby): not the final drop, so everything is open for everyone: trophies, megas, Codex, Book Two words, any parent in the story
+const VERSION = '5.0.1'; // count up by 0.1 for every new build (1.8.1: small fixes)
 const CLOUD = { ok: false, dead: false, refs: {}, last: {}, want: {}, busy: {}, db: null, base: '' };
 function cloudPut(name, json) { if (!CLOUD.ok || CLOUD.dead) return; CLOUD.want[name] = json; pump(name); }
 async function pump(name) {
@@ -8086,6 +8087,7 @@ function saveRun() {
 function saveMeta() { lsSet(LS.meta, META); cloudPut('meta', JSON.stringify(META)); }
 function saveOpts() { const B = S.battle; lsSet(LS.opts, B && B.heldSpeed ? Object.assign({}, S.opts, { speed: B.heldSpeed }) : S.opts); } // the slowed final fight never saves its 1x
 function mergeMeta(m) {
+  if (typeof openAll === 'function') setTimeout(openAll, 0);
   if (!m || typeof m !== 'object') return;
   for (const k in (m.unlocked || {})) if (m.unlocked[k]) META.unlocked[k] = true;
   for (const k in (m.best || {})) META.best[k] = Math.max(META.best[k] || 0, +m.best[k] || 0);
@@ -8559,6 +8561,16 @@ window.ARES_DEVSPOTS = () => {
   const cv = document.getElementById('cv'); if (!cv || !HS.L) return null; const r = cv.getBoundingClientRect(); const k = r.width / cv.width;
   return { orb: HS.orb && [r.left + HS.orb.x * k, r.top + HS.orb.y * k], temple: [r.left + HS.L.cx * k, r.top + (HS.L.y0 + 20 * HS.L.m) * k] };
 };
+
+// 5.0.1 (Toby): everything open for everyone while the game is not the final drop (OPEN_ALL in save-and-logs.js).
+// Trophies and the pieces they open, and every foe and boss page in the Codex. Wins stay the player's own.
+function openAll() {
+  if (!OPEN_ALL || typeof codexList !== 'function') return;
+  let ch = 0;
+  A.OBJECTIVES.forEach(o => { if (!META.unlocked[o.id]) { META.unlocked[o.id] = true; ch = 1; } });
+  codexList('foes').concat(codexList('bosses')).forEach(k => { if (!META.seen[k]) { META.seen[k] = { met: 1 }; ch = 1; } });
+  if (ch) { try { saveMeta(); render(); } catch (e) { /* not ready yet */ } }
+}
 
 /* Sound for The Road to Olympus (5.0): the effects and how each one behaves. The recordings are in the 'fx' sound pack (src/audio/real/effects.json), made from the same
    real instruments as the music by the sound thread's tools (/mnt/project-files/ares-sound/real-instruments/fx.py and fx2.py).
@@ -12662,8 +12674,8 @@ const chaosWins = () => (META.chaos != null ? META.chaos : Math.max((META.hist |
 // THE SECRET HALF (Toby, 22 Dec). Until the god at 25 falls for the first time, no screen may say the road goes on (Book Two, godhood,
 // Endless, Chaos). After that the player knows there is more, but not how much: where it ends (50, Chaos, Endless) is said only once Chaos is dead.
 // New words about anything past 25 go behind farOpen(), and anything about 50 or later behind endKnown().
-const farOpen = () => (META.wins || 0) > 0;
-const endKnown = () => chaosWins() > 0;
+const farOpen = () => OPEN_ALL || (META.wins || 0) > 0;
+const endKnown = () => OPEN_ALL || chaosWins() > 0;
 const timesN = n => (n === 1 ? 'once' : n === 2 ? 'twice' : `${n} times`);
 // the big omen on the summary: megas now, pacts on runs from before 3.2
 const bigOmenRow = id => (id && A.OMENS[id] ? `<span>${A.OMENS[id].mega ? 'Mega omen' : 'Pact'}</span><b>${esc(A.OMENS[id].name)}</b>` : '');
@@ -13238,7 +13250,7 @@ function boardHtml() {
   return `<h3 class="h3">Past Olympus: your deepest</h3><div class="kv">${B.map((b, i) => `<span>${i + 1}. ${esc(b.name || '')}</span><b>Level ${b.depth}${b.curses ? ` · ${b.curses} curse${b.curses > 1 ? 's' : ''}` : ''}${b.killer ? ', ' + esc(b.killer) : ''}</b>`).join('')}</div>`;
 }
 function sheetBoard() {
-  const open = (META.wins || 0) > 0;
+  const open = OPEN_ALL || (META.wins || 0) > 0;
   return `<h2 class="h">Past Olympus</h2><p class="lead">${open ? `Beat the god at level 25 and choose Walk on. ${endKnown() ? 'Levels 26 to 50 are Book Two, and Chaos waits at 50. Endless starts at level 51: one fight after another against the greatest names in the myths' : 'Book Two is new lands and new foes, and nobody has told you how far it goes'}, and every chapter is a bigger climb than the last. Every 10 levels Nemesis offers a curse that hurts and a blessing to match. Your deepest hero waits on the level where they fell. Your score is the depth you reach, then the curses you carry.` : 'Locked. Beat the god at level 25 once, then choose Walk on.'}</p>${boardHtml() || (open ? '<p class="tiny">No runs past Olympus yet.</p>' : '')}<div class="stack"><button class="btn primary" data-act="closeSheet">Close</button></div>`;
 }
 function sheetObjectives() {
@@ -13689,7 +13701,7 @@ const ACT = {
     const st = S.setup || {};
     const inp = document.getElementById('nm'); if (inp) st.name = inp.value;
     const name = String(st.name || '').trim().slice(0, 14) || randName();
-    S.run = A.newRun({ name, look: HERO_LOOK, seed: st.seed, god: st.god, megaOk: (META.wins || 0) > 0 });
+    S.run = A.newRun({ name, look: HERO_LOOK, seed: st.seed, god: st.god, megaOk: OPEN_ALL || (META.wins || 0) > 0 });
     S.run.ver = VERSION; S.run.started = Date.now();
     logEv({ t: 'start', dev: devOn() ? 1 : 0, ver: VERSION, name, look: HERO_LOOK, god: S.run.god, foes: S.run.foes.slice(), growth: S.run.growth, seed: S.run.seed, tune: Object.assign({}, A.TUNE), ua: navigator.userAgent.slice(0, 120), logv: 2, web: WEB_BUILD ? 1 : 0, app: WEB.standalone ? 1 : 0, w: window.innerWidth, h: window.innerHeight, opts: Object.assign({}, S.opts) });
     META.runs = (META.runs || 0) + 1; saveMeta();
@@ -15415,7 +15427,7 @@ window.ARES_CAST = storyCastFoes;
   const begin1 = ACT.begin;
   ACT.begin = function () {
     quiet(); const cast = castOn();
-    if (cast && S.setup) S.setup.god = 'ares';
+    if (cast && S.setup && !OPEN_ALL) S.setup.god = 'ares';
     begin1();
     if (cast && S.run && S.run.level === 1) { S.run.cast = 'story'; storyCastFoes(S.run); }
   };
@@ -15423,19 +15435,19 @@ window.ARES_CAST = storyCastFoes;
   const again1 = ACT.again;
   ACT.again = function () {
     quiet(); const cast = castOn(), new1 = A.newRun, old = S.run;
-    if (cast) A.newRun = function (o) { return new1.call(this, Object.assign({}, o, { god: 'ares' })); };
+    if (cast && !OPEN_ALL) A.newRun = function (o) { return new1.call(this, Object.assign({}, o, { god: 'ares' })); };
     try { again1.apply(this, arguments); } finally { A.newRun = new1; }
     if (cast && S.run && S.run !== old && S.run.level === 1) { S.run.cast = 'story'; storyCastFoes(S.run); try { saveRun(); } catch (e) { /* private tab */ } }
   };
   const set1 = ACT.setStory;
   if (set1) ACT.setStory = function (v) { META.storyPicked = 1; set1(v); };
   const god1 = ACT.god;
-  ACT.god = function (k) { if (castOn() && S.setup) { S.setup.god = 'ares'; render(); return; } god1(k); };   // the story run is always the child of Ares
+  ACT.god = function (k) { if (castOn() && S.setup && !OPEN_ALL) { S.setup.god = 'ares'; render(); return; } god1(k); };   // the story run is always the child of Ares
   const vSetup1 = vSetup;
   vSetup = function () {
-    if (castOn() && S.setup) S.setup.god = 'ares';
+    if (castOn() && S.setup && !OPEN_ALL) S.setup.god = 'ares';
     const out = vSetup1();
-    if (castOn() && out && typeof out.html === 'string') out.html = '<p class="tiny center" style="margin:6px 12px">Story on: you are the child of Ares. Turn the story off in Settings to pick any parent.</p>' + out.html;
+    if (castOn() && !OPEN_ALL && out && typeof out.html === 'string') out.html = '<p class="tiny center" style="margin:6px 12px">Story on: you are the child of Ares. Turn the story off in Settings to pick any parent.</p>' + out.html;
     return out;
   };
 }
@@ -15857,7 +15869,7 @@ function scrollsHtml() {
 
 /* home tips */
 function tipPool() {
-  const all = !!teachIntro() && !teachOn(); const won = (META.wins || 0) > 0;
+  const all = !!teachIntro() && !teachOn(); const won = OPEN_ALL || (META.wins || 0) > 0;
   return HOME_TIPS.filter(t => !(t.first && won)).filter(t => !t.need || (t.need === 'win' ? won : t.need === 'chaos' ? endKnown() : all || teachSeen(t.need) || (t.need === 'elements' && Object.keys(ELEMENT_KEYS).some(teachSeen))));
 }
 // A random tip from the pool, and none comes back until every other one has been shown (a tip unlocked meanwhile joins in).
@@ -16068,6 +16080,9 @@ window.ARES_INFO = { infoFor, mode: infoMode, show(ids) { S.sheet = { info: ids 
    Shown once per version, on the title screen, never on a first-ever launch (the Welcome page covers that). Skippable.
    Every release adds its own list to WHATS_NEW and bumps VERSION (notes/CONTRIBUTING.md). Test robots skip it unless window.ARES_WHATSNEW_TEST. */
 const WHATS_NEW = {
+  '5.0.1': [
+    'Everything is open while the game is still growing: every trophy, mega omens, the whole Codex, and any parent on a story run.',
+  ],
   '5.0': [
     '@won Beat the god at 25 and take your mantle: choose what you become the god of, from 12 gods with 2 paths each. Prayers and Miracles replace omens after 25, six new roads and six new Lessons are for gods only, and a kind of god (Benevolent, Greedy, Wrathful and eight more) replaces your class.',
     'Every chapter up to 25 has its own foes and painted places, famous heroes guard the way to the summit. Every foe and boss is cut out again with clean edges, and fire, poison, frost and lightning have new fight effects. Foes carry quirks from a new list of 100, drawn fresh every run, and some help you as much as them. Every foe attacks in its own way, and every weapon swings the way it should. The painted places are alive: fires flicker, water moves, birds cross the sky and small creatures live in the wild.',
@@ -16201,6 +16216,7 @@ const WHATS_NEW = {
 const WHATS_NEW_WEB = ['Friends version: your run logs are sent to the maker to help fix the game. You can turn that off in Settings.'];
 function whatsNewList() {
   let l = WHATS_NEW[VERSION]; if (!l) return null;
+  if (VERSION === '5.0.1' && (+String(META.seenVer || '0').split('.')[0] || 0) < 5) l = l.concat(WHATS_NEW['5.0']); // 5.0.1: players who skipped 5.0 still read its list
   // a line that starts with @won or @chaos gives away what lies past 25: only players who have been there read it (farOpen, endKnown in screens/summary.js)
   l = l.filter(t => (t.startsWith('@won ') ? farOpen() : t.startsWith('@chaos ') ? endKnown() : true)).map(t => t.replace(/^@\w+ /, ''));
   return WEB_BUILD ? l.concat(WHATS_NEW_WEB) : l;
