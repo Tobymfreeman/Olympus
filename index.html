@@ -342,8 +342,8 @@ button.card:active:not(:disabled){transform:translateY(1px)}
 .qline{font-size:15px;margin:0 0 8px;color:var(--clayl)}
 .badge.q{background:var(--G);margin-right:4px;vertical-align:1px}
 .badge.road,.hpb .rd{background:var(--clayl);color:var(--on)}
-.foeline .fq{display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex:0 1 auto;max-width:44%}
-.foeline .fq .q{margin-right:0;text-align:center}
+.foeline .fq{display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex:0 0 auto;max-width:50%}
+.foeline .fq .q{margin-right:0;text-align:center;white-space:normal;line-height:1.25}
 .foeline .more:has(.road){display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 8px}
 @media (max-height:700px){.foeline .more .road{display:none}} /* small iPhones: the tag over the foe in the scene is enough, and the stance row stays in view */
 .hpb .rd{position:absolute;right:0;bottom:100%;margin-bottom:3px;padding:3px 5px;border-radius:3px;font:9px/1 var(--px);white-space:nowrap}
@@ -1208,6 +1208,14 @@ details.hw>summary.h3::after{flex:none;height:auto;background:none;font-size:14p
 .float.venom{color:#9be85a}
 .float.frost{color:#c4efff}
 
+/* The last still corners (24 Dec). Looks only. Goes with screens/more-moves.js. */
+/* the dice of Palamedes: bone, with dark pips. They never take a tap. */
+.mdie{position:fixed;left:0;top:0;z-index:60;width:34px;height:34px;padding:5px;box-sizing:border-box;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);background:#f1e4c6;border-radius:6px;box-shadow:inset -3px -3px 0 #c9b284,0 0 0 2px #1a1210;pointer-events:none}
+.mdie i{margin:1px;border-radius:50%}
+.mdie i.on{background:#3a1f16}
+#infohint{animation:trise .2s cubic-bezier(.2,.8,.3,1)}
+@media (prefers-reduced-motion:reduce){#infohint{animation:none}}
+
 /* the Codex in groups (22 Dec): chapter headings, three foes across, beaten and New marks, and a foe page whose four buttons
    stay in view. Looks only. Loaded last, so each rule here wins over the older one it names. */
 .cxgrid{grid-template-columns:repeat(3,1fr);margin:6px 0 14px}
@@ -1395,6 +1403,12 @@ button.ahead{width:100%;min-height:44px;padding:0;border:0;background:none;color
 #app.bigtext .float.info{font-size:11px}
 #app.bigtext .stb{padding-left:0;padding-right:0}
 #app.bigtext .stb b{font-size:12px}
+/* Its plan: "Thunderbolt" and "Nightmare" stay in one piece on phones up to 429 wide (5.3.2) */
+@media (min-width:360px) and (max-width:429px){
+  .plan{gap:3px}
+  .plan .pl{letter-spacing:-.6px}
+}
+@media (min-width:360px) and (max-width:389px){ .plan .pl{font-size:12px} }
 /* Large text on a 320 wide phone (or with the iPhone's own Zoom on): short words stay in one piece */
 @media (max-width:359px){
   .pl.big b::after{content:"!"}
@@ -1404,6 +1418,14 @@ button.ahead{width:100%;min-height:44px;padding:0;border:0;background:none;color
   #app.bigtext #bar .btn{font-size:12px}
   #app.bigtext #bar:has(>.btn:nth-child(3)) .btn{font-size:11px}
   .foeline .nm.big{overflow-wrap:anywhere}
+  .opt:has(.segb:nth-child(4)){flex-wrap:wrap}   /* Settings: four choices do not fit beside their name */
+  .plan{gap:3px}
+  .plan .pl{font-size:13px;letter-spacing:-.2px}
+  .bgear{gap:3px}
+  .bp b,#app.bigtext .bp b{font:600 11px/1 var(--body);letter-spacing:-.4px;padding:3px 1px}   /* the numbers under two pieces side by side do not touch */
+  #app.bigtext .plan .pl{letter-spacing:-.6px}
+  #app.bigtext .runcard .nm{font-size:12px}
+  #app.bigtext .stt :is(th,td),.bigtext .stt :is(th,td){font:12px/1.4 var(--body);padding-left:1px;padding-right:1px}
   #app.bigtext .card.item>.row{flex-wrap:wrap}
   #app.bigtext .card.item.sel>.row{padding-right:14px}
   #app.bigtext .card.item>.row>.grow{min-width:125px}
@@ -1481,6 +1503,32 @@ button.ahead{width:100%;min-height:44px;padding:0;border:0;background:none;color
 }
 @keyframes fullin{0%{opacity:0}100%{opacity:1}}
 @media (prefers-reduced-motion:reduce){#app.battle.full #stage::after,#app.battle.full #stage::before{animation:none}}
+
+/* boss entrances (24 Dec): the name under the figure, no bars and no box over its face. The timing is set in look/boss-entrance.js */
+#intro.ent::after{content:"";position:absolute;left:0;right:0;bottom:0;height:46%;background:linear-gradient(rgba(8,4,12,0),rgba(8,4,12,.82) 62%,rgba(8,4,12,.9));animation:entin var(--for) var(--at) both}
+#intro .en{position:absolute;z-index:1;left:0;right:0;bottom:12px;padding:0 18px;text-align:center;animation:entname var(--for) var(--at) cubic-bezier(.2,.8,.3,1) both}
+#app.battle.full #intro .en{bottom:calc(var(--ui,170px) + 8px)}
+#app.battle.full #intro.ent::after{height:calc(var(--ui,170px) + 210px)}
+#intro .en small{display:block;font:10px/1 var(--px);color:#ffd03a;letter-spacing:2px;margin-bottom:11px;text-shadow:0 2px 0 #000}
+#intro .en b{display:block;font:27px/1.12 var(--px);font-weight:400;color:#fff8ec;letter-spacing:1px;text-shadow:0 3px 0 #801820,0 0 14px #000;overflow-wrap:break-word}
+#intro .en b.lo{font-size:21px}
+#intro .en span{display:block;font:18px/1.25 var(--body);color:#f0cc8a;margin-top:9px;text-shadow:0 1px 3px #000}
+#intro.e-god .en b{text-shadow:0 3px 0 #8a5a10,0 0 14px #000}
+#intro.e-gather .en b{text-shadow:0 3px 0 #4a2390,0 0 14px #000}
+@keyframes entname{0%{opacity:0;transform:scale(1.5)}16%{opacity:1;transform:scale(1)}84%{opacity:1;transform:none}100%{opacity:0;transform:none}}
+@keyframes entin{0%{opacity:0}14%,82%{opacity:1}100%{opacity:0}}
+/* health and buttons come back with the camera, so nothing covers the boss */
+#app.battle:has(#ov.intro) :is(#turn,#nextMv,.blog.three,.bstrip){visibility:hidden}
+/* on a full page the figures stand up behind the top bar (three gods, raised weapons): its words step aside for the moment, the two buttons stay */
+#app.battle.full:has(#ov.intro) #hud :is(.lv,.ch,.turnh,.gold){visibility:hidden}
+/* phone held sideways: the scene is the left half and nothing lies over its foot, so the name goes right down */
+@media (orientation:landscape) and (max-height:560px) and (min-width:600px){
+#app.battle #intro .en{bottom:max(10px,env(safe-area-inset-bottom))}
+#app.battle.full #intro.ent::after{height:44%}
+#intro .en small{margin-bottom:7px}
+#intro .en b{font-size:21px}
+#intro .en span{font-size:15px;margin-top:5px}
+}
 
 </style>
 <link rel="manifest" href="manifest.webmanifest">
@@ -1720,9 +1768,16 @@ const DODGE = { base: 60, over: 0.5 };
 // 24 Dec (Toby: dodge, freeze and tangle all at 99%, with poison and scaling damage). PAST.dmg: each % past a limit is also this many % more damage and
 // poison. PAST.net: past level 25 a Theseus piece with dodge also tangles, this share of its dodge. PAST.slip: each turn a foe loses (dodge, frost, stun, net)
 // makes blows, poison and strikes back this many % stronger for the fight, multiplied. PAST.keep: and leaves this much attack training for good on a win.
-const PAST = Object.assign({ gear: 3, cap: 99, soft: 2, back: 2, dmg: 2, net: 0.6, slip: 12, keep: 0.8 }, ENV.PAST ? JSON.parse(ENV.PAST) : {});
+// 24 Dec (Toby: "nothing past 100% is completely useless", at any level). Every percentage that stops at a limit counts what stands past it in s.pastG (game/hero-stats.js).
+// PAST.early: up to level 25 each of those points is this many % more damage and poison. Past 25 PAST.dmg, soft and back take over. PAST.thorns: what a point of reflected damage past 300% counts for.
+const PAST = Object.assign({ early: 1, thorns: 0.1, gear: 3, cap: 99, soft: 2, back: 2, dmg: 2, net: 0.6, slip: 12, keep: 0.8 }, ENV.PAST ? JSON.parse(ENV.PAST) : {});
 const HEAL_CLING = 50; // from this much healing (life drain, 10 x regeneration, healing bonus), a god is saved once a fight from the blow that would kill
+// limits that act inside a fight or on a price: [stat, limit]
+const PAST_ALSO = [['cut', 25], ['charm', 100], ['bloodAtk', 60], ['refirst', 50], ['feed', 100], ['sickSoft', 75], ['bledSoft', 75]];
 const PAST_KEYS = ['dodge', 'tangle', 'freeze', 'stun', 'counter', 'dodgeHeal', 'shatter'];
+// 5.3.2 (24 Dec, fairness check): one stray piece with dodge or frost took any build to 99% by level 40. Only the dodge and frost builds' own pieces (PAST_OWN)
+// grow these four at PAST.gear, on every other piece they grow at PAST_SIDE.
+const PAST_LOCKS = ['dodge', 'tangle', 'freeze', 'stun'], PAST_OWN = ['theseus', 'chione'], PAST_SIDE = +(ENV.PAST_SIDE || 0.75);
 // A chain's share of the blow (hit); every point of chain chance past 100% also makes the chains strike this many % harder (past); how much the God of the Storm multiplies chain chance (storm). Chain chance has no limit: past 100% a blow
 // chains more than once, by the same rule as crits and extra strikes (timesOf in game/fight.js). Past level 25 each point of chain chance on a
 // piece also adds over % to the strength of your chains, times elemEndLift
@@ -1744,9 +1799,10 @@ for (const k of ['rampHit', 'rampTaken', 'stack', 'firstCrit', 'critHeal', 'hitH
   'goldDef', 'goldDodge', 'goldHeal', 'goldHit']) TRAIN_KEYS[k] = k;
 // Toby, 24 Dec: what you train stays when the gear comes off. Once a stat is trained you have KEPT of it for good, on top of whatever gives it, and the training
 // multiplies that. A stat you never trained stays at nothing. Left out: what every hero starts with anyway (attack, health, armour, crits),
-// plain numbers (a point of health or gold is nothing), venomWeak (1 there means twice, not 1%) and bloodAtk (that one is a price)
+// plain numbers (a point of health or gold is nothing), venomWeak (1 there means twice, not 1%), bloodAtk (that one is a price), and dodge and healing
+// per 100 gold (1 there is not 1% but 1% for every 100 gold held: 99% dodge from a full purse with no gear on, 5.3.2)
 const KEPT = 1, KEPT_REAL = 1.5;
-const KEPT_KEYS = [...new Set(Object.values(TRAIN_KEYS))].filter(k => !['atk', 'hp', 'def', 'crit', 'cm', 'critHeal', 'hitHeal', 'nectarAtk', 'goldDef', 'goldHit', 'bloodAtk', 'venomWeak'].includes(k));
+const KEPT_KEYS = [...new Set(Object.values(TRAIN_KEYS))].filter(k => !['atk', 'hp', 'def', 'crit', 'cm', 'critHeal', 'hitHeal', 'nectarAtk', 'goldDef', 'goldHit', 'bloodAtk', 'venomWeak', 'goldDodge', 'goldHeal'].includes(k));
 // 5.0: the opening blow, first turn, fury and gold damage train themselves (they trained plain +% damage, which is nothing on a hero who has none)
 const TRAIN_W = { atk: 1, hp: 1, def: 1, pct: 1, firstPct: 1, t1Pct: 1, fury: 1, goldDmg: 1, crit: 1, cm: 1, dodge: 0.5, ls: 0.5, regenPct: 0.5, healPct: 0.5, thorns: 1, venom: 1, venomWeak: 0.5, burn: 1, chain: 0.5, chill: 0.5, counter: 1, hpDmg: 0.5,
   rampHit: 0.5, rampTaken: 0.5, stack: 0.5, firstCrit: 0.5, critHeal: 0.5, hitHeal: 0.5, killHeal: 0.5, dodgeHeal: 0.5, venomHeal: 0.5, springCap: 0.5, startHeal: 0.5,
@@ -1762,10 +1818,10 @@ const GEN_KEYS = ['atk', 'hp', 'def', 'atkPct', 'hpPct'];
 // foe: an ordinary foe's share of that curve, by chapter. climb: the same, level by level inside the chapter (1st to 4th). boss: how far the chapter boss stands above it, by level.
 // 5.2 (23 Dec, drag check): levels 6 to 9 a fifth stronger, the bosses at 40 (x4) and 45 (x8) lifted in step with 46 to 50.
 const FOE_CURVE = Object.assign({
-  step: [1.277, 1.22, 1.23, 1.24, 1.27, 4, 4.8, 8, 10, 12], // 5.3 balance pass (Toby 24 Dec: much was buffed, make foes stronger so both halves hit the aims): 11 to 25 a little steeper, Book Two far steeper, most of all 36 to 50
+  step: [1.277, 1.22, 1.23, 1.24, 1.27, 4, 4.8, 20, 40, 45], // 5.3 balance pass (Toby 24 Dec: much was buffed, make foes stronger so both halves hit the aims): 11 to 25 a little steeper, Book Two far steeper, most of all 36 to 50
   foe: [1.8, 1.15, 1, 0.85, 0.8, 0.8, 0.72, 0.72, 0.75, 0.78],
-  climb: [[2.5, 2.12, 1.7, 1.36], [2.38, 2.24, 2.02, 1.86], [2.35, 2, 1.95, 1.7], [2.22, 2.02, 2, 1.95], [2.04, 1.84, 1.78, 1.8], [1.6, 1.6, 1.85, 2], [3, 3.4, 4.1, 4.3], [8, 11, 13, 14.5], [18, 34, 52, 66], [1150, 1600, 1850, 2250]],
-  boss: { 5: 1.6, 10: 1.01, 15: 2.0, 20: 1.7, 25: 3.5, 30: 8.4, 35: 72, 40: 640, 45: 2000, 50: 180000000 }, // 5.2: 30 x2, 35 to 50 x4
+  climb: [[3.2, 2.75, 2.35, 2.1], [2.5, 2.24, 2.2, 2.12], [2.35, 2, 1.95, 1.7], [2.22, 2.02, 2, 1.95], [1.98, 1.78, 1.73, 1.75], [1.15, 1, 1.15, 1.3], [3, 3.4, 4.1, 4.3], [8, 11, 13, 14.5], [18, 34, 52, 66], [1150, 1600, 1850, 2250]],
+  boss: { 5: 2.45, 10: 1.5, 15: 1.9, 20: 1.25, 25: 2.75, 30: 3.7, 35: 300, 40: 2000, 45: 4000, 50: 180000000 }, // 5.3.2 (Toby 24 Dec: the first levels were too easy, every level back to his aims): 1 to 10 harder, 26 to 30 softer, 31 to 50 steeper
 }, ENV.FOE_CURVE ? JSON.parse(ENV.FOE_CURVE) : {});
 // Past level 50 a runaway hero gains powers of ten faster and faster, so the foes must too. With x = levels past 50 they stand
 // x * lin + deep * (x / 250) ^ pow powers of ten above level 50. Most runs end before 100, and only a perfect build gets near 1,000.
@@ -2867,7 +2923,7 @@ Object.assign(ROADS, {
   giants: { name: 'Road of the Giants', myth: 'The war of gods and Giants', style: 'Brute strength', god: 1, of: 'labours', lines: ['+60% attack, armour and max health'], foe: 'Giant foes, boss too: +45% health, +20% damage', enemy: { prefix: 'Giant', hp: 1.45, atk: 1.2 }, gear: ROADS.labours.gear, mod: { atkMul: 1.6, defMul: 1.6, hpMul: 1.6 } },
   fleece: { name: 'Road of the Golden Fleece', myth: 'Jason and the Argonauts', style: 'Wealth', god: 1, of: 'gold', lines: ['Fights pay 2.5 times the gold', '+3% interest', 'Gear and gifts that read the gold you hold count it half again'], foe: 'Greedy foes, boss too: +25% health, and every blow you take loses you 3% of your gold', enemy: { prefix: 'Greedy', hp: 1.25, fleece: 3 }, gear: ROADS.gold.gear, mod: { gfMul: 2.5, icap: 3, goldX: 1.5 } },
   tartarus: { name: 'Road of Tartarus', myth: 'The pit below Hades', style: 'Life drain', god: 1, of: 'styx', lines: ['+30% life drain', '+50% max health'], foe: 'Restless foes, boss too: they drain 20% life, and get up once with a quarter of their health', enemy: { prefix: 'Restless', ls: 20, rise: 25 }, gear: ROADS.styx.gear, mod: { ls: 30, hpMul: 1.5 } },
-  pontus: { name: 'Road of Pontus', myth: 'The sea before Poseidon', style: 'Elements', god: 1, of: 'sea', lines: ['Poison, fire, lightning and frost twice as strong', '+20% chance to freeze', '+30% attack and max health'], foe: 'Deep foes, boss too: +25% damage, and they always strike first', enemy: { prefix: 'Deep', atk: 1.25, sure: 1 }, gear: ROADS.sea.gear, mod: { elem: 2, freeze: 20, atkMul: 1.3, hpMul: 1.3 } },
+  pontus: { name: 'Road of Pontus', myth: 'The sea before Poseidon', style: 'Elements', god: 1, of: 'sea', lines: ['Poison, fire, lightning and frost twice as strong', '+10% chance to freeze', '+30% attack and max health'], foe: 'Deep foes, boss too: +25% damage, and they always strike first', enemy: { prefix: 'Deep', atk: 1.25, sure: 1 }, gear: ROADS.sea.gear, mod: { elem: 2, freeze: 10, atkMul: 1.3, hpMul: 1.3 } },
   metis: { name: 'Road of Metis', myth: 'Mother of Athena', style: 'Lessons', god: 1, of: 'wisdom', lines: ['Every Lesson you hold is 60% stronger', 'Lessons offer 1 more choice', '+2 pieces after every fight'], foe: 'Clever foes, boss too: one more quirk each', enemy: { prefix: 'Clever', quirk: 1 }, gear: ROADS.wisdom.gear, mod: { lessonChoice: 1, lessonPow: 1.6, rewardChoice: 2 } },
   // the cost is your own here, not the foe's: mad = +this% damage at no health, in step with the health you are missing
   madness: { name: 'Road of Madness', myth: 'What Lyssa did to Heracles', style: 'Rage', god: 1, pic: 'cl_berserker', lines: ['The lower your health, the harder you hit: +2% damage for every 1% of health you are missing'], foe: 'Nothing soothes you: all your healing is a quarter weaker', enemy: {}, gear: ['tydeus', 'penthesilea'], mod: { mad: 200, healX: 0.75 } },
@@ -3762,7 +3818,7 @@ const b1ChapterOf = k => +(Object.keys(B1_FAMILY).find(c => B1_FAMILY[c].foes.in
 
 // Book Two (21 Dec): chapters 6 to 10, levels 26 to 50. The god you killed at 25 was never meant to die, and what its death lets loose
 // is the road to Chaos. Each chapter has one foe family and one fixed kind of boss:
-//   26 to 30 the Unleashed, boss one of the three Fates      31 to 35 the Restless Dead, boss the god you killed, returned
+//   26 to 30 the Unleashed, boss one of the three Fates      31 to 35 the Restless Dead, boss the shade of the god you killed
 //   36 to 40 the demigods of Olympus led by Heracles, boss three gods at once      41 to 45 the Giants, boss Echidna with Typhon
 //   46 to 50 the Unmade, boss Chaos in three forms.          Endless starts at 51 with the old pools 1 to 10.
 // Pools 11 to 15 hold these chapters (poolOf in game/foe-pools.js). Art ids are the cut file names (look/sprites-b2-data.js).
@@ -3851,9 +3907,9 @@ Object.assign(ENEMIES, {
   giants: { name: 'Alcyoneus and Porphyrion', title: 'the kings of the Giants', boss: 1, hp: 1450, atk: 12, goldMul: 4, note: 'Both at once. Alcyoneus fights in front and rises once at full health, unless a crit or an opening blow fells him. Porphyrion lands small hits from behind. When Alcyoneus falls he steps up: he charges every 3rd turn, and every 4th turn he calls a guard, 3 extra small blows a turn for 3 turns.', art: 'alcyoneus' },
   chaos: { name: 'Chaos', title: 'what was before the world', boss: 1, hp: 1500, atk: 13, goldMul: 5, note: 'Three forms. Chaos: your crit chance and dodge are cut by a quarter, and each turn one of your numbers drops 6%. Chaos Unbound: 3 blows a turn, and a bolt through armour every 3rd turn. Chaos Devouring: drains 25%, hides every 3rd turn, and below 10% health its next hit takes you.', art: 'c_chaos' },
 });
-// 35: the god you killed at 25, back from the dead and stronger. One entry per god, made from the god's own.
+// 35: the shade of the god you killed at 25: dead, and stronger for it. Never alive again (Toby, 24 Dec). One entry per god, made from the god's own.
 const B2_GODS = ['zeus', 'hera', 'poseidon', 'athena', 'ares', 'apollo', 'artemis', 'hephaestus', 'hermes', 'dionysus', 'hades', 'hecate'];
-for (const g of B2_GODS) { const d = ENEMIES[g]; ENEMIES['r_' + g] = Object.assign({}, d, { name: d.name + ' Returned', title: 'back from the dead', revive: 50, revives: 1, goldMul: 4, note: d.note + ' Killed again, the god rises once more at half health.', art: 'r_' + g }); }
+for (const g of B2_GODS) { const d = ENEMIES[g]; ENEMIES['r_' + g] = Object.assign({}, d, { name: 'Shade of ' + d.name, title: 'the god you killed', revive: 50, revives: 1, goldMul: 4, note: d.note + ' Break the shade and it gathers itself once more, at half health.', art: 'r_' + g }); }
 // 21 Dec (4.0.1, Toby could not see the foes from 26): foe-pools.js gives every foe its own picture id before this file adds the
 // Book Two foes, so they had none and no figure was drawn. The same default here: a foe's picture is its own key.
 for (const k in ENEMIES) if (!ENEMIES[k].art) ENEMIES[k].art = k;
@@ -4399,7 +4455,7 @@ function itemValues(g) {
     for (const k of RAGE_END_KEYS) if (out[k] > 0) out[k] = r1(out[k] * elemEndLift(lv, RAGE_END));
     for (const k of BLOW_END_KEYS) if (out[k] > 0) out[k] = k === 'cm' ? Math.round(out[k] * elemEndLift(lv, BLOW_END) * 100) / 100 : r1(out[k] * elemEndLift(lv, BLOW_END));
     if (PAST.net && def.style === 'theseus' && out.dodge > 0) out.tangle = (out.tangle || 0) + r1(out.dodge * PAST.net);
-    for (const k of PAST_KEYS) if (out[k] > 0) out[k] = r1(out[k] * elemEndLift(lv, PAST.gear));
+    for (const k of PAST_KEYS) if (out[k] > 0) out[k] = r1(out[k] * elemEndLift(lv, PAST_LOCKS.includes(k) && !PAST_OWN.includes(def.style) ? PAST_SIDE : PAST.gear));
     if (LATE_BODY[def.style]) for (const k of ['atk', 'hp', 'def']) if (out[k] > 0) out[k] = Math.round(out[k] * elemEndLift(lv, LATE_BODY[def.style]));
     if (out.fury > 0) out.fury = Math.round(out.fury * elemEndLift(lv, FURY_END));
     if (out.chain > 0) out.chainPct = Math.round((out.chainPct || 0) + out.chain * (el * STORM_END - 1) * CHAIN.over);
@@ -4557,6 +4613,8 @@ function statTrace(run, ctx) {
 const idleHand = (run, off) => { const bolt = Object.keys(run.gear).find(k => { const g = run.gear[k], it = g && ITEMS[g.id]; return it && !(off || []).includes(k) && it.st.bolt3 != null && it.cost && it.cost.emptyLeft; }); return bolt ? otherHand(bolt) : ''; };
 // A Signature that makes Lessons stronger (Girdle of Mnemosyne) grows that number, but the grown part never reaches a Lesson that speeds up growth (Memory), or it would feed itself
 const lessonPowOf = (s, l) => (s.sigPow > 1 && LESSONS[l].ups.some(u => u[0] === 'gearGrow') ? s.lessonPow / s.sigPow : s.lessonPow);
+// what each point past a limit adds, in % damage and poison: the same at any level up to 25, more once you are a god
+const pastRate = run => (run.level > LAST_LEVEL ? PAST.dmg : PAST.early);
 function heroStats(run, ctx) {
   ctx = ctx || {}; const disabled = ctx.disabled || [];
   const s = baseStats(); tMark(s);
@@ -4642,17 +4700,17 @@ function heroStats(run, ctx) {
     if (!A0 && a1 < 1e200 && !statX(s, 'atk') && !statX(s, 'atkPct')) s.atk = Math.max(1, a1);
     else setAtk(s, Math.max(0, lgAdd(wideLg(s, 'atk'), LG(atkBig) + atkTm + A0) + LG(ap) + statX(s, 'atkPct') + LG(s.atkMul))); } // 5.0: attack has its own count, H.A
   s.def = s.noArmour ? 0 : Math.max(0, s.def * s.defMul * (1 + s.defPct / 100));
-  s.fury = Math.min(20000, s.fury); s.furyMax = s.maxHp; if (s.bloodAtk) { const lost = s.maxHp * Math.min(60, s.bloodAtk) / 100; s.maxHp = big ? Math.max(oneHp(run.mag), s.maxHp - lost) : Math.max(1, Math.round(s.maxHp - lost)); if (big || s.A) setAtk(s, lgAdd(LG(s.atk) + (s.A || 0), LG(lost * BLOOD_X) + (s.M || 0))); else s.atk += lost * BLOOD_X; }
-  s.cut = Math.min(25, s.cut); if (run.godOf) prayerLast(s);
+  s.pastG = s.pastG || 0; s.fury = Math.min(20000, s.fury); s.furyMax = s.maxHp; if (s.bloodAtk) { const lost = s.maxHp * Math.min(60, s.bloodAtk) / 100; s.maxHp = big ? Math.max(oneHp(run.mag), s.maxHp - lost) : Math.max(1, Math.round(s.maxHp - lost)); if (big || s.A) setAtk(s, lgAdd(LG(s.atk) + (s.A || 0), LG(lost * BLOOD_X) + (s.M || 0))); else s.atk += lost * BLOOD_X; }
+  for (const [k, cap] of PAST_ALSO) s.pastG += Math.max(0, (s[k] || 0) - cap); s.cut = Math.min(25, s.cut); if (run.godOf) prayerLast(s);
   s.burn = Math.round(s.burn * s.elem); s.venom = Math.round(s.venom * s.elem * 10) / 10; // v2.3: the Road of the Sea and the Lesson of Hecate lift poison too
   s.chain = Math.round(s.chain * s.elem * (s.chainFree ? CHAIN.storm : 1)); // no limit: past 100% a blow chains more than once (timesOf in game/fight.js)
   if (s.chain > 100) s.chainPct += (s.chain - 100) * CHAIN.past; if (statX(s, 'chain')) s.X.chainPct = s.X.chain; // 5.1: and past 100% the chains strike harder too
   s.crit *= s.critX; s.dodge *= s.dodgeX; s.healPct = (100 + s.healPct) * s.healX - 100; s.icap = (INTEREST + s.icap) * s.intX - INTEREST;
-  s.pastG = 0; const late = run.level > LAST_LEVEL, pastCap = (v, cap) => { s.pastG += late ? Math.max(0, v - cap) : 0; return Math.min(cap, v); }; // 23 Dec: what goes past a limit is not lost any more once you are a god (PAST in balance.js)
+  const late = run.level > LAST_LEVEL, pastCap = (v, cap, w) => { v = v || 0; s.pastG += Math.max(0, v - cap) * (w || 1); return Math.min(cap, v); }; // 23 Dec: what goes past a limit is not lost any more once you are a god (PAST in balance.js)
   s.freeze = pastCap(Math.round(s.freeze * s.elem), Math.max(s.freezeCap || 0, late ? PAST.cap : 60)); // 5.0: Winter lifts the freeze limit to 99
-  s.chill = Math.round(s.chill * s.elem * 10) / 10; s.stun = Math.min(99, s.stun * s.stunX); // v2.3: stun stops at 99%, so a foe always gets the odd turn
+  s.chill = Math.round(s.chill * s.elem * 10) / 10; s.stun = pastCap(s.stun * s.stunX, 99); // v2.3: stun stops at 99%, so a foe always gets the odd turn
   s.crit = Math.max(0, s.crit); // v2.2: past 100% a crit can be a double crit, past 200% a triple
-  s.pierce = Math.min(100, s.pierce || 0); // stacked pierce never passes all of the armour
+  s.pierce = pastCap(s.pierce, 100); // stacked pierce never passes all of the armour
   // Shield of Seven Hides: half your attack becomes health at x5; no crits, no opening blow
   if (s.hides) {
     const lost = s.atk / 2; s.atk -= lost; s.maxHp += atkToHp(s, lost * 5);
@@ -4667,15 +4725,16 @@ function heroStats(run, ctx) {
   if (s.armourAch) { s.crit = 100; }
   s.dodgeMax = Math.min(99, DODGE.base + s.dodgeCap); // v2.3 (Toby): dodge can climb to 99%, never 100, so you can always be hit
   s.dodgeRaw = s.dodge; s.dodgeAll = s.dodge > s.dodgeMax ? s.dodgeMax + (s.dodge - s.dodgeMax) * DODGE.over : s.dodge; s.dodge = Math.min(99, s.dodgeAll); // v2.7: dodge past the limit still counts, at half
-  s.weaken = Math.min(80, s.weaken);
-  s.thorns = Math.min(300, s.thorns);
-  s.firstPierce = Math.min(100, s.firstPierce);
-  s.firstGuard = Math.min(90, s.firstGuard);
-  s.takePct = Math.max(-80, s.takePct);
+  s.pastG += Math.max(0, DODGE.base + s.dodgeCap - 99); // a gift that raises the dodge limit, once it can go no higher
+  s.weaken = pastCap(s.weaken, 80);
+  s.thorns = pastCap(s.thorns, 300, PAST.thorns);
+  s.firstPierce = pastCap(s.firstPierce, 100);
+  s.firstGuard = pastCap(s.firstGuard, 90);
+  s.takePct = 0 - pastCap(0 - s.takePct, 80);
   s.potionPct = Math.max(-90, s.potionPct);
   s.tangle = pastCap(s.tangle, late ? PAST.cap : 50);
   if (s.foeFirst) s.alwaysFirst = 0;
-  if (late) { s.pastD = Math.max(0, s.dodgeAll - 99) + s.pastG; if (s.pastD > 0) { const f = 1 + s.pastD * PAST.dmg / 100; s.mul *= f; s.venom *= f; s.wound *= f; } }
+  s.pastD = Math.max(0, s.dodgeAll - 99) + s.pastG; if (s.pastD > 0) { const f = 1 + s.pastD * pastRate(run) / 100; if (TRACE) TRACE.rows.push({ t: 'gift', n: 'Past your limits', k: 'mul', a: s.mul, b: s.mul * f }); s.mul *= f; s.venom *= f; s.wound *= f; }
   trialHero(run, s);
   // v2.2: overflow guard. No number may reach Infinity (it breaks fights and saves); NUM_MAX is far past anything a run can use
   for (const k in s) if (typeof s[k] === 'number' && !(Math.abs(s[k]) <= NUM_MAX)) s[k] = s[k] < 0 ? -NUM_MAX : (s[k] !== s[k] ? (k === 'maxHp' || k === 'hp' ? NUM_MAX : 0) : NUM_MAX); // 4.0.2: a broken max health never becomes 0
@@ -7003,9 +7062,8 @@ function godP(run) {
   for (let i = 0; i < Math.min(4, G.mir || 0); i++) { const m = pd.miracles[i]; for (const k in m.p || {}) P[k] = (P[k] || 0) + m.p[k]; }
   for (const k in pd.deep || {}) P[k] = (P[k] || 0) + pd.deep[k] * (G.deep || 0);
   mirPath(run, P); // the Miracles held (game/miracles.js)
-  if (P.decay) P.decay = Math.min(0.95, P.decay);
-  if (P.gate) P.gate = Math.min(60, P.gate);
-  if (P.keep) P.keep = Math.min(90, P.keep);
+  P.past = 0; const stop = (k, cap, x) => { if (P[k] > cap) { P.past += (P[k] - cap) * x; P[k] = cap; } }; // what goes past counts in s.pastG
+  stop('decay', 0.95, 100); stop('gate', 60, 1); stop('keep', 90, 1);
   return P;
 }
 // Fill the {numbers} in a path's text
@@ -7076,6 +7134,7 @@ function godHero(run, s) {
   if (s.graveAtk) s.atkPct += s.graveAtk * (run.godKills || 0);
   if (s.betAtk && run.betHot === run.level) s.atkPct += s.betAtk;
   if (x === 'hubris' && run.dareWon === run.level) s.rewardChoice += P.cards || 0;
+  s.pastG = (s.pastG || 0) + (P.past || 0) + Math.max(0, s.furyGate - FURY_GATE_MAX) + Math.max(0, s.risePct - 100) + (x === 'glory' ? Math.max(0, (P.keep || 0) + (s.gloryKeep || 0) - 90) : 0);
   s.furyGate = Math.min(FURY_GATE_MAX, s.furyGate); s.risePct = Math.min(100, s.risePct);
 }
 // ---------- foes: Prayer costs, the Undying's rises, a dare ----------
@@ -8161,7 +8220,9 @@ function growKept(run, key, x) {
   const l = { hebeHp: keptLg(run, 'hebeHp'), learnHp: keptLg(run, 'learnHp') }; l[key] = lgAdd(l[key], LG(x)); setKept(run, l.hebeHp, l.learnHp);
 }
 function moveMag(run, step) { // the run's health stores into units 10^step larger
-  if (!(step > 0)) return; const k = Math.pow(10, -step); run.mag = (run.mag || 0) + step;
+  if (!(step > 0)) return; const k = Math.pow(10, -step);
+  if (!(run.mag > 0) && run.magA == null) run.magA = 0; // 5.3.2: the first move. Kept attack is still a plain number, so its own count is 0. Without this the next win took the run for one from before 5.0 (oldMag) and lifted kept attack by the whole count
+  run.mag = (run.mag || 0) + step;
   const grown = keptLg(run, 'hebeHp') - step, learned = keptLg(run, 'learnHp') - step;
   if (run.magLow > 0 || Math.max(grown, learned) < -100) setKept(run, grown, learned); else for (const key of ['hebeHp', 'learnHp']) if (run[key]) run[key] *= k;
   for (const key of ['hp', 'hpLent', 'hpOwed', 'hpCut']) if (run[key]) run[key] *= k;
@@ -8412,7 +8473,7 @@ const api = {
   newRun, levelQueue, step, advance, keepHp, addGold, goldLg, goldTo, normGold, fmtGold, equip, store, equipFromBag, unequip, sellSlot, sellBag, sellItem, sellValue, canHold, slotsFor, homeSlot, weaponHand, isHand, otherHand, HANDS, HAND_RULE, isNectar,
   FOLLOW, followed, noteFight, nectarStats, lastStats, sameGear,
   potionValue, potionPrice, drink, takeNectar, stowNectar, canDrink, sellNectar, nectarBase, rewardOffer, shopOffer, shopPrice, buyItem, rerollPrice, omenOffer, takeOmen, roadOffer, takeRoad, roadGrow, gearHeld, oathOn, ROAD_FIT, takeClass,
-  END_G, walkOn, pieceKind, growGear, growRate, trainRate, lateTrain, trainTargets, TRAIN, TRAIN_KEYS, TRAIN_W, GOLD_STEP, PIECE_KIND, GROW_TRIGGER, HEAL_CLING, healPower, FOE_CURVE, FOE_DEEP, foeCurveLg, END_STEP, GEN_X, STYLE_GEN, TROY_N, SHAPES, STYLE_SHAPE, shapeOf, FURY, BLOOD_X, DODGE, KEPT, KEPT_KEYS, holds, PAST, PAST_KEYS, classAll, RECENT, recentOf, recentClean, recentW, shuffleBy, SISTERS, MEGA_N, growBet, nectarGrow, isEndless, LESSONS, lessonX, lessonUps, lessonOffer, takeLesson, FORGE, forgeOpen, forgeUsed, forgeResult, forgeCost, forge, pieceAt, effRar, itemName, GODFORGE, forgeTo, forgeNeed, godforgeOpen, godforgeUsed, godName,
+  END_G, walkOn, pieceKind, growGear, growRate, trainRate, lateTrain, trainTargets, TRAIN, TRAIN_KEYS, TRAIN_W, GOLD_STEP, PIECE_KIND, GROW_TRIGGER, HEAL_CLING, healPower, FOE_CURVE, FOE_DEEP, foeCurveLg, END_STEP, GEN_X, STYLE_GEN, TROY_N, SHAPES, STYLE_SHAPE, shapeOf, FURY, BLOOD_X, DODGE, KEPT, KEPT_KEYS, holds, PAST, PAST_KEYS, pastRate, classAll, RECENT, recentOf, recentClean, recentW, shuffleBy, SISTERS, MEGA_N, growBet, nectarGrow, isEndless, LESSONS, lessonX, lessonUps, lessonOffer, takeLesson, FORGE, forgeOpen, forgeUsed, forgeResult, forgeCost, forge, pieceAt, effRar, itemName, GODFORGE, forgeTo, forgeNeed, godforgeOpen, godforgeUsed, godName,
   GODHOOD, SIG_GROW, sigGrow, lessonPowOf, lessonAdds, GODS25, GOD25_KEYS, PRAYER_COSTS, isGod, godDef, pathDef, godP, pathText, takeGodhood, prayerOffer, prayerOf, prayerLoss, isVow, PRAYERS2, vowHolds, weakestWorn, takePrayer, miracleNext, takeMiracle, godHero, godFoe, godAfter, godGrowX,
   canBet, canDare, betCap, setDare, canTemper, temperOk, temperCost, temper, sigOpen, sigCost, sigOk, sigOf, sigPlaces, sigNo, crownSig, sigSettle, LIVING_AT, livingCard, livingGrow, MEGA_AT, godQueue,
   GOD_BOSS, NPOOL, B1_FAMILY, B1_ART, chapterFoes, b1ChapterOf, poolOf, risenOf, inBookTwo, B2_FIRST, B2_LAST, councilOf, COUNCILS, MORE: { FAMILY: MORE_FAMILY, POOL: MORE_POOL, COURT: MORE_COURT, HEADS: MORE_HEADS, FIT: MORE_FIT }, b2View, b2Art, isGroup, groupStages, groupBehind, PARENT, STANCES, foeMove, foePlan, fmtFull, fmtS, fmtLg, fmtFoe, fmtAt, fmtFoeAt, shiftMag, setKept, keptLg, moveMag, oldMag, addStore, statLg, statTxt, LG, P10, lgAdd, WIDE, WIDE_AT, statX, wideLg, trainLg, trainUp, growLg, growUp, applyFight0, trackFight, risenName, byLevel, MG, MEGA_OF, megaFor, commitment, leanPiece, COMBO,
@@ -9816,7 +9877,7 @@ const LS = { run: 'ares.run.v1', meta: 'ares.meta.v1', opts: 'ares.opts.v1' };
 function lsGet(k) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : null; } catch (e) { return null; } }
 function lsSet(k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; /* private mode, or the phone is full */ } }
 const OPEN_ALL = true; // 5.0.1 (Toby): not the final drop, so everything is open for everyone: trophies, megas, Codex, Book Two words, any parent in the story
-const VERSION = '5.3'; // count up by 0.1 for every new build (1.8.1: small fixes)
+const VERSION = '5.3.2'; // count up by 0.1 for every new build (1.8.1: small fixes)
 const CLOUD = { ok: false, dead: false, refs: {}, last: {}, want: {}, busy: {}, db: null, base: '', seenAt: 0, runT: 0 };
 function cloudPut(name, json) { if (!CLOUD.ok || CLOUD.dead) return; CLOUD.want[name] = json; pump(name); }
 async function pump(name) {
@@ -10135,7 +10196,7 @@ function loadSaved() {
    Saves already live on the phone first (localStorage, see save-and-logs.js); outside Claude there is no cloud copy,
    so the web app also keeps the last few full run logs on the phone. */
 const WEB_BUILD = true;
-const WEB_ID = '66f13b4d4f';   // which build this page is; the build fills it in, and web/sw.js carries the same mark
+const WEB_ID = '96b901a8f5';   // which build this page is; the build fills it in, and web/sw.js carries the same mark
 const WEB = {
   standalone: !!(window.navigator.standalone || (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches)),
   ios: /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1),
@@ -12430,6 +12491,7 @@ function drawStage(wall) {
   if (ST.shk && !RM) { const p = (now - ST.shk.t0) / ST.shk.dur; if (p >= 1) ST.shk = null; else { const a = Math.max(1, Math.round(ST.shk.amp * (1 - p))); ctx.translate(Math.round((Math.random() * 2 - 1) * a), Math.round((Math.random() * 2 - 1) * a * 0.6)); } }
   G.bgDrift = RM ? 0 : Math.sin(wall / 9000);   // 20 Dec: painted places drift by a hair (look/backgrounds-pix.js)
   const gy = H - (ST.gOff != null ? ST.gOff : stageGround()), at = ST.mv ? v => v : Math.round;   // while the camera moves (look/scene-move.js) nothing snaps to whole pixels
+  if (typeof entrCam === 'function') entrCam(now, W, H, gy);   // 24 Dec: a boss's entrance goes in close (look/boss-entrance.js)
   const sc = ST.scene;
   bgMoves = false;
   // Every place has Toby's painting. While one is still opening, the last painting shown stays up (a plain dark screen if there has been none yet); the same for the home screen.
@@ -12458,6 +12520,7 @@ function drawStage(wall) {
     if (hs && hs.god && !RM && Math.random() < 0.4) part({ x: hx - 13 + rnd(0, 26), y: gy - rnd(0, hs.h * 0.8), vx: rnd(-3, 3), vy: -rnd(10, 26), life: rnd(500, 1100), c: '#ffe9a0', c2: P.G });   // 20 Dec: gold sparks rise round the hero in his god form (look/worn-hero.js)
     // a boss steps out of the dark when its fight opens
     if (ST.dim > now && !RM) { ctx.fillStyle = 'rgba(8,4,10,' + Math.min(0.55, (ST.dim - now) / 300 * 0.55).toFixed(2) + ')'; ctx.fillRect(-4, -4, W + 8, H + 8); }
+    if (typeof entrLight === 'function') entrLight(now, fx, gy, H);   // over the dark, behind the figure
     const fo = { who: 'foe', gy, boss: ST.boss, idle: MOTION[ST.foe] || 'breath' };
     groupDraw(() => actorDraw(fs, fx, gy, ST.enemy, now, -1, fo), fx, gy, now, fo);   // 23 Dec: a boss who does not come alone (look/group-stage.js)
     if (heroOver) heroIn();
@@ -12612,7 +12675,15 @@ function floatText(who, text, cls) {
     const lo = 4 + w - Math.min(0, dx), hi = W - 4 - w - Math.max(0, dx);
     if (W && hi > lo && (L < lo || L > hi)) el.style.left = Math.round(Math.min(hi, Math.max(lo, L))) + 'px';
     else if (W && hi <= lo) el.style.left = Math.round(W / 2 - dx / 2) + 'px';   // too wide to pop in whole: centred, so it is whole once it settles
+    // 24 Dec: a new one never lands on one still showing: it goes under it (both rise alike, so they stay apart), or over it where there is no room below
+    const now = performance.now(), life = Math.max(460, 1000 / S.opts.speed), low = OV.floats.clientHeight - 24, box = f => { const w = f.offsetWidth / 2, x = parseFloat(f.style.left) || 0, y = parseFloat(f.style.top) || 0; return { l: x - w, r: x + w, t: y, b: y + f.offsetHeight }; };
+    const old = [...OV.floats.children].slice(-7).filter(f => f !== el && now - f.t0 < life * 0.6).map(f => { const q = box(f); q.t -= 16 * Math.min(1, (now - f.t0) / life / 0.22) + 3; return q; });   // 16: how far a number has climbed after its first jump
+    const n = box(el), h = n.b - n.t, hit = y => old.filter(q => n.l < q.r + 6 && n.r > q.l - 6 && y < q.b + 3 && y + h > q.t);
+    let y = n.t; for (let go = 0, q; go < 4 && (q = hit(y)).length; go++) y = Math.max(...q.map(f => f.b)) + 4;
+    if (y + h > low) { y = n.t; for (let go = 0, q; go < 4 && (q = hit(y)).length; go++) y = Math.min(...q.map(f => f.t)) - h - 1; if (y < minTop - 40) y = n.t; }
+    if (y !== n.t) el.style.top = Math.round(y) + 'px';
   } catch (e) { /* measuring is only a nicety */ }
+  el.t0 = performance.now();
   el.addEventListener('animationend', e => { if (e.animationName !== 'fpop') el.remove(); });
   while (OV.floats.childElementCount > 14) OV.floats.firstElementChild.remove();
 }
@@ -12754,7 +12825,7 @@ function compareHtml(g, slot) {
   const boosted = (k, hk, name) => { const card = (nv[k] || 0) - (ov[k] || 0), real = b[hk] - a[hk]; if (Math.abs(card) >= 1 && real / card >= 1.15 && nv[k] && !(nv.atkPct || ov.atkPct || nv.hpPct || ov.hpPct)) why.push(`Your boosts multiply ${name} from gear by about x${fmt1(real / card)}`); };
   if (!big) { boosted('atk', 'atk', 'attack'); boosted('hp', 'maxHp', 'max health'); }
   // A gift that hits a ceiling adds nothing: say so
-  const lost = (k, cap, name) => { const give = (nv[k] || 0) - (ov[k] || 0); if (give > 0.5 && b[k] >= cap - 0.01 && b[k] - a[k] < give - 0.5) why.push(a[k] >= cap - 0.01 ? `Your ${name} is already at its ${fmt(cap)}% limit, so its ${name} adds nothing` : `Only +${fmt1(b[k] - a[k])}% of its ${name} counts (limit ${fmt(cap)}%)`); };
+  const lost = (k, cap, name) => { const give = (nv[k] || 0) - (ov[k] || 0); if (give > 0.5 && b[k] >= cap - 0.01 && b[k] - a[k] < give - 0.5) why.push(a[k] >= cap - 0.01 ? `Your ${name} is already at its ${fmt(cap)}% limit, so its ${name} turns into damage` : `Only +${fmt1(b[k] - a[k])}% of its ${name} counts (limit ${fmt(cap)}%), the rest turns into damage`); };
   lost('dodge', 99, 'dodge');
   { const fn = furyNote(a, b, g, 'Wearing it'); if (fn) parts.push(`<span class="fx fury${b.inFury ? ' on' : ''}">${esc(fn)}</span>`); } // crit has no limit since v2.2: past 100% it turns into double crits
   if (why.length) parts.push(...why.map(t => `<span class="fx why">${esc(t)}</span>`));
@@ -12842,11 +12913,13 @@ function priceHtml(price, poor) { return isFinite(price) ? `<span class="price${
 // 5.0: the words after a piece's name: Signature is the tier above Divine
 // A chance on a piece that is past where the game stops says so (24 Dec, Toby). The same words as the rule pages (screens/rule-moments.js)
 const PAST_SAY = 'The rest makes all your damage stronger, and the blows that do land take less of your health.';
+// up to level 25 what stands past a limit only turns into damage and poison (PAST.early in balance.js)
+const PAST_ONE = () => `Every 1% past that adds ${A.PAST.early}% to all your damage and poison.`;
 function limitOf(g) {
   const run = S.run; if (!run || A.isNectar(g)) return null; const v = A.itemValues(g), H = A.heroStats(run), god = run.level > A.LAST_LEVEL;
-  if (v.dodge >= 99) { const from = H.dodgeMax || A.DODGE.base; return { k: 'dodge', t: `Dodge ${from < 99 ? `past ${fmt1(from)}% counts half, and it ` : ''}stops at 99%.${god && from + (v.dodge - from) * (from < 99 ? A.DODGE.over : 1) > 99 ? ' ' + PAST_SAY : ''}` }; }
+  if (v.dodge >= 99) { const from = H.dodgeMax || A.DODGE.base; return { k: 'dodge', t: `Dodge ${from < 99 ? `past ${fmt1(from)}% counts half, and it ` : ''}stops at 99%.${from + (v.dodge - from) * (from < 99 ? A.DODGE.over : 1) > 99 ? ' ' + (god ? PAST_SAY : PAST_ONE()) : ''}` }; }
   const cap = { tangle: god ? A.PAST.cap : 50, freeze: Math.min(99, H.freezeCap || (god ? A.PAST.cap : 60)), stun: 99 }, k = Object.keys(cap).find(x => v[x] > cap[x]); if (!k) return null;
-  return { k: 'hold', stat: k, t: `${{ tangle: 'Tangling', freeze: 'Freezing', stun: 'Stunning' }[k]} stops at ${fmt1(cap[k])}%. ${god && k !== 'stun' ? PAST_SAY : 'Anything past that does nothing.'}` };
+  return { k: 'hold', stat: k, t: `${{ tangle: 'Tangling', freeze: 'Freezing', stun: 'Stunning' }[k]} stops at ${fmt1(cap[k])}%. ${god ? PAST_SAY : PAST_ONE()}` };
 }
 const limitLine = g => { const l = limitOf(g); return l ? `<span class="ln tagl">${esc(l.t)}</span>` : ''; };
 const rarWord = g => (g.sig ? 'Signature ' : '') + A.RARITY[gRar(g)].name + (g.gd ? ' (god-forged)' : g.fr ? ' (forged)' : '');
@@ -13641,7 +13714,7 @@ function tellEvent(ev, on) {
     case 'blockE': H.lunge = now; addFx('ring', 300, { on: 'foe' }); floatText('foe', ev.kind === 'mirror' ? 'MIRROR' : ev.kind === 'oath' ? 'OATH' : 'BLOCK', 'info'); sfx('block'); logLine(ev.kind === 'mirror' ? 'Perseus catches your blow on his mirror shield.' : ev.kind === 'oath' ? 'Your oath on the Styx holds your arm. The blow does nothing.' : 'Its shield soaks your hit.', 'ef'); break;
     case 'blockH': F.lunge = now; addFx('ring', 300, { on: 'hero' }); floatText('hero', 'BLOCK', 'info'); sfx('block'); logLine(ev.kind === 'styx' ? 'The Styx waters turn the blow aside.' : 'You block the hit.'); break;
     case 'reviveE': if (ev.kind === 'form') { B.eNow = A.b2View(E, ev.i); B.nameNow = ev.name; B.artNow = ev.art; B.emax = ev.emax || B.emax; if (typeof syncScene === 'function') syncScene(); F.die = 0; F.revive = now; banner(ev.name.toUpperCase(), 'rise', 1100 / S.opts.speed + 300); sfx('rise', 0, { gain: 0.5 }); logLine(`${nm} falls. ${ev.name} ${E.group ? 'steps up' : 'comes on'}!`, 'ef'); setBar(OV.eb, ev.name, ev.ehp, B.emax); break; }   // Book Two: the next stage of a fight in stages
-      F.die = 0; F.revive = now; banner(ev.kind === 'split' ? 'IT SPLITS' : ev.kind === 'cheat' ? 'CHEATS DEATH' : 'RISES AGAIN', 'rise', 1100 / S.opts.speed + 300); sfx('rise', 0, { gain: 0.5 }); logLine(ev.kind === 'split' ? `${nm} splits in two!` : ev.kind === 'cheat' ? `${nm} cheats death and clings on at 1 health!` : ev.kind === 'stone' ? `The stone rolls back down. ${nm} gets up at full health.` : `${nm} rises from the dead!`, 'ef'); setBar(OV.eb, nm, ev.ehp, B.emax); break;
+      F.die = 0; F.revive = now; banner(ev.kind === 'split' ? 'IT SPLITS' : ev.kind === 'cheat' ? 'CHEATS DEATH' : 'RISES AGAIN', 'rise', 1100 / S.opts.speed + 300); sfx('rise', 0, { gain: 0.5 }); logLine(ev.kind === 'split' ? `${nm} splits in two!` : ev.kind === 'cheat' ? `${nm} cheats death and clings on at 1 health!` : ev.kind === 'stone' ? `The stone rolls back down. ${nm} gets up at full health.` : `${nm} gets back up!`, 'ef'); setBar(OV.eb, nm, ev.ehp, B.emax); break;
     case 'joinE': B.brought = true; banner(ev.name.toUpperCase() + ' IS BACK', 'rise', 900 / S.opts.speed + 300); sfx('rise', 0, { gain: 0.5 }); logLine(`${nm} brings his brother ${ev.name} back at half health!`, 'ef'); break;   // the twins (game/group-fights.js)
     case 'reviveH':
       H.die = 0; H.revive = now; banner(ev.kind === 'rod' ? 'YOU RISE' : ev.kind === 'stand' ? 'LAST STAND' : ev.kind === 'trade' ? 'LAST BLOW' : 'THE FERRYMAN', 'rise', 1100 / S.opts.speed + 300); sfx('rise');
@@ -13772,55 +13845,57 @@ function buildLit(ev, B) {
 }
 
 /* ---------- they remember you (23 Dec, words only) ----------
-   A boss that beat you last time greets you differently, and so does one you beat last time. When the same foe has got you
+   A boss that ended your last run greets you differently, and so does one that fell in it. When the same foe has ended your runs
    before, your parent brings it up on the defeat screen. One line at a time, with the story on or off.
+   DEAD IS DEAD (Toby, 24 Dec): nobody comes back. You are always a new hero, so a boss speaks of the LAST hero, never of you, and one that
+   was killed only knows a song or a rumour about it. Never "you again", "last time you", "you beat me". The Titans are beaten, not killed.
    Kept in META.seen (the Codex's own counts): killed = how often this foe ended a run, last = 'w' you won, 'l' you lost, at = when.
    ALL LINES ARE DRAFTS, Toby may edit. {foe} is the foe's name, {n} is "twice", "three times"... The lines use {foe} only where
    one foe or a pair of them reads right. A boss says these on the way in, never after it has fallen. */
 const RECALL = {
-  minotaur: { l: ['You again. My maze remembers how you taste.', 'Back already? The bones in the corner are from last time.'], w: ['You found the way out once. I have moved the walls.', 'One of you came through here before. I still have the scar.'] },
-  procrustes: { l: ['The bed is still warm from last time.', 'We had to fold you, last time. Lie down.'], w: ['Last time the bed did not fit me. I have fixed that.', 'You left without paying last time.'] },
-  shade15: { l: ['I put you down here once. Stay down this time.', 'You died here last time. So did I, once.'], w: ['You let me rest last time. Somebody woke me.', 'You beat me once. It did not help either of us.'] },
-  prometheus: { l: ['I saw you coming back. I am sorry about what comes next.'], w: ['You again. Good. I told the eagle you would be.'] },
-  zeus: { l: ['You stood here before. I kept the scorch mark.'], w: ['You took my throne once. I hold on to it harder now.'] },
-  hades: { l: ['Welcome back. You know the way down.'], w: ['You sent me to my own house. I did not enjoy the queue.'] },
-  poseidon: { l: ['The sea closed over you once. It has not moved.'], w: ['The tide went out last time. Look behind you.'] },
-  apollo: { l: ['I have seen this before. So have you.'], w: ['I did not see it coming last time. I have looked again since.'] },
-  athena: { l: ['You made three mistakes last time. I wrote them down.'], w: ['You beat me once. I have studied it every night since.'] },
-  ares: { l: ['You again? Good. Last time I was only getting warm.'], w: ['Best fight I ever lost. Again.'] },
-  artemis: { l: ['I know your trail. It ended here last time.'], w: ['You slipped my arrow once. Nobody does that twice.'] },
-  hera: { l: ['You were shown the door once. Now you are back on the step.'], w: ['I have not forgiven last time. I have not forgiven anything, ever.'] },
-  hermes: { l: ['Back so soon? I only just delivered the news of your death.'], w: ['You caught me once. I was walking.'] },
-  hephaestus: { l: ['I mended the floor where you fell. Mind the join.'], w: ['You broke me once. Mended things are stronger.'] },
-  dionysus: { l: ['You missed the end of my last party. You were the end.'], w: ['You spoiled my last party. I have brought more wine.'] },
-  hecate: { l: ['Three roads lead here. You took the one that ends the same.'], w: ['I watched you win. I have shut that road.'] },
+  minotaur: { l: ['Another one. My maze remembers how the last one tasted.', 'Mind the bones in the corner. They are from the last hero.'], w: ['There is a song where a hero finds the way out. I have moved the walls.', 'They say a hero can beat this maze. Come and see.'] },
+  procrustes: { l: ['The bed is still warm from the last one.', 'We had to fold the last hero. Lie down.'], w: ['They say the bed did not fit me. I have fixed that.', 'The last guest left without paying. You will pay for two.'] },
+  shade15: { l: ['The last one to climb died here too. So did I.', 'Heroes end here. I did. Turn back.'], w: ['The last shade here is at rest. There is always another one of us.', 'You can put me to rest. It will not help either of us.'] },
+  prometheus: { l: ['I saw you coming. I am sorry about what comes next.'], w: ['Another hero. Good. I told the eagle there would be.'] },
+  zeus: { l: ['A hero stood here before you. I kept the scorch mark.'], w: ['They say a mortal can take my throne. I hold on to it harder now.'] },
+  hades: { l: ['The last hero is downstairs. I will show you the way.'], w: ['There is a song where I am sent to my own house. I did not enjoy it.'] },
+  poseidon: { l: ['The sea closed over the last one. It has not moved.'], w: ['They say the tide goes out for heroes. Look behind you.'] },
+  apollo: { l: ['I have seen this before. The last hero had not.'], w: ['Somebody foresaw my death. I have looked since. I do not see it.'] },
+  athena: { l: ['The last hero made three mistakes. I wrote them down.'], w: ['They say I can be beaten. I have studied that every night.'] },
+  ares: { l: ['Another one? Good. The last one only got me warm.'], w: ['They sing that I lost to a hero. I would remember a fight that good.'] },
+  artemis: { l: ['I know this trail. The last hero\'s ended here.'], w: ['They say a hero slipped my arrow. Nobody does.'] },
+  hera: { l: ['The last hero was shown the door. Now there is another on the step.'], w: ['I have heard the song about my death. I have not forgiven it.'] },
+  hermes: { l: ['Another one so soon? I only just delivered the news of the last.'], w: ['They say a hero caught me. I must have been walking.'] },
+  hephaestus: { l: ['I mended the floor where the last hero fell. Mind the join.'], w: ['They say I can be broken. I have made myself stronger.'] },
+  dionysus: { l: ['The last hero was the end of my last party. Come in.'], w: ['Somebody sang about my death at my own party. I have brought more wine.'] },
+  hecate: { l: ['Three roads lead here. The last hero\'s ended the same as yours will.'], w: ['I watched a road where a hero wins. I have shut it.'] },
 };
 // everyone else, by the kind of boss they are
 const RECALL_KIND = {
-  kid: { l: ['You came back. Most people only ask once.', 'Same road, same answer. You remember how it ended.', 'Still climbing? I was proud of that last one. Let me do it again.', 'I have done this to you before. It was not hard.'],
-    w: ['You beat me once. I have thought of nothing else.', 'Last time I was careless. Look at me now.', 'I remember your face. It was the last thing I saw.', 'You owe me a fight. A better one.'] },
-  titan: { l: ['Small one. I have stepped on you already.', 'I buried you once. The ground is still soft.', 'You came to these chains before. You left in pieces.'],
-    w: ['You put me back in the pit. I climbed out for this.', 'A mortal brought me down. I have had a long time to think about it.', 'Beat me once, and it is luck. Show me it was luck.'] },
-  deep: { l: ['You again. I thought we had finished this.', 'Last time ended here. So will this time.'], w: ['You have beaten me before. Do not get used to it.', 'I came back for you.'] },
+  kid: { l: ['Another one asking. The last one only asked once.', 'Same road, same answer. The last hero did not like it either.', 'Still they climb. I was proud of that last one. Let me do it again.', 'I have done this to a hero before. It was not hard.'],
+    w: ['There is a song where a hero beats me. I have thought of nothing else.', 'Somebody told you I was easy. Look at me.', 'You look like the hero in that song. I hate that song.', 'They talk as if I had already lost. Come closer.'] },
+  titan: { l: ['Small one. I have stepped on a hero already.', 'I buried the last hero here. The ground is still soft.', 'Another hero came to these chains. That one left in pieces.'],
+    w: ['A mortal put me back in the pit once. I climbed out for this.', 'A mortal brought me down. I have had a long time to think about it.', 'Beat me once, and it is luck. Show me it was luck.'] },
+  deep: { l: ['Another one. I thought I had finished with heroes.', 'The last one ended here. So will you.'], w: ['They say a hero can beat me. Do not get used to it.', 'I have heard the song about my end. Nobody asked me.'] },
 };
 // speak for many at once, or for nobody
 const RECALL_NOT = { council: 1, fates: 1, monsters: 1, chaos: 1 };
 const FELL_AGAIN = {
-  ares: ['That makes it {n}. Ares has started a list, with one name on it.', 'Beaten {n} by the same foe. Ares is sharpening something.'],
-  zeus: ['Struck down {n} by the same hand. Zeus says lightning never does that. It does.', 'That is {n}. Zeus now knows {foe} by name. He had hoped to learn yours.'],
-  poseidon: ['That is {n}. Poseidon sends a wave after {foe}. It misses.', 'The same rock, {n}. Poseidon says even ships learn.'],
-  hades: ['That is {n}, all thanks to {foe}. Hades keeps a chair for you now.', 'Hades has had a stamp made for this one. You have used it {n}.'],
-  athena: ['Beaten {n} by {foe}. Athena says the first time was a lesson.', 'That is {n}. Athena draws you a map of the fight, and underlines the middle.'],
-  artemis: ['Artemis says the hunter is not meant to be caught {n}.', 'That is {n}. Artemis knows the tracks of {foe} by heart. She is waiting for you to.'],
-  hera: ['Hera writes down {foe} and underlines it. That is {n}.', 'Fallen {n} to the same foe. Hera says your father never learned either.'],
-  apollo: ['Beaten {n} by {foe}. Apollo has run out of sad songs.', 'That is {n}. Apollo saw it coming, both times he looked. He has stopped looking.'],
+  ares: ['That foe has killed a hero {n} now. Ares has started a list, with one name on it.', 'Heroes lost {n} to the same foe. Ares is sharpening something.'],
+  zeus: ['Heroes struck down {n} by the same hand. Zeus says lightning never does that. It does.', 'That is {n}. Zeus now knows {foe} by name. He had hoped to learn yours.'],
+  poseidon: ['That is {n}. Poseidon sends a wave after {foe}. It misses.', 'Heroes wrecked {n} on the same rock. Poseidon says even ships learn.'],
+  hades: ['That is {n}, all thanks to {foe}. Hades is running out of chairs.', 'Hades has had a stamp made for {foe}. He has used it {n}.'],
+  athena: ['Heroes beaten {n} by {foe}. Athena says the first one was a warning.', 'That is {n}. Athena draws a map of the fight, and underlines the middle.'],
+  artemis: ['Hunters lost {n} on the same trail. Artemis has stopped whistling.', 'That is {n}. Artemis knows the tracks of {foe} by heart.'],
+  hera: ['Hera writes down {foe} and underlines it. That is {n}.', 'Heroes lost {n} to the same foe. Hera says nobody ever learns from the last one.'],
+  apollo: ['Heroes beaten {n} by {foe}. Apollo has run out of sad songs.', 'That is {n}. Apollo saw it coming, both times he looked. He has stopped looking.'],
   hermes: ['Hermes has carried this same news {n} now. He could do it asleep.', 'That is {n}. Hermes offers to take a letter to {foe}. It just says please stop.'],
-  hephaestus: ['Broken {n} in the same place. Hephaestus calls that a bad weld.', 'That is {n}. Hephaestus builds a dummy of {foe} and hits it until morning.'],
-  dionysus: ['Dionysus pours one for each time. That is {n}. He is enjoying this too much.', 'That is {n}. Dionysus raises a cup to {foe} by mistake, then drinks to you instead.'],
-  hecate: ['Hecate drops the name {foe} into the fire. That is {n}.', 'The same crossroads, {n}. Hecate turns the signpost round.'],
+  hephaestus: ['Heroes broken {n} in the same place. Hephaestus has stopped blaming the armour.', 'That is {n}. Hephaestus builds a dummy of {foe} and hits it until morning.'],
+  dionysus: ['Dionysus pours one for each hero. That is {n}. He is not enjoying this.', 'That is {n}. Dionysus raises a cup to {foe} by mistake, then drinks to you instead.'],
+  hecate: ['Hecate drops the name {foe} into the fire. That is {n}.', 'Heroes lost {n} at the same crossroads. Hecate turns the signpost round.'],
 };
 // past 25 your parent may be dead, so nobody is named
-const FELL_AGAIN_DEEP = ['That is {n} now. The Fates have stopped looking surprised.', 'The same end, {n}. The Fates keep that piece of thread ready.'];
+const FELL_AGAIN_DEEP = ['That is {n} now. The Fates have stopped looking surprised.', 'Threads cut {n} in the same place. The Fates keep the shears there now.'];
 const TIMES = ['', 'once', 'twice', 'three times', 'four times', 'five times', 'six times', 'seven times', 'eight times', 'nine times', 'ten times'];
 
 const seenOf = key => { const o = key && META.seen[A.foeBase(key)]; return o && typeof o === 'object' ? o : null; };
@@ -17402,7 +17477,7 @@ function sumSplit(m, at, hall) {
   h += `<div class="sblk"><span class="k">Your road</span>${stripHtml(A.LAST_LEVEL, A.LAST_LEVEL, true, beaten)}<div class="kv"><span>Bosses beaten</span><b>${beaten.length}</b>${r1.length ? `<span>Roads</span><b>${esc(r1.join(', '))}</b>` : ''}${bigOmenRow(C.pact)}${(C.lessons || []).length ? `<span>Lessons</span><b>${esc(lessonNames(C.lessons))}</b>` : ''}</div></div>`;
   h += `<div class="sblk"><span class="k">Big numbers on the road</span><div class="nums n4"><span><b>${fmt(B0.best || 0)}</b>best hit</span><span><b>${fmt(B0.dealt || 0)}</b>damage</span><span><b>${fmt(B0.maxHp || 0)}</b>most health</span><span><b>${goldTxt(B0, 'gold')}</b>gold earned</span><span><b>${fmt(B0.kills || 0)}</b>foes beaten</span><span><b>${fmt(B0.turns || 0)}</b>turns</span><span><b>${fmt(B0.crits || 0)}</b>crits</span><span><b>${fmt(B0.dodges || 0)}</b>dodges</span></div></div>`;
   const ce = C.end || {}; const cc = C.closest;
-  h += `<div class="sblk"><span class="k">The crown</span><p class="lead">${esc(ce.foe || 'The god')} fell at level ${A.LAST_LEVEL} after ${ce.turns || 0} ${ce.turns === 1 ? 'turn' : 'turns'}. You walked on past Olympus.</p>${cc ? `<p class="tiny">Closest call on the road: ${cc.pct <= 0 ? 'back from the dead' : pctTxt(cc.pct) + ' health left'} at level ${cc.level} against ${esc(cc.foe)}.</p>` : ''}</div>`;
+  h += `<div class="sblk"><span class="k">The crown</span><p class="lead">${esc(ce.foe || 'The god')} fell at level ${A.LAST_LEVEL} after ${ce.turns || 0} ${ce.turns === 1 ? 'turn' : 'turns'}. You walked on past Olympus.</p>${cc ? `<p class="tiny">Closest call on the road: ${cc.pct <= 0 ? 'saved from a killing blow' : pctTxt(cc.pct) + ' health left'} at level ${cc.level} against ${esc(cc.foe)}.</p>` : ''}</div>`;
   h += gearBlk('What you wore at the crown', C.gear);
   // part two: Endless
   h += `<div class="spart e"><span>Part two</span><b>Past Olympus</b><i>Levels ${A.LAST_LEVEL + 1} to ${m.lv}</i></div>`;
@@ -17453,7 +17528,7 @@ function diceBlk(m, at) {
   else if (e.win && rp) dice += `<p class="lead"><b>The last fight:</b> play it ${oo(rp)} times and you win it ${k1000(rp.wins)}${rp.wins === of(rp) ? ', every single time' : ''}.</p>`;
   for (const f of (L.fated || []).filter(f => f.won).slice(-3)) dice += `<p class="lead"><b>Against the odds:</b> level ${f.level}, ${esc(f.foe)}. You win that fight ${timesTxt(f.w)}. <i>${esc(f.line)}</i></p>`;
   if (c && m.crown && c.level <= A.LAST_LEVEL) { if (m.longest && m.longest.level > A.LAST_LEVEL) dice += `<p class="tiny">Longest fight: ${m.longest.turns} turns at level ${m.longest.level}.</p>`; } // the road's closest call is told in part one
-  else if (c) dice += `<p class="tiny">Closest call: ${c.pct <= 0 ? 'back from the dead' : pctTxt(c.pct) + ' health left'} at level ${c.level} against ${esc(c.foe)}.${m.longest ? ` Longest fight: ${m.longest.turns} turns at level ${m.longest.level}.` : ''}</p>`;
+  else if (c) dice += `<p class="tiny">Closest call: ${c.pct <= 0 ? 'saved from a killing blow' : pctTxt(c.pct) + ' health left'} at level ${c.level} against ${esc(c.foe)}.${m.longest ? ` Longest fight: ${m.longest.turns} turns at level ${m.longest.level}.` : ''}</p>`;
   if (L.score != null) dice += `<p class="tiny">Luck score ${L.score}% (50% is average): ${L.score >= 60 ? 'Tyche smiled on you' : L.score <= 40 ? 'Tyche looked away' : 'fair dice'}.</p>`;
   return `<div class="sblk"><span class="k">Tyche's dice</span>${dice || '<p class="lead">The dice were never thrown.</p>'}</div>`;
 }
@@ -17581,7 +17656,7 @@ window.ARES_SHAREDRAW = shareDraw;   // tools/sharecard.js
    Four lines for each stretch of the road: levels 1 to 5, 6 to 10, 11 to 15, 16 to 20, 21 to 25. DRAFTS, Toby may edit.
    Shown on the defeat screen after "<foe> got you." (fellLine in screens/home-setup.js). Each fall takes the next line, so none
    comes twice in a row. They only cover the first 25 levels, where your parent is always alive. Nothing here may hint at
-   what lies past Olympus. */
+   what lies past Olympus, or that you can come back: dead is dead (Toby, 24 Dec). */
 const FELL_LINES = {
   ares: [
     ['Ares calls that a warm-up. He is being kind.', 'Ares has seen longer fights at weddings.', 'Ares says the first wound teaches the most. You learned a lot.', 'Ares tells everyone you tripped.'],
@@ -17599,42 +17674,42 @@ const FELL_LINES = {
   ],
   hades: [
     ['Hades says you are home early.', 'Hades had not even made up the guest room.', 'Hades meets you at the river. He is trying not to smile.', 'Cerberus is pleased to see you. Hades less so.'],
-    ['Hades stamps your papers and slides you back out of the side door.', 'Hades has seen heroes fall to worse. He lists them. It takes a while.', 'Hades tells the ferryman this one rides for free.', 'Hades says everybody ends up here. You were just quick about it.'],
-    ['Hades leaves a lamp lit at the gate, in case you come by again.', 'Hades introduces you to the dead as "the one I told you about".', 'Persephone says he waited up. Hades says he did not.', 'Hades moves you to the good fields. Quietly.'],
+    ['Hades stamps your papers himself. He presses quite hard.', 'Hades has seen heroes fall to worse. He lists them. It takes a while.', 'Hades tells the ferryman this one rides for free.', 'Hades says everybody ends up here. You were just quick about it.'],
+    ['Hades leaves a lamp lit at the gate, so you can find the way down.', 'Hades introduces you to the dead as "the one I told you about".', 'Persephone says he waited up. Hades says he did not.', 'Hades moves you to the good fields. Quietly.'],
     ['Hades has never been sorry to see a soul arrive. Until now.', 'The whole underworld stands up when you walk in.', 'Hades shuts the gates early and speaks to nobody.', 'Hades tells the judges to take the day off. He knows the verdict.'],
-    ['Hades wanted you to win. It would have been one soul less, and he did not mind.', 'Hades offers you a chair next to his. Then he sends you back.', 'Hades says the living will not believe how close it was. The dead do.', 'Even the river goes quiet as you cross.'],
+    ['Hades wanted you to win. It would have been one soul less, and he did not mind.', 'Hades offers you a chair next to his. It is yours now.', 'Hades says the living will not believe how close it was. The dead do.', 'Even the river goes quiet as you cross.'],
   ],
   hephaestus: [
-    ['Hephaestus looks at the pieces and says he has fixed worse.', 'Hephaestus says the armour held. You did not.', 'Hephaestus drops his hammer. On purpose, he says.', 'Hephaestus writes "try more bronze" on the wall.'],
-    ['Hephaestus finds the crack in the plan and marks it with chalk.', 'Hephaestus puts you back on the anvil. Good metal takes a few tries.', 'Hephaestus says every blade breaks once before it is any good.', 'Hephaestus blames the materials. He never blames the materials.'],
+    ['Hephaestus looks at the pieces and says not even he can fix that.', 'Hephaestus says the armour held. You did not.', 'Hephaestus drops his hammer. On purpose, he says.', 'Hephaestus writes "try more bronze" on the wall.'],
+    ['Hephaestus finds the crack in the plan and marks it with chalk.', 'Hephaestus lays the pieces on the anvil, and does not pick up the hammer.', 'Hephaestus says every blade breaks in the end. Yours was early.', 'Hephaestus blames the materials. He never blames the materials.'],
     ['Hephaestus had begun making you a statue. He puts a sheet over it.', 'Hephaestus works all night and will not say on what.', 'Hephaestus keeps the dented shield. He will not beat the dents out.', 'The bellows stop. The Cyclopes look at their feet.'],
     ['Hephaestus limps down the mountain to pick up your sword himself.', 'Hephaestus says that was nearly his best work.', 'The volcano is loud tonight. Nobody asks.', 'Hephaestus lets the forge go cold for the first time in years.'],
     ['Hephaestus had built you a seat at the top. It has your name on it.', 'Hephaestus forges one small star and hangs it over the road.', 'Hephaestus says one more fold in the steel would have done it.', 'Hephaestus shows your armour to every god who once laughed at him.'],
   ],
   dionysus: [
     ['Dionysus thought you were still getting ready.', 'Dionysus raises a cup to you. He raises a cup to most things.', 'Dionysus missed it. He was looking for the other sandal.', 'Dionysus says the party had barely started.'],
-    ['Dionysus names a wine after you. It is a bit sharp.', 'Dionysus has been thrown out of better places, he says. Try again.', 'Dionysus asks the band for something slower.', 'Dionysus laughs, then looks again, and stops.'],
+    ['Dionysus names a wine after you. It is a bit sharp.', 'Dionysus says you left early. Nobody at the table laughs.', 'Dionysus asks the band for something slower.', 'Dionysus laughs, then looks again, and stops.'],
     ['Dionysus had been telling your story at every table.', 'Dionysus pours your cup and leaves it standing.', 'The panthers will not eat. Dionysus says they are just full.', 'Dionysus is sober. Everybody is worried.'],
     ['The dancing stops all over Thebes.', 'Dionysus sends everyone home early. That has never happened.', 'Dionysus keeps the good jar shut. It was for your return.', 'Dionysus sings your name, off key, until the sun comes up.'],
     ['Dionysus had already ordered the wine for your feast. All of it.', 'Dionysus had saved you a dance at the top.', 'The vines on Olympus drop their leaves in one night.', 'Dionysus says it was the best show he ever saw, and he invented theatre.'],
   ],
   hermes: [
     ['Hermes was going to wish you luck. He is fast, but not that fast.', 'Hermes had the bad news delivered before you hit the ground.', 'Hermes checks his list. You were due much later.', 'Hermes says you left your purse. He is holding it.'],
-    ['Hermes tells the gods it was a tactical nap.', 'Hermes walks you to the river and jokes the whole way. Mostly.', 'Hermes sold the story of your fall to three towns already.', 'Hermes says you were quick. Just in the wrong direction.'],
+    ['Hermes tells the gods it was very close. It was not.', 'Hermes walks you to the river and jokes the whole way. Mostly.', 'Hermes sold the story of your fall to three towns already.', 'Hermes says you were quick. Just in the wrong direction.'],
     ['Hermes lost a bet on you. He paid it with real money.', 'Hermes takes the long road with the news. He never takes the long road.', 'Hermes rewrites the message four times.', 'Hermes gives back the purse. Nothing is missing.'],
     ['For once, Hermes walks.', 'Hermes brings the news to Olympus and cannot get it out.', 'Hermes takes off one winged sandal and leaves it where you fell.', 'Hermes tells no jokes on the way down.'],
     ['Hermes was already halfway home with the good news.', 'Hermes had written "victory" on the scroll. He folds it very small.', 'Hermes says he could have carried you the rest of the way. He wanted to.', 'Every message in Greece arrives late today.'],
   ],
   athena: [
     ['Athena had a plan. It had more than one step in it.', 'Athena closes the book. You were on page one.', 'Athena makes a note. It is a short note.', 'The owl looks away.'],
-    ['Athena lists your mistakes in order. She is quite fair about it.', 'Athena says to think first and swing second.', 'Athena moves your piece back to the start of the board.', 'Athena says it was a good question. It was the wrong answer.'],
-    ['Athena had started to argue your case to the council.', 'Athena goes over the fight again, looking for the move you missed.', 'Athena weaves your road so far. She leaves the thread loose.', 'Athena says you were learning. That is her highest praise.'],
+    ['Athena lists your mistakes in order. She is quite fair about it.', 'Athena says to think first and swing second.', 'Athena takes your piece off the board.', 'Athena says it was a good question. It was the wrong answer.'],
+    ['Athena had started to argue your case to the council.', 'Athena goes over the fight again, looking for the move you missed.', 'Athena weaves your road, as far as it went. Then she ties off the thread.', 'Athena says you were learning. That is her highest praise.'],
     ['Athena puts down her spear to think. She stays there a long time.', 'Athena checks her plan for the error. There was none. You were just unlucky.', 'The owl sits on your shield all night.', 'Athena tells the heroes in her hall to study how you did it.'],
     ['Athena saw eleven ways this could end. Ten of them were yours.', 'Athena had kept the olive crown ready.', 'Athena says wisdom does not help today.', 'Athena finishes the weaving anyway. In hers, you win.'],
   ],
   hera: [
     ['Hera says this is what comes of poor posture.', 'Hera expected little, and was still let down.', 'Hera asks if anyone saw. Everyone saw.', 'Hera sends the peacocks inside. They should not watch this.'],
-    ['Hera straightens your cloak and says "again".', 'Hera says Heracles did better. She hates saying that.', 'Hera blames Zeus. It saves time.', 'Hera takes your name off the guest list, in pencil.'],
+    ['Hera straightens your cloak and says nothing.', 'Hera says Heracles did better. She hates saying that.', 'Hera blames Zeus. It saves time.', 'Hera takes your name off the guest list, in ink.'],
     ['Hera had begun to mention you at dinner.', 'Hera asks who did it, and writes the name down slowly.', 'Hera says queens do not cry. She asks everyone to leave the room.', 'A hundred eyes on a hundred feathers close at once.'],
     ['Hera has the place where you fell swept, and lets nobody walk on it.', 'Hera wears black. She says it suits her. Nobody argues.', 'Hera says you were the good one.', 'Hera leaves your seat at the table. Zeus knows not to sit there.'],
     ['Hera had picked out the crown herself.', 'Hera tells every god on Olympus to stand. They stand.', 'Hera was waiting at the gate, and would have denied it.', 'Hera says a mother should not have to watch the last step.'],
@@ -17648,7 +17723,7 @@ const FELL_LINES = {
   ],
   hecate: [
     ['Hecate shows you three roads. You took the short one.', 'Hecate stirs the pot and says "hm".', 'Hecate says the moon told her not to look.', 'One of Hecate\'s three faces is laughing. The other two apologise.'],
-    ['Hecate lights a new torch from the old one, and waits.', 'Hecate reads the bones. The bones say "again".', 'Hecate\'s hounds bring back your sandal.', 'Hecate says there was another way at the crossroads. There always is.'],
+    ['Hecate puts out your torch and keeps the smoke.', 'Hecate reads the bones. The bones say "over".', 'Hecate\'s hounds bring back your sandal.', 'Hecate says there was another way at the crossroads. There always is.'],
     ['Hecate had put a small charm on you. It was not small enough to miss.', 'All three of Hecate\'s faces turn away.', 'Hecate leaves bread at the crossroads, and your name with it.', 'The hounds howl at nothing. Hecate lets them.'],
     ['Hecate puts out two torches and holds the third.', 'Every witch in Thessaly wakes at the same moment.', 'Hecate asks the dead to be gentle. They are.', 'Hecate says some doors close loudly. This one did.'],
     ['Hecate had seen you at the top, in the smoke. The smoke has never lied before.', 'The moon does not rise tonight.', 'Hecate stands where the three roads meet and will not pick one.', 'Hecate offers the night a trade. The night thinks about it.'],
@@ -17661,8 +17736,8 @@ const FELL_LINES = {
     ['Poseidon had raised a wave to carry you home. He lets it down slowly.', 'Poseidon says the sea has taken many heroes. He did not want this one.', 'The whole coast shakes, once.', 'Poseidon had bet the Aegean on you. He would do it again.'],
   ],
   artemis: [
-    ['Artemis says even a rabbit gets further than that.', 'Artemis heard you coming. So did everything else.', 'Artemis picks a leaf out of your hair and points at the road.', 'The deer had a better look at you than you had at them.'],
-    ['Artemis reads the tracks and shows you where it went wrong.', 'Artemis says a hunter falls, gets up, and is quieter next time.', 'Artemis whistles for the hounds. One of them stays with you.', 'Artemis says you chased when you should have waited.'],
+    ['Artemis says even a rabbit gets further than that.', 'Artemis heard you coming. So did everything else.', 'Artemis picks a leaf out of your hair, and closes your eyes.', 'The deer had a better look at you than you had at them.'],
+    ['Artemis reads the tracks and shows you where it went wrong.', 'Artemis says a hunter only has to be loud once.', 'Artemis whistles for the hounds. One of them stays with you.', 'Artemis says you chased when you should have waited.'],
     ['Artemis had let you walk in her woods. She does not do that.', 'Artemis unstrings her bow for the night.', 'The forest holds still. Artemis asked it to.', 'Artemis goes after the thing that got you, and comes back late.'],
     ['Artemis cuts a mark in the oldest oak, as high as you got.', 'The hounds lie down on the trail and will not leave.', 'Artemis fires one silver arrow straight up. It does not come down.', 'Artemis tells her brother to keep the sun off you for a while.'],
     ['Artemis never misses. She says you did not miss either. You were a hair short.', 'Artemis had kept you a place by her fire.', 'The moon is thin tonight, and very bright.', 'Artemis walks the last of the road herself, for you.'],
@@ -17740,7 +17815,7 @@ function fellLine(run, lv) {
   if (lv > A.B2_LAST) return 'You went further than Olympus. The Fates will remember the depth.';
   if (lv === A.B2_LAST) return 'You stood in front of Chaos. Hardly anyone ever has.';
   const again = fellAgain(run, lv); if (again) return again;   // the same foe, once more (screens/they-remember.js)
-  if (lv > A.LAST_LEVEL) return 'A god can fall too. The road past Olympus is still open.';
+  if (lv > A.LAST_LEVEL) return 'A god can die too. The Fates cut that thread like any other.';
   if (run.fellI == null) { run.fellI = META.fellN = (META.fellN || 0) + 1; saveMeta(); saveRun(); }   // kept on the run, so the line stays when the screen is drawn again
   const L = (FELL_LINES[run.god] || FELL_LINES.ares)[Math.min(4, Math.max(0, Math.ceil(lv / 5) - 1))];
   return L[run.fellI % L.length];
@@ -17812,7 +17887,7 @@ const cxPlace = k => {
 /* The Codex in groups (22 Dec, Toby's go): a chapter to a group, the older foes and the deep lands under Endless at the end.
    A group nothing in it has been met from is one closed line with no name, so it gives nothing away. */
 const CX_FOES = { 11: 'The Evils of the Box', 12: 'The Restless Dead', 13: 'The Defenders of Olympus', 14: 'The Giants', 15: 'Before the World' };
-const CX_BOSSES = { 1: [5, 'Monsters'], 2: [10, 'Children of the Gods'], 3: [15, 'The Shade'], 4: [20, 'The Titans'], 5: [25, 'The Gods'], 11: [30, 'The Fates'], 12: [35, 'The Gods Returned'], 13: [40, 'The Council'], 14: [45, 'Two at Once'], 15: [50, 'Chaos'] };
+const CX_BOSSES = { 1: [5, 'Monsters'], 2: [10, 'Children of the Gods'], 3: [15, 'The Shade'], 4: [20, 'The Titans'], 5: [25, 'The Gods'], 11: [30, 'The Fates'], 12: [35, 'Shades of the Gods'], 13: [40, 'The Council'], 14: [45, 'Two at Once'], 15: [50, 'Chaos'] };
 const cxTitle = t => t.split(' ').map(w => (w === 'of' ? w : w[0].toUpperCase() + w.slice(1))).join(' ');
 const cxGroups = tab => {
   const out = [], old = [], used = new Set(), boss = tab === 'bosses';
@@ -17994,9 +18069,9 @@ Object.assign(JOKE, {
   b_clotho: 'She started your thread. She has seen better.', b_lachesis: 'Measures twice.', b_atropos: 'Cuts once.',
   cretanbullB: 'Father of the Minotaur. They do not talk about it.', talosB: 'Walked round Crete three times a day. His ankle never forgave him.', giants: 'One cannot die at home. The other never leaves home without him.',
   council: 'The motion to remove you was carried by all three.', monsters: 'Nearly every monster you have killed was one of theirs. They would like to discuss it.', chaos: 'In the beginning there was this. It preferred it that way.',
-  // the gods, back from the dead
-  r_zeus: 'Has decided the first time did not count.', r_hera: 'Death did part them. She came back to complain.', r_poseidon: 'The tide went out. You knew it would come back.', r_athena: 'Has gone over where she went wrong. It was a short list.', r_ares: 'Lost a war once. Demanded another.', r_apollo: 'Saw this coming. Did not enjoy it.',
-  r_artemis: 'The hunt is back on. Check which end you are.', r_hephaestus: 'If it breaks, mend it. He was broken.', r_hermes: 'Knows the road out of the underworld. He used to work there.', r_dionysus: 'Was born twice already. Third time is a habit.', r_hades: 'Never left, technically.', r_hecate: 'Death is only another crossroads. She took the third way.',
+  // the shades of the gods
+  r_zeus: 'Dead, and still thinks he is in charge.', r_hera: 'Death did part them. Her shade is still complaining.', r_poseidon: 'The tide went out. This is what it left on the beach.', r_athena: 'Has gone over where she went wrong. It was a short list.', r_ares: 'Lost his last war. Nobody has told his shade.', r_apollo: 'Saw his own death coming. Did not enjoy it.',
+  r_artemis: 'The hunt is over. Her shade has not noticed.', r_hephaestus: 'He could mend anything except this.', r_hermes: 'Walked the dead down for years. Now he knows the other half of the job.', r_dionysus: 'Was born twice. Only died the once.', r_hades: 'Works from home now.', r_hecate: 'Three roads, and all of them led here.',
   // Endless bosses
   scylla: 'Six heads, six sailors. She does not do seconds.', proteus: 'Will answer any question, if you can hold him. Nobody asks a second one.', kampe: 'Fifty heads and not one friend.', lerna: 'Whoever told you to go for the head was not helping.', thanatos: 'Nothing personal. It never is.',
   ladon: 'Guards apples. Has never been offered one.', antaeus: 'Built his father a temple out of losing wrestlers.', sphinx: 'Four legs, two legs, three legs. Everyone knows it now. She has new ones.', porphyrion: 'King of the Giants. The vote was close, and then it was not.', alcyoneus: 'Cannot die at home. Heracles took him for a walk.',
@@ -18506,7 +18581,7 @@ const ACT = {
   },
   leave() { const run = S.run; S.shopTab = 'agora'; S.fb = null; S.fm = null; if (A.step(run) === 'shop') { logEv(Object.assign({ t: 'shop', bought: (run.offer.bought || []).slice(), gold: run.gold }, offerLog(run))); next(); } },
   equip() {
-    const g = pickedItem(); if (!g) return;
+    const g = pickedItem(); if (!g || A.isNectar(g)) return;
     if (asksHand(S.run, g)) { const h = freeHand(S.run, g.id); if (h) { doEquip(g, h); return; } S.pend = { kind: 'equip', g }; S.sheet = 'hand'; render(); return; }
     doEquip(g, null);
   },
@@ -19104,7 +19179,7 @@ Object.assign(ACT, {
     const off = run.offer.myth; const sel = S.sel || '';
     const m = /^o(\d+)(?::(.+))?$/.exec(sel); const i = m ? +m[1] : off.opts.length === 1 ? 0 : -1; if (i < 0) return;
     let arg = m && m[2] != null ? m[2] : undefined; if (off.riddle && arg != null) arg = +arg;
-    const res = A.takeMyth(run, i, arg); if (!res) return;
+    const res = A.takeMyth(run, i, arg); if (!res) return; S.mythOut = res;   // for the moment it plays (screens/more-moves.js)
     logEv({ t: 'myth', key: off.key, pick: i, arg: arg == null ? null : arg, out: res.out });
     sfx(res.good ? 'omen' : 'hit');
     toast(res.text + '.', res.good ? '' : 'bad', '');
@@ -19235,14 +19310,14 @@ Object.assign(ACT, {
 
 /* ---------- input ---------- */
 document.addEventListener('click', e => {
-  if (e.isTrusted && tapTooSoon(e.target)) { e.preventDefault(); e.stopPropagation(); return; }
+  if (e.isTrusted && tapTooSoon(e.target, fingerAt(e))) { e.preventDefault(); e.stopPropagation(); return; }
   if (e.target.id === 'sheet') { ACT.closeSheet(); return; }
   if (e.target.closest && e.target.closest('#stage') && introSkip()) return;
   // tap the hero for the stats sheet
   if (e.target.closest && e.target.closest('#stage') && S.view === 'run' && S.run && !S.run.dead && !S.battle && !S.sheet) { sfx('tap'); ACT.stats(); return; }
   const b = e.target.closest('[data-act]'); if (!b || b.disabled) return;
   const f = ACT[b.dataset.act]; if (!f) return;
-  if (e.isTrusted && tapAgain(b.dataset.act)) return;
+  if (e.isTrusted && tapAgain(b.dataset.act, fingerAt(e))) return;
   sfx('tap'); logTap(b.dataset.act, b.dataset.arg);
   const asked = S.confirm; f(b.dataset.arg);
   if (S.confirm !== asked) TAP.asked = performance.now();
@@ -19289,21 +19364,23 @@ function tapWatch() {
   if (g !== TAP.sig) { TAP.sig = g; TAP.fresh = now; }
   if (b !== TAP.barSig) { TAP.barSig = b; TAP.bar = now; }
 }
-function tapTooSoon(target) {
+// When the finger really landed. A slow phone can be busy drawing for longer than the wait and only hear the second tap of a pair after it,
+// so the waits below go by the finger, never by when the phone got round to it.
+const fingerAt = e => { const now = performance.now(), t = e.timeStamp; return t > now - 5000 && t < now ? t : now; };
+function tapTooSoon(target, now) {
   tapWatch();
-  const now = performance.now(), on = s => !!(target.closest && target.closest(s));
+  const on = s => !!(target.closest && target.closest(s));
   // a tap that is let go starts the wait again, so fast tapping stops at the first new screen instead of running through them
-  if (now - TAP.fresh <= 250 && on('#bar,#panel,#sheet')) { TAP.fresh = now; return true; }
-  if (now - TAP.bar <= 250 && on('#bar')) { TAP.bar = now; return true; }
+  if (now - TAP.fresh <= 250 && on('#bar,#panel,#sheet')) { TAP.fresh = Math.max(TAP.fresh, now); return true; }
+  if (now - TAP.bar <= 250 && on('#bar')) { TAP.bar = Math.max(TAP.bar, now); return true; }
   return false;
 }
 // Two taps meant as one, on a button that stays where it is.
 // "Tap again" only counts once there was time to read it, and a button that pays or rolls each time takes a short breath.
 const TAP_ASKS = { abandon: 'abandon', newRun: 'new', teachReset: 'teachReset', drinkBelt: 'drink', drinkNow: 'drink', sellStored: 'sellStored' };
 const TAP_ONCE = ['reroll', 'chestReroll', 'temperGo', 'mythTake', 'drinkBelt'];
-function tapAgain(act) {
-  const now = performance.now();
-  if (S.confirm && S.confirm === TAP_ASKS[act] && now - TAP.asked < 500) { TAP.asked = now; return true; }
+function tapAgain(act, now) {
+  if (S.confirm && S.confirm === TAP_ASKS[act] && now - TAP.asked < 500) { TAP.asked = Math.max(TAP.asked, now); return true; }
   const twice = TAP_ONCE.includes(act) && act === TAP.act && now - TAP.actT < 350;
   TAP.act = act; TAP.actT = now;
   return twice;
@@ -19360,15 +19437,15 @@ const STORY_FATES = {
     'Another thread, another climb. Your town is still hiding in its temple, {name}.',
     'The pit is still cracked. The temple doors are still barred. Off you go, {name}.',
     'The monsters are at the walls again, and the gods still do not answer. Climb, {name}.',
-    'We spin you again, {name}. Your town is praying. Nobody up there is listening.',
+    'We spin a new thread, {name}. Your town is praying. Nobody up there is listening.',
   ],
   again: [
-    'Back again. Level {lv} last time. {killer} still talks about you.',
-    'Your last thread ended at level {lv}. {killer} kept a piece of it.',
-    'We remember level {lv}. So does {killer}. Try not to repeat it.',
+    'The last hero got to level {lv}. {killer} still talks about it. Your turn, {name}.',
+    'The last thread ended at level {lv}. {killer} kept a piece of it. This one is yours, {name}.',
+    'The hero before you is dead. Level {lv}, {killer}. Try not to repeat it.',
   ],
   won: [
-    'You saved a town once. Here is another, hiding in another temple. Climb, {name}.',
+    'A hero saved a town once. Here is another, hiding in another temple. Climb, {name}.',
     'A new crack, a new town, a new thread. The road does not care who won before.',
     'They still sing about the last one who climbed. Badly. Your turn, {name}.',
   ],
@@ -19395,7 +19472,7 @@ const STORY_FATES = {
     'Snip.',
     'Snip. A good length, for a thread.',
     'Snip. We are sorry. We really are.',
-    'Snip. Your town will have to wait a little longer.',
+    'Snip. Your town will have to hope for somebody else.',
   ],
   home: [
     ['You close the crack under your town with a god\'s power. The temple doors open.', 'Your town walks out into the sun. Somebody starts a song about you. It is not good.'],
@@ -19440,7 +19517,7 @@ const STORY_PARENT = {
     gate: ['I cannot help you up there. Nobody can. Hit harder than you ever have.', 'Gods do not lose to mortals. Ever. Do it anyway.'],
     end: ['You killed a god. That makes you one. Your town is saved, {name}.', 'Ha! A god! My child, a god! Now, home, or more?'],
     walk: ['The new crack is huge. Good. More to fight. Go and save everything.'],
-    fell: ['Get up. The town is still waiting.', 'That one hurt. Good. Remember it.', 'Fall forwards next time.'],
+    fell: ['You fell with your weapon in your hand. That is all I ask of anyone.', 'That one hurt. I will remember it.', 'A good death. I have seen enough of them to know.'],
   },
   zeus: {
     start: ['I made the oath, so I cannot break it. Reach my gate, and the gods grant your wish.', 'Climb to Olympus. Impress the gods, and even I must grant what you ask.', 'Stand before every god at the gate, and your wish is yours. I will see to it.'],
@@ -19450,7 +19527,7 @@ const STORY_PARENT = {
     gate: ['{god} is a god, and you are not. Not yet. Be careful.', 'I cannot step in. Nobody has ever won this fight. Be the first.'],
     end: ['You killed a god. You stand among us now. I did not see that coming.', 'The council will hear you now, god. What will you tell them?'],
     walk: ['Go, then. Every town, every world. Thunder goes where it is needed.'],
-    fell: ['I will remember this one. Get up.', 'Thunder does not stop at the first hill.', 'Rise. Olympus can wait. Your town cannot.'],
+    fell: ['I will remember this one.', 'Even the thunder goes quiet for this.', 'Olympus was waiting. I would have stood up for you.'],
   },
   hades: {
     start: ['The oath binds even me. Reach the gate of Olympus, and the gods will grant your wish.', 'I cannot leave my house. You can climb. Get to the gate, and ask.', 'Make it to Olympus alive. The gods will be so impressed they grant your wish.'],
@@ -19460,7 +19537,7 @@ const STORY_PARENT = {
     gate: ['I have greeted every mortal who ever fought a god. All of them.', 'Last door. I am not ready to see you at mine.'],
     end: ['A god is dead, and a new one lives. You, child. I am stunned.', 'You are a god now. You are not coming to my house. Not ever. Choose.'],
     walk: ['The new crack runs under my house too. Go, close every one.'],
-    fell: ['Not yet. Back up you go.', 'I am sending you back. Do not make a habit of it.', 'My door is shut to you. Try again.'],
+    fell: ['Come in, child. The door only opens one way.', 'Nobody leaves my house. Not even mine.', 'I kept you a good seat. I hoped it would stay empty.'],
   },
   hecate: {
     start: ['The oath binds my torch. Every road leads up. Reach the gate, and your wish is granted.', 'Take a torch and climb. Impress the gods at the gate, and they will help.', 'Three roads, one climb. Reach Olympus, and the gods will grant your wish.'],
@@ -19470,7 +19547,7 @@ const STORY_PARENT = {
     gate: ['Every road I can see ends at that gate. Choose the one where you live.', 'I cannot cross that line. You can. Burn it down.'],
     end: ['A god has fallen and a new one stands. My child, I lit the way for this.', 'You are a god now, {name}, and you hold a key. Home, or onward?'],
     walk: ['The pit is wider now. Take the torch down with you and close it.'],
-    fell: ['Not this road. Try another.', 'The torch is still lit. Get up.', 'I have seen you rise before. Rise.'],
+    fell: ['Every road ends. Yours ended here.', 'I have put out the torch.', 'I looked down all three roads. None of them bring you home.'],
   },
   hephaestus: {
     start: ['My hands are bound by the oath. Reach the gate, and the gods will grant your wish.', 'I cannot mend your town. Climb to Olympus, impress them, and they will.', 'I made you gear. Wear it all the way to the gate, and ask the gods there.'],
@@ -19480,7 +19557,7 @@ const STORY_PARENT = {
     gate: ['Nothing I ever made has beaten a god. Be the first thing.', 'Check your straps. Then check them again. This is a god.'],
     end: ['You beat a god. My gear held. So did you. You are a god now.', 'Godhood suits you. A bit big at the shoulders. Now choose.'],
     walk: ['I will forge you what I can. Go and save the rest of them.'],
-    fell: ['Dented, not broken. Back to the anvil.', 'We will fix that. Again.', 'Everything I make gets broken once. Get up.'],
+    fell: ['Some things I cannot mend.', 'The forge is cold tonight.', 'I made the armour. I should have made it thicker.'],
   },
   dionysus: {
     start: ['I cannot leave the party, oath and all. Reach Olympus, and the gods will grant your wish.', 'Climb to the gate! Impress the gods, and they will give you anything.', 'Get to Olympus. The gods love a show. Give them one, and ask.'],
@@ -19490,7 +19567,7 @@ const STORY_PARENT = {
     gate: ['Nobody beats a god. Nobody. I am scared, and I am a god.', 'Last party of the night. I am not sure you come home from this one.'],
     end: ['You killed a god! You are a god! I need a drink.', 'A new god at the table. Home, or one more round?'],
     walk: ['Go on, then. Save every town, and every party in them.'],
-    fell: ['Bad night. Everyone has one. Up you get.', 'Take a sip. Try again.', 'The party is not over. Get up.'],
+    fell: ['The music has stopped. Sleep, child.', 'I have poured your cup. Nobody else will drink it.', 'Every party ends. I hate that.'],
   },
   hermes: {
     start: ['Oaths are oaths. But reach the gate of Olympus, and the gods will grant your wish.', 'I cannot carry you. Run the whole road to the gate, and the gods will listen.', 'Make it to Olympus. Nobody has in a thousand years. They will grant you anything.'],
@@ -19500,7 +19577,7 @@ const STORY_PARENT = {
     gate: ['I cannot outrun this one for you. Nobody beats a god.', 'Last stop. I have carried a lot of brave souls away from this gate.'],
     end: ['You beat a god! I am telling everyone. You are one of us now!', 'New god! Fastest promotion I ever saw. Where to now?'],
     walk: ['Run, {name}. Every town, every world. I will spread the word.'],
-    fell: ['Lost in the post. Try again.', 'Quick, up, before anyone saw.', 'A detour. Same road, again.'],
+    fell: ['I walk the dead down myself. Take my hand.', 'This is the one message I did not want to carry.', 'No jokes today. Come on. It is not far.'],
   },
   athena: {
     start: ['The oath binds us. But a mortal who reaches the gate earns a wish. Earn it.', 'Climb to Olympus. Impress the gods at the gate, and they must grant your wish.', 'I cannot help you. The road can. Reach the gate, and ask.'],
@@ -19510,7 +19587,7 @@ const STORY_PARENT = {
     gate: ['I have run this fight a hundred ways. You lose every one. Fight anyway.', 'No plan beats a god. Be better than a plan.'],
     end: ['You are a god now. I did not plan for this. Nobody did.', 'Well fought, god. The council must hear you now. Choose well.'],
     walk: ['Your fight cracked the world. Go and mend it, town by town.'],
-    fell: ['Learn the pattern. Again.', 'A loss is a lesson that hurts. Get up.', 'Think, then climb.'],
+    fell: ['I had a plan for everything but this.', 'You fought well. It was not enough. Both are true.', 'I will remember what you did right. It is a long list.'],
   },
   hera: {
     start: ['The oath binds even a queen. Reach the gate, and the gods will grant your wish.', 'Climb to Olympus, my child. Impress them all, and they will grant anything.', 'Stand at the gate before every god. Then ask. They will not dare refuse.'],
@@ -19520,7 +19597,7 @@ const STORY_PARENT = {
     gate: ['No mortal has ever beaten a god. My child is not just any mortal.', 'Kneel to no one at the gate. Even if you lose.'],
     end: ['You are a god. Of course you are. You are mine.', 'A god, and mine. The council is speechless. I adore it. Now choose.'],
     walk: ['Go and save every world. Make sure they all know whose child you are.'],
-    fell: ['Get up. My children do not stay down.', 'Again. Properly.', 'That was not you. Try again.'],
+    fell: ['You were my child. Now you are a name, and I will keep it.', 'Stand straight, even down there.', 'I do not cry. Leave me a moment.'],
   },
   apollo: {
     start: ['I swore the oath with the rest. But reach the gate, and the gods will grant your wish.', 'I see you at the gate of Olympus. Get there, and your wish is granted.', 'Climb, and sing as you go. Reach Olympus, and the gods will listen.'],
@@ -19530,7 +19607,7 @@ const STORY_PARENT = {
     gate: ['I looked ahead. I do not see you coming back. Prove me wrong.', 'Every version of this fight ends badly. Write a new one.'],
     end: ['I never saw this. Not once. You are a god, child.', 'A god now, and your town is safe. An ending, or a beginning? Choose.'],
     walk: ['Light the dark below, {name}. Every world needs the sun.'],
-    fell: ['That was not the ending I saw. Try again.', 'Not this version. Next.', 'Rise. The song is not done.'],
+    fell: ['That was not the ending I saw.', 'The song stops here. I will not write another verse.', 'The sun will rise tomorrow. You will not. I am sorry.'],
   },
   artemis: {
     start: ['The oath holds my bow. Reach the gate of Olympus, and the gods will grant your wish.', 'Hunt your way up. Reach the gate, and the gods will give you what you ask.', 'I cannot hunt for you. Climb to Olympus, and ask the gods yourself.'],
@@ -19540,7 +19617,7 @@ const STORY_PARENT = {
     gate: ['No quarry has ever escaped a god. Do not be quarry.', 'This is the biggest game there is. It will not miss.'],
     end: ['A god. My child brought down a god, and became one.', 'Clean work, god. Your town will eat well tonight. What now?'],
     walk: ['Track the dark to its den, {name}. Every world, every forest.'],
-    fell: ['Missed. Nock another.', 'The hunt goes on.', 'Get up. Quietly.'],
+    fell: ['The hunt is over. Rest.', 'The trail stops here.', 'Quiet now. The woods will keep you.'],
   },
   poseidon: {
     start: ['The oath holds back my sea. Reach the gate, and the gods will grant your wish.', 'Climb to Olympus. Impress the gods there, and they will save your harbour.', 'Make it to the gate, and ask. No god can refuse a mortal who climbs that far.'],
@@ -19550,7 +19627,7 @@ const STORY_PARENT = {
     gate: ['No ship has ever beaten a god\'s storm. Be the first.', '{god} is the last rock. Everyone breaks on it.'],
     end: ['You beat a god, and became one. The tide has turned.', 'Calm water at last, god. Home, or further out?'],
     walk: ['Go deeper, {name}. Every harbour in every world needs you.'],
-    fell: ['The tide goes out. It comes back. Up.', 'Salt in the wound. Again.', 'Every wave falls. Every wave returns.'],
+    fell: ['The tide goes out. This one does not come back in.', 'The sea keeps what it takes. So does death.', 'Sleep deep, child.'],
   },
 };
 // A parent's extra word when the Titan at 20 is family, or an old foe
@@ -19568,42 +19645,43 @@ const STORY_SPECIAL = {
 
 // The god at the gate (and every god met later in Endless).
 // champ: two lines of vengeance when their child falls at 10. gate: before the fight (you cannot win). final: you are a god now. back: in Endless.
+// DEAD IS DEAD (Toby, 24 Dec): no line, from a parent or anyone, may hint that the hero, or anyone killed, comes back. Each run is a new hero.
 const STORY_GOD = {
   apollo: {
     champ: [['You killed {kid}, my light. You will die on the road for it.', 'And if you reach my gate, I will kill you myself.'], ['{kid} was my child. My light. You put it out.', 'I swear by the sun, you will not see another after the gate.']],
     gate: ['I told you, {name}. I will kill you myself.', 'I have seen this fight a thousand ways. In every one, you lose.', 'No mortal has ever beaten a god. You will not be the first.'],
     final: ['I saw a thousand ways this ends. Not this one. Not you.', 'Take the light, then. It burns. You will learn.'],
-    back: ['The sun rises again, and so do I. Shall we?', 'I have seen this rematch. It is closer than you think.'],
+    back: ['The sun reaches even here. Shall we?', 'I have seen this fight. It is closer than you think.'],
   },
   zeus: {
     champ: [['{kid} was my blood. The road will kill you for this.', 'If it does not, I will. At the gate. Myself.'], ['You killed my child, so you will take their place as my champion.', 'Climb in their armour. Then at the gate, I will kill you anyway.']],
     gate: ['I told you, {name}. I will kill you myself.', 'I am the king of the gods. You are a killer with a sword. You lose.', 'Kneel, and it will be quick. Stand, and you still lose.'],
     final: ['Impossible. A mortal does not kill a god. Unless they are one.', 'The thunder is yours. Godhood. It will not feel like a gift.'],
-    back: ['The king returns. Kneel, or fight.', 'Thunder does not forget a debt.'],
+    back: ['You stand before a king. Kneel, or fight.', 'Thunder does not forget a debt.'],
   },
   poseidon: {
     champ: [['You killed {kid}. The road will drown you.', 'And if you make it to the gate, I will drown you myself.'], ['You took {kid} from me.', 'Every wave from here to the gate is my promise. You will die.']],
     gate: ['I told you, {name}. I will kill you myself.', 'You cannot fight the sea. Nobody can. You will drown here.', 'Every harbour I ever drowned thought it had a chance.'],
     final: ['The sea lets me go. It never let go of anything before.', 'You won. The tide remembers who drowned it.'],
-    back: ['The tide always comes back.', 'A new storm, the same old god.'],
+    back: ['The tide is in, little god.', 'The water is deeper out here.'],
   },
   artemis: {
     champ: [['{kid} was mine. Every beast on the road will hunt you now.', 'If they miss, I will not. I will be at the gate.'], ['You killed {kid}. I will hunt you to the top of the world.', 'And there I will take my shot.']],
     gate: ['I told you, {name}. I will kill you myself.', 'I have never missed a kill that mattered. You will not be the first.', 'The deer always thinks it can run. Then I draw.'],
     final: ['Missed. For the first time. Of all the days to miss.', 'Take my bow, then. You will need it more than I will.'],
-    back: ['Back on my trail? Bold.', 'The hunt never really ends.'],
+    back: ['You walk on my trail? Bold.', 'The hunt never really ends.'],
   },
   hecate: {
     champ: [['You killed {kid}. Every road ahead is cursed for you.', 'And if you reach the gate anyway, I will end you myself.'], ['You cut the thread of {kid}.', 'I will cut yours at the gate. I swear it by all three faces.']],
     gate: ['I told you, {name}. I will kill you myself.', 'Every road I see ends with you dead at my feet.', 'Three faces, and not one of them sees you winning.'],
     final: ['I watched every road. I never watched this one.', 'My key is yours, new god. Lock the pit, if you can.'],
-    back: ['The crossroads again. Choose well.', 'Magic has a long memory.'],
+    back: ['Three roads meet here. Choose well.', 'Magic has a long memory.'],
   },
   athena: {
     champ: [['You killed {kid}. I have planned your death on the road.', 'If the plan fails, I will kill you myself at the gate.'], ['You killed {kid}, so you will be my champion in their place.', 'Serve me well, all the way to the gate. Then I end you myself.']],
     gate: ['I told you, {name}. I will kill you myself.', 'I planned this fight before you were born. You lose.', 'Wisdom says run. You never listen. So you lose.'],
     final: ['I planned for everything except this. Except you.', 'Wise or not, you are one of us now. I wish you were not.'],
-    back: ['A rematch. I have notes.', 'The test is never quite over.'],
+    back: ['I have notes on you. Many notes.', 'One more test. Nobody has passed it.'],
   },
   thanatos: {
     champ: [['You took {kid}. You will die on the road, as all mortals do.', 'If you cheat that, I will meet you at the gate myself.'], ['{kid} was mine. Now you are too.', 'Climb, if you want. I will be at the gate. I always am.']],
@@ -19615,37 +19693,37 @@ const STORY_GOD = {
     champ: [['You killed {kid}. The road will be your grave.', 'And if it is not, I will dig it myself at my gate.'], ['Insolent child. {kid} was mine.', 'Climb. Every step up is a step closer to my vengeance.']],
     gate: ['I told you, {name}. I will kill you myself.', 'I am the queen of the gods. You are a mortal with blood on your hands.', 'Bow and die, or stand and die. Your choice.'],
     final: ['A mortal, crowned in my blood. You are a god now. I hate it.', 'The council will bow to you. I never will. I cannot.'],
-    back: ['I hold grudges beautifully.', 'The queen returns. Curtsy.'],
+    back: ['I hold grudges beautifully.', 'You stand before a queen. Curtsy.'],
   },
   ares: {
     champ: [['You killed {kid}, my blood. You will die on the road.', 'And if you make it here, I will kill you myself.'], ['{kid} fell to you. Now you fall to me.', 'Not here. At the gate, where everyone can watch.']],
     gate: ['I told you, {name}. I will kill you myself.', 'I am war itself. You cannot beat war. Nobody ever has.', 'This is for {kid}. You have no chance.'],
     final: ['Hnh. You beat war itself. Fine. That makes you a god, killer. Enjoy it while it lasts.', 'A good blow. I hate that it was good. You are one of us now.'],
-    back: ['Round two. I have been looking forward to this.', 'War always comes back.'],
+    back: ['I have been looking forward to this.', 'War goes everywhere. Even here.'],
   },
   hades: {
     champ: [['{kid} walks with my dead now. The road will send you to join them.', 'If it fails, I will drag you under myself at the gate.'], ['You killed {kid}, so guard the pit in their place.', 'When you reach my gate, I will drag you under myself.']],
     gate: ['I told you, {name}. I will kill you myself.', 'Every mortal ends in my house. You arrive today.', 'I have counted every soul that ever lived. Not one beat me.'],
     final: ['My own house will not have me. Close the pit, god. I cannot.', 'The dead whisper your name now. Mine they have already forgotten.'],
-    back: ['Everyone comes back to me.', 'Did you miss the dark?'],
+    back: ['Everyone comes to me in the end.', 'It is darker down here than they told you.'],
   },
   hephaestus: {
     champ: [['You broke {kid}. The road will break you.', 'And if it does not, my hammer will. At the gate.'], ['You broke {kid}, so you take their place. My champion.', 'Then I test you on my anvil until you crack.']],
     gate: ['I told you, {name}. I will kill you myself.', 'I forged the thunderbolts. You think your sword will do?', 'Everything breaks under my hammer. Everything.'],
     final: ['You did not break. I did. Remember who made your sword.', 'Godhood, hammered out of me and into you. Use it well.'],
-    back: ['Back on the anvil.', 'Let us test the joins again.'],
+    back: ['Onto the anvil with you.', 'Let us test the joins.'],
   },
   dionysus: {
     champ: [['You killed {kid}. No more parties. You will die on the road.', 'And if you reach my gate, I will kill you myself. Sober.'], ['{kid} was my child. No more jokes.', 'I swear by every vine, the gate will be your grave.']],
     gate: ['I told you, {name}. I will kill you myself.', 'I have driven kings mad and armies wild. You are nothing.', 'Last round, {name}. You lose this one.'],
     final: ['The party ends... and I am not invited to the next one.', 'A god... of what, I wonder. Not of mercy.'],
-    back: ['The party never ends.', 'Another round, champion?'],
+    back: ['The party never ends.', 'One last cup, champion?'],
   },
   hermes: {
     champ: [['You killed {kid}. Every road ahead now leads to your death.', 'And if you outrun it, I will be at the gate.'], ['You killed {kid}.', 'Run, {name}. However fast you are, I will be waiting at the gate.']],
     gate: ['I told you, {name}. I will kill you myself.', 'I am faster than thought. You will never land a blow.', 'I have carried a thousand souls to Hades. Yours is next.'],
     final: ['Caught. Nobody catches me. Nobody ever did.', 'One last message for the council... I lost.'],
-    back: ['Did you miss me? Everyone does.', 'Quick rematch?'],
+    back: ['You walk so slowly. Everyone does.', 'Quick fight? I have places to be.'],
   },
 };
 
@@ -19696,8 +19774,8 @@ const STORY_BOSS = {
   medusa: { meet: ['Statues line this road. Every one of them asked for help.', 'Look at me, hero. Just once.'], fall: ['~The statues on her road start to crack, and breathe.', 'Do not... look... at me...'] },
   cerberus: { meet: ['Three heads, one job. Nothing gets out. Something got out. We are cross.', 'Woof. Woof. Woof. That is three noes.'], fall: ['Good boy. Sleepy boy.', '~The great dog rolls over. The gate of the dead holds.'] },
   sphinx: { meet: ['A riddle for your plea. What climbs all day and never reaches the top?', 'Answer me, or join the bones.'], fall: ['That... was the answer.', '~Thebes can walk its roads again.'] },
-  charon: { meet: ['Exact change only. And no monsters on my boat. They swam.', 'One coin to cross. Two to come back. Your choice.'], fall: ['Keep the coin.', 'Row yourself, then.'] },
-  sisters: { meet: ['Our sister was the mortal one. We are not.', 'Look at us. We dare you.'], fall: ['We do not die. We do sulk.', '~The Gorgons\' cave goes quiet. The fishing boats come home.'] },
+  charon: { meet: ['Exact change only. And no monsters on my boat. They swam.', 'One coin to cross. Nobody has ever needed the fare back.'], fall: ['Keep the coin.', 'Row yourself, then.'] },
+  sisters: { meet: ['Our sister was the mortal one. We are not.', 'Look at us. We dare you.'], fall: ['So we can die. How rude.', '~The Gorgons\' cave goes quiet. The fishing boats come home.'] },
   eurynomos: { meet: ['The dead are tasty. You are not dead yet. Patience.', 'I keep the bones neat. Yours will be very neat.'], fall: ['Hungry... still...', '~The dead below rest easier tonight.'] },
   scylla: { meet: ['Six heads, six bites, and more ships sunk than you can count.', 'Pass my strait if you can.'], fall: ['~Sailors take the strait again.'] },
   proteus: { meet: ['Lion, snake, water, tree. Pick one to fight. Wrong.', 'A god fell, and the world split. Catch me, and I will say what crawled out.'], fall: ['Fine. Typhon and Echidna. The oldest dark. The new crack let them out.'] },
@@ -19732,12 +19810,12 @@ const STORY_UI = {
 
 /* Book Two story lines (21 Dec), levels 26 to 50. First words only: Toby edits story text himself.
    The story: you were meant to stop at the gate. Killing a god was never in the thread, and its death lets loose what the god held back.
-   The Fates try to put you down at 30 and fail, so after that they only watch. The dead walk, the god you killed comes back, Olympus
+   The Fates try to put you down at 30 and fail, so after that they only watch. The dead walk, the shade of the god you killed waits at 35, Olympus
    turns on you (your parent never does), the Giants and the two monsters climb out of the broken pit, and past the edge of the world
    is Chaos. A killed boss never speaks: lines after a kill start with ~ and are the Fates' narration. */
 Object.assign(STORY_FATES.deep, {
   6: ['A god is dead. That was never in the thread. What it held back is loose now: Doom, Strife, Plague and all the rest.', 'You were meant to stop at the gate. You did not. Now the sun will not rise, and every evil walks free.'],
-  7: ['We no longer know how this ends. The dead are leaving the underworld, and one of them you know.', 'You broke our tools, so we only watch now. The dead walk out of the dark, and the god you killed walks with them.'],
+  7: ['We no longer know how this ends. The shades are leaving the underworld, and one of them you know.', 'You broke our tools, so we only watch now. Shades drift out of the dark, and one was a god.'],
   8: ['Olympus has seen enough. The gods send their own children down the mountain to stop you.', 'A mortal who kills gods. The mountain shuts its gates and sends its heroes down.'],
   9: ['When the god fell, the pit cracked. The Giants are out, and behind them come the mother and father of monsters.', 'The earth itself is climbing out of the pit. Every Giant that was ever buried is awake.'],
   10: ['Past the edge of the world nothing has a name. Only what was here before everything. Chaos.', 'This is where the crack ends. Before gods, before Titans, there was this.'],
@@ -19758,7 +19836,7 @@ Object.assign(STORY_BOSS, {
   tartarus: { meet: ['You have been walking on me for a long time.', 'Titans fell for nine days to reach my floor. You came by the stairs.'], fall: ['~The pit closes its eyes. It is still down there. It is only asleep.'] },
   chaos: { meet: ['Before the gods, before the Titans, there was only me.', 'You opened the door. I only walked through.'], fall: ['~Chaos closes like an eye. The crack shuts, everywhere at once.'] },
 });
-for (const g of A.GOD_KEYS.concat(['zeus', 'hera', 'poseidon', 'athena', 'ares', 'apollo', 'artemis', 'hephaestus', 'hermes', 'dionysus', 'hades', 'hecate'])) if (A.ENEMIES['r_' + g] && !STORY_BOSS['r_' + g]) STORY_BOSS['r_' + g] = { meet: ['You killed me once. Death did not hold.', 'I want my godhood back, {name}.'], fall: ['~The god falls a second time. This time the dark keeps it.'] };
+for (const g of A.GOD_KEYS.concat(['zeus', 'hera', 'poseidon', 'athena', 'ares', 'apollo', 'artemis', 'hephaestus', 'hermes', 'dionysus', 'hades', 'hecate'])) if (A.ENEMIES['r_' + g] && !STORY_BOSS['r_' + g]) STORY_BOSS['r_' + g] = { meet: ['You killed me. This is only what is left.', 'I am dead, {name}. The dead can still hate.'], fall: ['~The shade comes apart in the dark. The god was dead already.'] };
 // the true ending, after Chaos at 50 (the painting is shown by look/chapter-cards.js)
 const STORY_MENDED = { fates: ['The sun comes up. We did not spin this. You did.', 'The world is whole again, and we never saw it coming.'], parent: ['It is over, {name}. The world is mended, and it was my child who mended it.'] };
 
@@ -20119,13 +20197,13 @@ const SP_DRAFT = {   // words for moments that had none: first drafts, Toby edit
   erich: 'A king with the tail of a snake guards the temple steps. He does not mean to let you pass.',
   athena: 'Athena stands before the golden doors. She will not move for a mortal.',
   athenaFalls: 'Athena falls. Behind her, the golden doors swing open.',
-  athenaBack: 'The tomb splits open, and Athena climbs out. She remembers you.',
+  athenaBack: 'The tomb splits open. Athena is dead, but her shade is not at rest.',
   minotaurFalls: 'The Minotaur lies still. At the end of the dark, there is daylight.',
   erichFalls: 'Erichthonius sinks onto the stones. The way to the temple is clear.',
   shadeFades: run => `The shade of ${spPast(run)} comes apart like smoke. You hold out a hand, too late.`,
   titanFalls: 'Hyperion kneels. The sun he carried is no more than a coal.',
   loomBreaks: 'The loom is broken. The thread in your hand is your own, and it is not cut.',
-  athenaDust: 'Athena turns to dust, and the light in the tomb goes out.',
+  athenaDust: 'The shade of Athena turns to dust, and the light in the tomb goes out.',
   monstersFall: 'The mother and father of monsters lie still. Ash comes down like snow.',
   councilFalls: 'Three kings of the gods lie on their own floor. For once, Olympus is quiet.',
   death: 'The Fates follow your thread to its end. The shears close.',
@@ -20971,6 +21049,18 @@ window.ARES_INFO = { infoFor, mode: infoMode, show(ids) { S.sheet = { info: ids 
    Shown once per version, on the title screen, never on a first-ever launch (the Welcome page covers that). Skippable.
    Every release adds its own list to WHATS_NEW and bumps VERSION (notes/CONTRIBUTING.md). Test robots skip it unless window.ARES_WHATSNEW_TEST. */
 const WHATS_NEW = {
+  '5.3.2': [
+    'The first ten levels fight back.',
+    '@won Levels 26 to 30 are less of a wall, and 31 to 50 are harder.',
+    'Nothing is wasted past a limit any more: every 1% over adds to your damage and poison, at any level.',
+    'Every button and pick now has its own little animation: myth deals, rolling dice, storing gear and more.',
+    'Numbers in fights no longer land on top of each other, and nothing covers the gods as a boss comes in.',
+    'Dead is dead: nobody talks as if you, or anything you killed, will be back.',
+    'Very big runs: attack you learned for good no longer jumps by itself.',
+  ],
+  '5.3.1': [
+    'Every boss now makes an entrance of its own: they walk in, climb up, step down from the sky or gather from the dark. Tap to skip it.',
+  ],
   '5.3': [
     'Gear goes in either hand, the gear you hold is redrawn, and swapping gear no longer dodges its price.',
     'Many more foes and bosses on every part of the road, big fights that fill the screen, and foes that get tougher from level 11.',
@@ -21161,6 +21251,7 @@ const WHATS_NEW_WEB = ['Friends version: your run logs are sent to the maker to 
 function whatsNewList() {
   let l = WHATS_NEW[VERSION]; if (!l) return null;
   if ((+String(META.seenVer || '0').split('.')[0] || 0) < 5) l = l.concat(WHATS_NEW['5.2'], WHATS_NEW['5.1.2'], WHATS_NEW['5.1.1'], WHATS_NEW['5.1'], WHATS_NEW['5.0.3'], WHATS_NEW['5.0.2'], WHATS_NEW['5.0.1'], WHATS_NEW['5.0']); // 5.0.1: players who skipped 5.0 still read its list
+  { const v = String(META.seenVer || '0').split('.').map(Number); const at = (v[0] || 0) * 10000 + (v[1] || 0) * 100 + (v[2] || 0); if (VERSION !== '5.3') { if (VERSION !== '5.3.1' && at < 50301) l = l.concat(WHATS_NEW['5.3.1']); if (at < 50300) l = l.concat(WHATS_NEW['5.3']); } } // 5.3.x: players who skipped 5.3 or 5.3.1 still read those lists
   // a line that starts with @won or @chaos gives away what lies past 25: only players who have been there read it (farOpen, endKnown in screens/summary.js)
   l = l.filter(t => (t.startsWith('@won ') ? farOpen() : t.startsWith('@chaos ') ? endKnown() : true)).map(t => t.replace(/^@\w+ /, ''));
   return WEB_BUILD ? l.concat(VERSION === '5.2' ? ['The whole game is kept on your phone and plays with no signal. Settings shows how much is saved.'] : [], WHATS_NEW_WEB) : l;
@@ -21469,12 +21560,12 @@ const PICK = { fly: 0 };
 {
   const pick0 = pickMoment;
   pickMoment = function (step) { if (PICK.fly) setTimeout(() => pick0(step), 470); else pick0(step); };
-  ['takeOmen', 'takeLesson', 'takeRoad', 'takeClass'].forEach(n => {
+  ['takeOmen', 'takeLesson', 'takeRoad', 'takeClass', 'takePrayer', 'takeMiracle', 'takeTrial', 'mythTake'].forEach(n => {
     const f = ACT[n]; if (!f) return;
     ACT[n] = function (...a) {
       if (still()) return f.apply(this, a);
       const run = S.run, was = S.key; let sel = null, rest = [];
-      try { for (const c of document.querySelectorAll('#panel>button.card[data-act="sel"]')) { const k = cardCopy(c); if (!k) continue; if (c.classList.contains('sel')) sel = k; else rest.push(k); } } catch (e) { sel = null; }
+      try { for (const c of document.querySelectorAll('#panel>button.card[data-act="sel"],#panel>button.card[data-act="mythPick"]')) { const k = cardCopy(c); if (!k) continue; if (c.classList.contains('sel')) sel = k; else rest.push(k); } } catch (e) { sel = null; }
       PICK.fly = sel ? 1 : 0; let r; try { r = f.apply(this, a); } finally { PICK.fly = 0; }
       try {
         if (S.key === was || S.run !== run) return r;
@@ -21753,11 +21844,12 @@ const ruleN = v => fmt1(Math.floor(v * 10) / 10);
 const GODCAP = () => A.PAST.cap;
 // the share of max health one blow can still take from a god this far past the limits (most, in game/fight.js)
 const pastShare = H => 100 / (1 + (Math.max(0, H.dodgeAll - 99) + (H.pastG || 0)) * A.PAST.soft / 100);
+const pastHelp = per => `Every ${per || 1}% past a limit adds ${A.PAST.early}% to all your damage and poison.`;
 const pastLine = 'the rest makes all your damage stronger, and the blows that do land take less of your health';
 // limits that simply stop: [what the page calls it, the limit, how the hero's number reads]
 const FLAT_LIMITS = {
   weaken: { t: 'Weaker foes', icon: 'shield', cap: 80, say: v => `Foes hit you for ${v}% less.` },
-  thorns: { t: 'Reflected damage', icon: 'shield', cap: 300, say: v => `You reflect ${v}% of the damage you take.` },
+  thorns: { t: 'Reflected damage', icon: 'shield', cap: 300, per: 10, say: v => `You reflect ${v}% of the damage you take.` },
   pierce: { t: 'Through armour', icon: 'blade', cap: 100, say: v => `Your hits ignore ${v}% of armour.` },
   firstPierce: { t: 'Through armour', icon: 'blade', cap: 100, say: v => `Your first hit ignores ${v}% of armour and shields.` },
   firstGuard: { t: 'The first hit you take', icon: 'shield', cap: 90, say: v => `The first hit you take each fight deals ${v}% less.` },
@@ -21787,7 +21879,7 @@ const RULES = {
     t: 'Dodge has a limit', icon: 'sandal', stat: ['dodge'], when: c => c.H.dodge >= 75,
     p: c => [`Your dodge is ${ruleN(c.H.dodge)}%. It climbs to 99% and stops there, so a blow can always land.`]
       .concat(c.H.dodgeRaw > c.H.dodgeMax && c.H.dodgeMax < 99 ? [`Above ${ruleN(c.H.dodgeMax)}% every extra point counts half.`] : [])
-      .concat(c.god ? [`Dodge past 99% is not wasted: ${pastLine}.`] : farOpen() ? [`Once you are a god, dodge past 99% is not wasted either: ${pastLine}.`] : []),
+      .concat(c.god ? [`Dodge past 99% is not wasted: ${pastLine}.`] : farOpen() ? [`Dodge past 99% is not wasted: every 1% of it adds ${A.PAST.early}% to all your damage and poison. Once you are a god it does more.`] : [`Dodge past 99% is not wasted: every 1% of it adds ${A.PAST.early}% to all your damage and poison.`]),
     also: () => ['half'],
     help: () => `Dodge counts in full up to ${A.DODGE.base}%, then half, and stops at 99%. A few gifts raise the ${A.DODGE.base}%.`,
   },
@@ -21816,7 +21908,7 @@ const RULES = {
   },
   hold: {
     t: 'Foes that lose their turn', icon: 'shield', stat: ['freeze', 'tangle'], when: c => !!holdKey(c),
-    p: c => { const h = holdKey(c); return [`Your chance to ${h.k} a foe is ${ruleN(h.v)}%. It stops at ${ruleN(h.cap)}%, so a foe always gets some of its turns.`, c.god ? `What you have past that is not wasted: ${pastLine}.` : 'Anything past that does nothing.' + (farOpen() ? ` Once you are a god the limit is ${GODCAP()}%, and what is past it helps too.` : '')]; },
+    p: c => { const h = holdKey(c); return [`Your chance to ${h.k} a foe is ${ruleN(h.v)}%. It stops at ${ruleN(h.cap)}%, so a foe always gets some of its turns.`, c.god ? `What you have past that is not wasted: ${pastLine}.` : PAST_ONE() + (farOpen() ? ` Once you are a god the limit is ${GODCAP()}%, and what is past it does more.` : '')]; },
     help: () => `Freezing stops at 60% and tangling at 50%.${farOpen() ? ` For a god both stop at ${GODCAP()}%.` : ''}`,
   },
   chill: {
@@ -21893,8 +21985,8 @@ const RULES = {
 for (const k in FLAT_LIMITS) {
   const L = FLAT_LIMITS[k], val = H => (L.neg ? -H[k] : H[k]);
   RULES['cap_' + k] = { t: L.t, icon: L.icon, stat: [k], how: 0, when: c => val(c.H) >= L.cap * 0.75,
-    p: c => { const v = val(c.H); return [L.say(ruleN(Math.min(L.cap, v))), v >= L.cap ? `That is the most it can be. Anything past ${L.cap}% does nothing.` : `It stops at ${L.cap}%. Anything past that does nothing.`]; },
-    help: () => `Stops at ${L.cap}%.` };
+    p: c => { const v = val(c.H); return [L.say(ruleN(Math.min(L.cap, v))), v >= L.cap ? 'That is the most it can be.' : `It stops at ${L.cap}%.`, `What is past that is not wasted. Every ${L.per || 1}% of it adds ${c.god ? A.PAST.dmg : A.PAST.early}% to all your damage and poison${c.god ? ', and blows take less of your health' : ''}.`]; },
+    help: () => `Stops at ${L.cap}%. ${pastHelp(L.per)}` };
 }
 // The order they are told in when several come true together
 const RULE_ORDER = ['sigopen', 'sig', 'living', 'fast', 'lift', 'dodge', 'half', 'past', 'slip', 'cling', 'hold', 'fury', 'kept', 'over', 'armour', 'pct', 'mega', 'late', 'chill', 'sap', 'interest', ...Object.keys(FLAT_LIMITS).map(k => 'cap_' + k), 'letters'];
@@ -21930,7 +22022,7 @@ function rulesHowto() {
   const NAME = { weaken: 'weaker foes', takePct: 'taking less damage', firstGuard: 'a softer first hit', stun: 'stunning', refirst: 'more opening blows', thorns: 'reflected damage' };
   return `<h3 class="h3">Limits and odd rules</h3><p>The first time one of these matters for you, a short page tells you.</p>`
     + ids.map(id => `<p><b class="rlh">${esc(RULES[id].t)}.</b> ${esc(RULES[id].help())}</p>`).join('')
-    + `<p><b class="rlh">Hard stops.</b> Some gifts just stop: ${caps.map(k => `${NAME[k]} at ${FLAT_LIMITS[k].cap}%`).join(', ')}.</p>`;
+    + `<p><b class="rlh">Hard stops.</b> Some gifts stop at a limit: ${caps.map(k => `${NAME[k]} at ${FLAT_LIMITS[k].cap}%`).join(', ')}.</p><p><b class="rlh">Past a limit.</b> Nothing is wasted. ${pastHelp()} Reflected damage needs 10% for that.${farOpen() ? ' For a god it is ' + A.PAST.dmg + '%, and the blows that land take less of your health.' : ''}</p>`;
 }
 const ruleOfStat = k => { const id = RULE_ORDER.find(x => (RULES[x].stat || []).includes(k)); return id && RULES[id].help ? id : ''; };
 {
@@ -22305,6 +22397,160 @@ Object.assign(ACT, {
 // what the stage shows (look/stage-drawing.js)
 function hallStage() { const h = hallPick(hallList()); return h ? { gear: hallGear(h), god: !!h.won } : null; }
 
+// The last still corners (24 Dec, Toby: "everything that has an animation can be implemented in 5.32", "make certain that those things don't add
+// glitches"). Looks only. Every hook lets the button do its work first and only then moves something, inside a try: a fault here can never stop a
+// button. What moves is either a copy that takes no taps (flyEl, screens/touches.js, cleared by the next tap) or a short move on the new screen that
+// ends by itself and leaves nothing behind (no fill), so a tap, a skip, a reload or leaving halfway finds the screen as it always was.
+// Flights and big moments rest at 4x speed like the others; everything rests with reduced motion and with calm effects off. Styles: look/more-moves.css.
+const MORE = { on: 1 };
+const moreOff = () => !MORE.on || RM || document.hidden || !document.body.animate;
+const flyOff = () => moreOff() || still();
+const onStage = () => S.view === 'run' && S.run && !S.battle && !S.sheet;
+// a short move that leaves no trace
+function nudge(el, frames, ms, delay) { if (el) el.animate(frames, { duration: ms, delay: delay || 0, easing: 'cubic-bezier(.2,.8,.3,1)', fill: delay ? 'backwards' : 'none' }); }
+const pulse = el => nudge(el, [{ scale: 1 }, { scale: 1.07, offset: 0.35 }, { scale: 1 }], 220);
+const popIn = (el, d) => nudge(el, [{ scale: 0.5, opacity: 0 }, { scale: 1.22, opacity: 1, offset: 0.55 }, { scale: 1, opacity: 1 }], 300, d);
+// parts of a page step in from one side: 1 from the right, -1 from the left, 0 from below
+function stepIn(els, dir) { els.slice(0, 10).forEach((e, i) => nudge(e, [{ opacity: 0, translate: dir ? dir * 22 + 'px 0' : '0 10px' }, { opacity: 1, translate: '0 0' }], 200, 1 + i * 14)); }
+const kids = el => (el ? [...el.children].filter(e => !e.hidden) : []);
+const after = (el, stop) => { const o = []; for (let e = el && el.nextElementSibling; e && !(stop && e.matches(stop)); e = e.nextElementSibling) if (!e.hidden) o.push(e); return o; };
+const act = (a, g) => [...document.querySelectorAll(`[data-act="${a}"]`)].find(b => g == null || (b.dataset.arg || '') === String(g));
+// see(...) looks at the screen before the button works, then(...) moves things after it
+function hook(names, see, then) {
+  names.forEach(n => {
+    const f = ACT[n]; if (!f) return;
+    ACT[n] = function (...a) {
+      if (moreOff()) return f.apply(this, a);
+      let c = null; try { c = see ? see(...a) : null; } catch (e) { c = null; }
+      const r = f.apply(this, a);
+      try { then(c, ...a); } catch (e) { /* looks only */ }
+      return r;
+    };
+  });
+}
+
+/* ---------- tabs, pages and lists: what is new slides in ---------- */
+hook(['shopTab'], () => S.shopTab || 'agora', (was, t) => { if ((S.shopTab || 'agora') !== was) stepIn(after(document.querySelector('#panel>.seg.tabs')), t === 'forge' ? 1 : -1); });
+hook(['setTab'], () => [...document.querySelectorAll('.stabb')].findIndex(b => b.classList.contains('on')), was => { const L = [...document.querySelectorAll('.stabb')], now = L.findIndex(b => b.classList.contains('on')); if (now !== was && now >= 0) stepIn(after(document.querySelector('.stabs'), '.stack').slice(0, 1), now > was ? 1 : -1); });
+hook(['cxTab'], () => S.codex && S.codex.tab, was => { if (S.codex && S.codex.tab !== was) stepIn(after(document.querySelector('#sheetIn>.seg.tabs'), '.stack'), S.codex.tab === 'bosses' ? 1 : -1); });
+hook(['cxOpen', 'cxStep'], () => S.codex && S.codex.open, (was, g) => { const C = S.codex, now = C && C.open; if (S.sheet === 'codex' && now !== was) stepIn(kids($('#sheetIn')), was && now ? (+g < 0 ? -1 : 1) : now ? 1 : -1); });
+hook(['cxFold'], null, (c, id) => { const h = act('cxFold', id), g = h && h.nextElementSibling; if (g && g.classList.contains('cxgrid')) stepIn([g], 0); else pulse(h); });
+hook(['statOpen'], null, (c, k) => { if (S.statOpen && S.statOpen[k]) stepIn(after(act('statOpen', k), '[data-act="statOpen"]'), 0); });
+hook(['leadMore'], null, () => stepIn([document.querySelector('#panel .lead')].filter(Boolean), 0));
+hook(['godOpen'], null, () => stepIn([document.querySelector('#panel .godc.open .godx')].filter(Boolean), 0));
+hook(['miracleArg'], null, (c, v) => pulse(act('miracleArg', v)));
+hook(['fbase', 'fmat'], () => !!document.querySelector('#panel>.card.item'), (had, a) => { const b = document.querySelector(`#panel .fcard.on[data-arg="${CSS.escape(a)}"]`); if (b) pulse(b); const got = document.querySelector('#panel>.card.item'); if (got && !had) stepIn([got], 0); });
+// How it works and the pay table: what a heading opens steps in
+document.addEventListener('click', e => { const s = e.target.closest && e.target.closest('summary'); if (!s || moreOff() || e.target.closest('[data-act]')) return; requestAnimationFrame(() => { const d = s.parentElement; if (d && d.isConnected && d.open) stepIn(after(s), 0); }); });
+{ // one sheet turning into another while it stays open (menu to How it works, a foe to its quirks)
+  const sheet0 = renderSheet; let was = '';
+  renderSheet = function () {
+    const out = sheet0.apply(this, arguments);
+    try { const now = typeof S.sheet === 'string' ? S.sheet : ''; if (now && was && now !== was && !moreOff()) stepIn(kids($('#sheetIn')), 0); was = now; } catch (e) { /* looks only */ }
+    return out;
+  };
+}
+
+/* ---------- small answers: the thing you tapped moves ---------- */
+hook(Object.keys(ACT).filter(k => /^set[A-Z]/.test(k) && k !== 'setTab'), null, () => { const b = document.activeElement; if (b && b.classList.contains('on')) pulse(b); });
+hook(['lockSlot', 'lockBag'], null, (c, g) => pulse(act('lockSlot', g) || act('lockBag', g)));
+hook(['abandon', 'newRun', 'sellStored', 'drinkBelt', 'drinkNow', 'teachReset'], () => S.confirm, was => { if (S.confirm && S.confirm !== was) { const n = { new: 'newRun', drink: S.sel ? 'drinkNow' : 'drinkBelt' }[S.confirm] || S.confirm; pulse(act(n) || act('drinkBelt')); } });
+hook(['dice'], null, () => nudge(document.getElementById('nm'), [{ translate: '0 -7px', opacity: 0.2 }, { translate: '0 2px', opacity: 1, offset: 0.6 }, { translate: '0 0', opacity: 1 }], 220));
+hook(['god'], () => S.setup && S.setup.god, was => { if (!S.setup || S.setup.god === was) return; pulse(document.querySelector('.godb.on')); stepIn(kids(document.querySelector('.godcard')), 1); });
+hook(['tipNext'], null, () => { nudge(document.getElementById('tipx'), [{ opacity: 0, translate: '14px 0' }, { opacity: 1, translate: '0 0' }], 220); nudge(document.querySelector('.towl'), [{ translate: '0 0' }, { translate: '0 -5px', offset: 0.4 }, { translate: '0 0' }], 240); });
+// the Hall of Heroes: the next hero melts in on the stage and his story slides in
+hook(['hallPick', 'hallStep', 'hallSort'], () => { const o = { rid: document.querySelector('.hhero.on') && document.querySelector('.hhero.on').dataset.arg, sort: HALLV.sort }; if (S.view === 'heroes' && !S.sheet && !ST.mv) keepFrame(); return o; }, (c, g) => {
+  if (S.view !== 'heroes') return; touchBusy(400); const on = document.querySelector('.hhero.on'), row = document.getElementById('hrow');
+  if (c && c.sort !== HALLV.sort) { stepIn(kids(row), 1); return; }
+  if (on && c && on.dataset.arg !== c.rid) { pulse(on); stepIn(after(row), g === -1 || g === '-1' ? -1 : 1); }
+});
+hook(['hallHonour'], null, (c, g) => pulse(act('hallHonour', g)));
+
+/* ---------- your kit: what changed pops, wherever the change came from ---------- */
+const gearSig = g => (g ? [g.id, g.fr || 0, g.sig || 0, g.tw || 0].join('.') : '');
+{
+  const KIT = { rid: null, gear: {}, bag: 0, belt: 0, key: null, st: {} };
+  const render0 = render;
+  render = function () {
+    const out = render0.apply(this, arguments);
+    try {
+      const run = S.run, same = run && run.rid === KIT.rid, go = same && S.view === 'run' && !S.battle && !moreOff(), panel = $('#panel');
+      const gear = {}; if (run) A.SLOTS.forEach(s => { gear[s.id] = gearSig(run.gear[s.id]); });
+      const bag = run ? (run.bag || []).length : 0, belt = run ? (run.belt || []).length : 0;
+      if (go) {
+        let n = 0; for (const s in gear) if (gear[s] && gear[s] !== KIT.gear[s]) popIn(panel.querySelector(`.slot[data-act="slot"][data-arg="${s}"] img`), 1 + 60 * n++);
+        for (let i = KIT.bag; i < bag; i++) popIn(panel.querySelector(`.slot[data-act="bag"][data-arg="${i}"] img`), 180);
+        for (let i = KIT.belt; i < belt; i++) popIn(panel.querySelector(`.slot[data-act="belt"][data-arg="${i}"] img`), 180);
+      }
+      // Worn, Stored, Sold and Bought are stamped on
+      const st = {}; panel.querySelectorAll('.card .stamp').forEach(e => { const k = e.parentElement.dataset.arg || ''; st[k] = 1; if (go && KIT.key === S.key && !KIT.st[k]) nudge(e, [{ scale: 2.2, opacity: 0 }, { scale: 0.92, opacity: 1, offset: 0.6 }, { scale: 1, opacity: 1 }], 260); });
+      Object.assign(KIT, { rid: run ? run.rid : null, gear, bag, belt, key: S.key, st });
+    } catch (e) { /* looks only */ }
+    return out;
+  };
+}
+// a little picture flies from one place to another
+function hop(src, from, to, size, then) {
+  if (!src || !from || !to) { if (then) then(); return; } const z = (size || 36) / 2, T = (p, s) => `translate(${p.x - z}px,${p.y - z}px) scale(${s})`, up = { x: (from.x + to.x) / 2, y: Math.min(from.y, to.y) - 34 };
+  flyEl(iconEl(src, z * 2), [{ transform: T(from, 1), opacity: 1 }, { transform: T(up, 1.2), opacity: 1, offset: 0.45 }, { transform: T(to, 0.6), opacity: 0.4 }], { duration: 380, easing: 'cubic-bezier(.4,0,.6,1)' }, then);
+}
+// where a kept piece goes: its box in the kit, or the edge of the list when that box is scrolled out of sight
+function boxOf(a) {
+  const b = [...document.querySelectorAll(`#panel .slot[data-act="${a}"]`)].pop(), p = $('#panel').getBoundingClientRect(), c = rectMid(b);
+  return c ? { x: c.x, y: Math.max(p.top + 10, Math.min(p.bottom - 10, c.y)) } : { x: p.left + p.width / 2, y: p.bottom - 6 };
+}
+const iconIn = s => { const im = document.querySelector(s); return im ? { src: im.src, at: rectMid(im) } : null; };
+const NECTAR = () => G.iconURL('potion', P.red, P.ink);
+hook(['store'], () => ({ n: (S.run.bag || []).length, i: iconIn('#panel .card.sel .row img,#panel .card.static .row img') }), c => { if (c && c.i && !flyOff() && (S.run.bag || []).length > c.n) hop(c.i.src, c.i.at, boxOf('bag')); });
+hook(['unequip'], () => ({ n: (S.run.bag || []).length, i: iconIn('#sheetIn .row img') }), c => { if (c && c.i && !flyOff() && (S.run.bag || []).length > c.n) hop(c.i.src, c.i.at, boxOf('bag')); });
+hook(['take'], () => ({ n: (S.run.belt || []).length, at: rectMid(document.querySelector('#panel .card.sel .row img')) }), c => { if (c && !flyOff() && (S.run.belt || []).length > c.n) hop(NECTAR(), c.at, boxOf('belt')); });
+hook(['buy'], () => ({ gold: S.run.gold, n: (S.run.belt || []).length, at: rectMid(document.querySelector('#panel .card.sel')) }), c => { if (c && !flyOff() && (S.run.belt || []).length > c.n) { coinFlight(hudGold(), c.at, 4, 0); hop(NECTAR(), c.at, boxOf('belt')); } });
+hook(['wearBag'], g => { const run = S.run, i = iconIn('#sheetIn .row img'), sl = String(g).split(':')[1]; return { i, sl, was: gearSig(run.gear[sl]) }; }, c => { const g = c && S.run.gear[c.sl]; if (g && gearSig(g) !== c.was && !flyOff()) hop(c.i && c.i.src, c.i && c.i.at, heroPoint(), 36, () => { if (onStage()) equipMoment(gRar(g)); }); });
+hook(['swapHands'], () => gearSig(S.run.gear.weapon) + '|' + gearSig(S.run.gear.offhand), was => { const r = S.run; if (was !== gearSig(r.gear.weapon) + '|' + gearSig(r.gear.offhand) && !flyOff() && onStage()) { touchBusy(900); equipMoment(gRar(r.gear.weapon || r.gear.offhand)); } });
+hook(['fillEmpty'], () => A.SLOTS.filter(s => !S.run.gear[s.id]).map(s => s.id), was => { const put = (was || []).map(s => S.run && S.run.gear[s]).filter(Boolean); if (put.length && !flyOff() && onStage()) { touchBusy(900); equipMoment(put.map(gRar).sort((a, b) => 'CBSGMD'.indexOf(b) - 'CBSGMD'.indexOf(a))[0]); } });
+hook(['undo'], () => S.key, was => { if (S.key === was) stepIn(kids($('#panel')), -1); });
+
+/* ---------- the big picks that had no moment of their own ---------- */
+Object.assign(BAND_DEAL, { prayer: 1, miracle: 1, trial: 1, myth: 1 });   // their cards are dealt in like the others (screens/anim-ui.js)
+Object.assign(PICK_COL, { prayer: ['#ffe9a0', P.bone], miracle: [P.G, '#fff3c0', P.bone], myth: ['#c8c4ff', P.bone, P.G], mantle: [P.G, '#fff3c0', P.bone] });
+// the card itself flies to the hero in screens/touches.js; this is the light when it lands
+const landed = f => setTimeout(() => { if (onStage() && !flyOff()) { touchBusy(1300); f(); } }, 430);
+hook(['takePrayer', 'takeMiracle'], () => A.step(S.run) + '|' + S.key, was => { const [st, ...k] = was.split('|'); if (S.key !== k.join('|') && !flyOff()) landed(() => pickMoment(st)); });
+const dark = () => { addFx('motes', 900, { on: 'hero', cols: ['#a06cff', '#6a3cc0', '#d8c8ff'], n: 24 }); ST.hero.tint = '#8a5cff'; setTimeout(() => { if (ST.hero.tint === '#8a5cff') ST.hero.tint = null; }, 240); shake(2, 240); };
+hook(['takeTrial'], () => S.key, was => { if (S.key !== was && !flyOff()) landed(dark); });
+hook(['takeMantle'], () => ({ k: S.key, i: iconIn('#panel .godc.open img.gyou,#panel .godc.sel img.gyou') }), c => {
+  if (!c || S.key === c.k || flyOff()) return; touchBusy(1800);
+  const crown = () => { if (!onStage()) return; const h = hitAt('hero'); addFx('chestburst', 1300, { at: { x: h.x, y: h.top + h.h * 0.55 }, col: P.G }); addFx('glow', 1000, { on: 'hero', col: P.G }); pickMoment('mantle'); shake(3, 280); };
+  if (c.i && c.i.at) hop(c.i.src, c.i.at, heroPoint(), 64, crown); else crown();
+});
+// walking past: the deals you leave fall away
+hook(['mythWalk', 'walkPast', 'keepClass'], () => ({ k: S.key, L: flyOff() ? [] : [...document.querySelectorAll('#panel>button.card')].slice(0, 5).map(cardCopy).filter(Boolean) }), c => { if (c && S.key !== c.k) c.L.forEach((k, i) => flyEl(k.el, [{ transform: 'none', opacity: 1 }, { transform: `translateY(70px) rotate(${i % 2 ? 3 : -3}deg)`, opacity: 0 }], { duration: 240, delay: i * 20, easing: 'cubic-bezier(.5,0,.9,.6)' })); });
+// a deal from the myths: gold flies in or out, a good turn lifts you, a bad one stings; the dice of Palamedes really roll
+hook(['mythTake'], () => { S.mythOut = null; const run = S.run, off = run.offer && run.offer.myth, b = rectMid(act('mythTake')); const roll = off && off.key === 'dice' && !flyOff(); if (roll) holdToasts(820); return { gold: run.gold, roll, from: b }; }, c => {
+  const o = S.mythOut; S.mythOut = null; if (!c || !o || flyOff()) return; const run = S.run, hero = heroPoint();
+  if (run.gold !== c.gold && !run.goldX) coinFlight(run.gold > c.gold ? hero : hudGold(), run.gold > c.gold ? hudGold() : hero, 6, 120);
+  const end = () => { if (!onStage()) return; touchBusy(1200); if (o.good) pickMoment('myth'); else { ST.hero.hurt = ST.clock; ST.hero.tint = '#ff5a3a'; setTimeout(() => { if (ST.hero.tint === '#ff5a3a') ST.hero.tint = null; }, 240); shake(3, 260); } };
+  if (c.roll) rollDice(c.from, o.good, end); else landed(end);
+});
+const PIPS = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] };
+function dieEl(n) { const d = document.createElement('div'); d.className = 'mdie'; d.setAttribute('aria-hidden', 'true'); d.innerHTML = Array.from({ length: 9 }, (x, i) => `<i${PIPS[n].includes(i) ? ' class="on"' : ''}></i>`).join(''); return d; }
+function rollDice(from, good, end) {   // the roll is already decided and saved: the faces only show it
+  if (!from) { end(); return; } const to = stagePoint(ST.W / 2 + 4, ST.H * 0.62), f = good ? [[6, 6], [5, 6], [6, 4]][Math.floor(Math.random() * 3)] : [1, 1];
+  f.forEach((n, i) => { const T = (x, y, r, s) => `translate(${x - 17}px,${y - 17}px) rotate(${r}deg) scale(${s})`, x = to.x + (i ? 24 : -24), d = i ? 1 : -1;
+    flyEl(dieEl(n), [{ transform: T(from.x, from.y, 0, 0.6), opacity: 0 }, { transform: T((from.x + x) / 2, to.y - 40, d * 300, 1.15), opacity: 1, offset: 0.34 }, { transform: T(x - d * 8, to.y + 4, d * 610, 1), opacity: 1, offset: 0.56 }, { transform: T(x, to.y - 7, d * 690, 1), opacity: 1, offset: 0.66 }, { transform: T(x, to.y, d * 726, 1), opacity: 1, offset: 0.74 }, { transform: T(x, to.y, d * 726, 1), opacity: 1, offset: 0.93 }, { transform: T(x, to.y, d * 726, 1), opacity: 0 }], { duration: 1150 }, i ? end : null); });
+}
+
+/* ---------- gods at work: Temper, the Signature, the bet and the dare ---------- */
+function spray(at, cols, n) { if (!at) return; for (let i = 0; i < n; i++) { const e = document.createElement('i'); e.className = 'tspark'; const z = 3 + (i % 3), a = -Math.PI * (0.12 + 0.76 * (i + Math.random()) / n), v = 26 + Math.random() * 30; e.style.cssText = `width:${z}px;height:${z}px;background:${cols[i % cols.length]}`; flyEl(e, [{ transform: `translate(${at.x}px,${at.y}px)`, opacity: 1 }, { transform: `translate(${at.x + Math.cos(a) * v}px,${at.y + Math.sin(a) * v}px)`, opacity: 1, offset: 0.5, easing: 'ease-in' }, { transform: `translate(${at.x + Math.cos(a) * v * 1.4}px,${at.y + 16}px) scale(.4)`, opacity: 0 }], { duration: 420, easing: 'ease-out' }); } }
+hook(['temperGo'], sl => { const g = S.run.gear[sl]; return g && g.tpn || 0; }, (was, sl) => { const g = S.run.gear[sl]; if (!g || (g.tpn || 0) === was) return; const b = act('temperGo', sl), card = b && b.closest('.card'); nudge(card, [{ filter: 'brightness(1.9)', scale: 0.98 }, { filter: 'none', scale: 1 }], 360); if (!flyOff()) spray(rectMid(b), ['#fff3c0', '#ffb04a', '#ff6a2a'], 10); });
+hook(['sigGo'], g => { const b = act('sigGo', g), im = b && b.closest('.card') && b.closest('.card').querySelector('.row img'); return { src: im && im.src, worn: String(g)[0] === 'g', n: S.run.sigN || 0 }; }, c => { if (c && (S.run.sigN || 0) !== c.n && onStage() && !flyOff()) forgeShow([], c.src, 'D', c.worn); });
+hook(['dare'], () => A.dareNow(S.run), was => {
+  const now = A.dareNow(S.run); if (now === was) return; const b = act('dare'), at = rectMid(b); pulse(b); if (flyOff() || !onStage()) return;
+  if ((now || was) === 'bet') coinFlight(now ? hudGold() : at, now ? at : hudGold(), 5, 0);
+  else if (now) { touchBusy(1000); addFx('motes', 800, { on: 'hero', cols: ['#ff5a3a', '#ffb04a', '#ff8a3a'], n: 22 }); shake(2, 220); }
+});
+window.ARES_MORE = { MORE, rollDice };   // for tests
+
 /* ---------- the scene grows for a fight and steps back for a choice (Toby, 24 Dec: "smooth and transitioning goes from big to small. Maybe even
    alternate some transitions"). Looks only. One camera move carries everything: the height of the scene, the zoom, the ground line and the bars.
    When the place changes too, the old picture goes away in one of four ways, never the same way twice in a row. ---------- */
@@ -22388,6 +22634,107 @@ drawWipe = function (wall) {
   ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'low';
   ctx.globalAlpha = way === 'melt' ? 1 - smooth01(p) : 1; ctx.drawImage(pic, X, Y, dw, dh); ctx.restore();
 };
+
+/* ---------- boss entrances (24 Dec). Looks only: the fight is already decided and saved before any of this plays. ----------
+   A small camera on the scene that is already there: it goes in close, the boss arrives with the arrival it already has (look/foe-moves.js), cries out with its
+   own voice as its name lands, and the camera falls back to the fight. No pictures of its own, nothing to load.
+   Which of the five a boss gets is worked out from what it is, so a new boss needs no line here:
+     walk   comes in on foot (beasts, heroes, everyone else)      climb  the Titan: the camera goes up him from his feet
+     god    the ground is empty, light falls, and there they are  crowd  more than one: a look at each, the one you fight last
+     gather Chaos: its pieces draw together
+   The whole entrance plays the first time a phone meets that boss, and always for the big fights. After that it is only the camera falling back, in the time
+   the old name card took. A tap on the scene ends it (introSkip). None at all when the phone asks for less motion. */
+const ENTR = { on: 1, first: 1900, big: 2700, crowd: 3000, again: 1500, zoom: 1.85, force: '' };   // ms at 1x. force: tests and the preview page ask for 'first' or 'again'
+const ENTR_BIG = { 25: 1, 40: 1, 45: 1, 50: 1 };
+// what falls with a god: [light, its edge]
+const ENTR_LIGHT = { zeus: ['#f4f8ff', '#7fa8ff'], poseidon: ['#d8fbff', '#2f9fc0'], hades: ['#c9a8ff', '#4a2390'], athena: ['#fff6d8', '#c9a24a'], ares: ['#ffd0b8', '#d83828'], apollo: ['#fffbe0', '#ffb52e'], artemis: ['#eef6ff', '#8fb0d8'],
+  hera: ['#ffe8f8', '#c060b0'], hephaestus: ['#ffe2b0', '#ff7a1e'], dionysus: ['#f0d0ff', '#8a3aa8'], hermes: ['#fffbe0', '#e2c04a'], hecate: ['#d8ffe0', '#3a9a68'] };
+let entr = null;   // { kind, again, t0, ms, art, light, out }, timed on the wall clock so a phone that drops frames still sees the end
+const entrPics = () => (grp && grp.pics ? A.groupBehind(grp.E, grp.at, grp.back).length : 0);
+function entrKind(E, lv) {
+  if (entrPics()) return 'crowd';
+  if (/^c_/.test(ST.foe || '')) return 'gather';
+  if (A.GOD_BOSS[A.foeBase(E.key)]) return 'god';
+  return lv === 20 || E.key === 'atlas' ? 'climb' : 'walk';
+}
+// where the camera looks through the entrance. x, y in art pixels, y counted up from the ground; u goes from 0 to 1
+function entrKeys(kind, again) {
+  // a wide figure (a bull, a sphinx) is not cut off at the edge: the camera stays further out
+  const x = ST.W * groupFront(), spr = G.foe8(ST.foe), h = spr ? spr.h : 40, z = Math.min(ENTR.zoom, ST.H * 0.62 / h, Math.max(1, ST.W * 0.9 / (spr ? spr.w : 1))), mid = h * 0.42;
+  if (again) return [[0, x, mid, z * 0.86], [0.55, x, mid, z * 0.92], [1]];
+  if (kind === 'climb') return [[0, x, h * 0.08, z * 1.5], [0.1, x, h * 0.08, z * 1.5], [0.48, x, h * 0.74, z * 1.42], [0.6, x, mid, z * 1.02], [0.8, x, mid, z], [1]];
+  if (kind === 'crowd') {
+    const n = entrPics(), k = [], z1 = z * 1.12, each = 0.56 / (n + 1); let u = 0;
+    for (let i = 0; i < n; i++) { const q = groupSpot(i, n); k.push([u, q.x, q.up + mid * q.s, z1 * 1.04], [u + each * 0.66, q.x, q.up + mid * q.s, z1]); u += each; }
+    return [...k, [u, x, mid, z * 1.06], [0.8, x, mid, z], [1]];
+  }
+  const near = kind === 'walk' ? 0.26 : 0;   // on foot: the scene is seen whole for a moment, and the camera goes in to meet it
+  return [...(near ? [[0], [0.05]] : [[0, x, mid, z * 0.94]]), [near || 0.3, x, mid, z * 0.98], [0.47, x, mid, z], [0.53, x, mid, z * 1.09], [0.8, x, mid, z * 1.02], [1]];
+}
+// called by drawStage before anything is drawn: how far in the camera is this frame
+function entrCam(now, W, H, gy) {
+  const c = entr; if (!c) return; let u = (performance.now() - c.t0) / c.ms; if (u >= 1 || !S.battle) { entr = null; return; } if (u < 0) u = 0;
+  c.keys = entrKeys(c.kind, c.again);   // asked again every frame: the scene is still growing to the whole page as the entrance starts
+  const wide = [W / 2, H / 2, 1], at = k => (k.length > 1 ? [k[1], gy - k[2], k[3]] : wide);
+  let i = 1; while (i < c.keys.length - 1 && u > c.keys[i][0]) i++;
+  const a = c.keys[i - 1], b = c.keys[i], p = smooth01((u - a[0]) / Math.max(0.001, b[0] - a[0])), A0 = at(a), B0 = at(b); let v = [0, 1, 2].map(j => A0[j] + (B0[j] - A0[j]) * p);
+  if (c.out) { const q = smooth01((performance.now() - c.out) / 180); if (q >= 1) { entr = null; return; } v = v.map((n, j) => n + (wide[j] - n) * q); }   // tapped away: back in a moment, never a jump
+  const z = Math.max(1, v[2]), inside = (n, L, top) => Math.max(L / 2 / z, Math.min(L - L / 2 / z, n)), room = (ST.full || 0) * 0.07 * H / z;   // on a full page the figure stands a little high, clear of its name
+  ctx.translate(W / 2, H / 2); ctx.scale(z, z); ctx.translate(-inside(v[0], W), -inside(v[1] + room, H));
+}
+// what falls behind a god as it arrives: a shaft of light, and for Zeus the bolt that he is
+function entrLight(now, x, gy, H) {
+  const c = entr; if (!c || c.kind !== 'god' || c.again) return; const t = (performance.now() - c.t0) / c.ms - 0.2; if (t < 0 || t > 0.5) return;
+  const [core, edge] = c.light, w = 5 + 24 * easeOut(Math.min(1, t / 0.12)), al = Math.min(1, t / 0.03) * (1 - smooth01((t - 0.1) / 0.4)); ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  const g = ctx.createLinearGradient(x - w, 0, x + w, 0); g.addColorStop(0, edge + '00'); g.addColorStop(0.3, edge + '88'); g.addColorStop(0.5, core); g.addColorStop(0.7, edge + '88'); g.addColorStop(1, edge + '00');
+  ctx.globalAlpha = al * 0.85; ctx.fillStyle = g; ctx.fillRect(x - w, gy - H, w * 2, H);
+  ctx.translate(x, gy); ctx.scale(1, 0.22); const r = w * 1.6, f = ctx.createRadialGradient(0, 0, 0, 0, 0, r); f.addColorStop(0, core); f.addColorStop(0.5, edge + '88'); f.addColorStop(1, edge + '00'); ctx.fillStyle = f; ctx.beginPath(); ctx.arc(0, 0, r, 0, 7); ctx.fill(); ctx.restore();
+  if (c.art === 'zeus' && t < 0.14 && !calmLess()) {
+    const n = Math.floor(t * 60), rn = i => { const v = Math.sin((i + n * 13) * 127.1) * 43758.5; return v - Math.floor(v); }; ctx.save(); ctx.lineJoin = 'round';
+    for (let b = 0; b < 3; b++) { ctx.beginPath(); let bx = x + (b - 1) * 12; ctx.moveTo(bx, gy - H); for (let y = gy - H + 8, i = 0; y < gy; y += 8, i++) { bx += (rn(i + b * 40) - 0.5) * 13 + (x - bx) * 0.12; ctx.lineTo(bx, y); } ctx.lineTo(x + (b - 1) * 4, gy); for (const [lw, col, o] of [[3.4, edge, 0.5], [1.1, '#ffffff', 1]]) { ctx.globalAlpha = o; ctx.lineWidth = lw; ctx.strokeStyle = col; ctx.stroke(); } }
+    ctx.restore();
+  }
+}
+{
+  const old = fightIntro, off0 = introOff, enter0 = foeEnter;
+  // its own arrival, played as slowly as the entrance has room for. A god is simply there: it grows out of the light
+  const LIT = [[0, { sx: 0.7, sy: 1.12, fade: 0.9 }], [0.4, { sx: 1.03, sy: 1.02, fade: 0.2 }], [1, {}]];
+  foeEnter = function (a, now, o, spr) {
+    const e = a.entr; if (!e) return enter0(a, now, o, spr);
+    const p = (performance.now() - e.t0) / e.ms; if (p < 0) return 0; if (p >= 1) { a.entr = null; a.enter = 0; return {}; }
+    if (e.lit) return foeTrackAt(LIT, p);
+    const w = foeWay(o, spr), T = FOE_ENTER[(w && w.enter) || 'stride'];
+    if (T[2] && e.n < 3 && p > [0.3, 0.55, 0.8][e.n]) { e.n++; addFx('dust', 240, { on: 'foe' }); shake(1.6, 170); if (e.n < 3) sfx('block', 0, { gain: 0.25, rate: 0.6 }); }
+    return foeTrackAt(T[1], p);
+  };
+  fightIntro = function (B) {
+    const E = B.res.enemy; entr = null; if (!ENTR.on || !E.boss || RM) return old(B);
+    const lv = B.pre.level, met = META.seen[A.foeBase(E.key)], kind = entrKind(E, lv), big = kind === 'crowd' || kind === 'gather' || (ENTR_BIG[lv] && !B.res.enemy.group);
+    const again = ENTR.force ? ENTR.force === 'again' : !big && !!met && met.met > 1, sp = S.opts.speed;   // met counts this fight already
+    const ms = Math.round(again ? Math.max(480, ENTR.again / sp) : (kind === 'crowd' ? ENTR.crowd : big ? ENTR.big : ENTR.first) / Math.sqrt(sp)), rate = Math.min(6, sp), D = ms * rate, now = ST.clock, F = ST.enemy;
+    entr = { kind, again, t0: performance.now(), ms, art: A.foeBase(E.key), light: ENTR_LIGHT[A.foeBase(E.key)] || ['#fff6d8', '#c9a24a'] };
+    const cry = again ? 0.2 : kind === 'crowd' ? 0.56 : kind === 'climb' ? 0.6 : 0.5;
+    introEl.className = 'ent e-' + kind;   // smaller letters for a long name, and for one long word on a narrow phone, so it is never broken in two
+    introEl.innerHTML = `<div class="en"><small>${lv > A.B2_LAST ? 'ENDLESS · ' : ''}LEVEL ${lv} · BOSS</small><b${E.full.length > 20 || Math.max(...E.full.split(' ').map(w => w.length)) * 27 > ovEl.clientWidth - 36 ? ' class="lo"' : ''}>${esc(E.full)}</b>${E.title ? `<span>${esc(E.title)}</span>` : ''}</div>`;
+    introEl.style.setProperty('--d', ms + 'ms'); introEl.style.setProperty('--at', Math.round(ms * Math.max(0, cry - 0.06)) + 'ms'); introEl.style.setProperty('--for', Math.round(ms * (0.97 - cry + 0.06)) + 'ms');
+    introEl.hidden = false; ovEl.classList.add('intro'); B.intro = 1; B.t0 += ms; ST.dim = now + D;
+    const later = (u, fn) => B.ents.push(setTimeout(() => { if (S.battle === B && B.intro) fn(); }, ms * u)); B.ents = [];
+    if (!again && kind === 'walk') { F.entr = { t0: entr.t0 + ms * 0.1, ms: ms * 0.36, n: 0 }; F.enter = now + 1; }
+    if (!again && kind === 'god') { F.entr = { t0: entr.t0 + ms * 0.22, ms: ms * 0.16, lit: 1 }; F.enter = now + 1; later(0.2, () => { shake(3, 300 * rate); sfx(entr && entr.art === 'poseidon' ? 'wave' : entr && entr.art === 'zeus' ? 'zap' : 'freeze', 0, { gain: 0.8 }); }); }
+    if (!again && kind === 'gather') { F.morph = { from: ST.foe, t0: now - D * 0.46, ms: D * 0.92, kind: 'apart' }; later(0.05, () => foeVoice('low', { gain: 1.2 })); }   // only the second half of a change: from pieces to whole
+    if (kind === 'climb' && !again) later(0.06, () => foeVoice('low', { gain: 1.2 }));
+    if (kind === 'crowd' && !again) A.groupBehind(grp.E, grp.at, grp.back).forEach((j, i, L) => later(0.03 + i * 0.56 / (L.length + 1), () => foeVoice('cry', { boss: 1, gain: 0.7 }, grp.art[j])));
+    F.wind = 0; later(cry, () => { shake(big ? 4 : 3, 420 * rate); F.wind = ST.clock; const own = foeVoice('cry', { boss: 1, after: 0.02 }); sfx('roar', 0, own ? { gain: 0.45 } : null); });
+    B.introT = setTimeout(() => introOff(B), ms);
+    return ms;
+  };
+  introOff = function (B) {
+    if (B && B.ents) { B.ents.forEach(clearTimeout); B.ents = null; }
+    if (entr) { if (B && !B.done && (performance.now() - entr.t0) / entr.ms < 0.97) entr.out = entr.out || performance.now(); else entr = null; }
+    ST.enemy.entr = null; ST.enemy.enter = 0; if (B && B.intro) ST.enemy.morph = null; off0(B); introEl.className = '';
+  };
+}
+window.ARES_ENTR = { ENTR, now: () => entr };   // for tests and the preview page
 
 // End of the screens: what tests can reach, then start.
 window.ARES_UI = { S, ACT, render, meta: () => META, endBattle, SND, SCENE, growLines, enterStep, // enterStep: 5.0 test hook (tools/godhood-page.js)
